@@ -3,6 +3,14 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.11] — Unreleased
+
+### Added
+- **Drag & drop media uploads** — image, video and audio parameters now accept files dropped directly onto the field (multi-file for image slots, MIME-filtered, accent highlight while dragging). Same upload pipeline as the file picker.
+
+### Fixed
+- **Qwen enhancer preset names** — the Qwen Image 2.1 T2I/Edit metas referenced stale preset names (`Qwen Image T2I`, `Pony→Natural`, `QWEN › Storyboard` as default) that no longer exist in the node's preset list, failing prompt validation when the enhancer was on. Defaults now use `QWEN › Txt2img` / `QWEN › Edit`.
+
 ## [0.2.10] — Unreleased
 
 ### Fixed
