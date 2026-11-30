@@ -51,10 +51,10 @@
       "label": "Enhancer preset",
       "type": "select",
       "target": "job",
-      "default": "Qwen Image T2I",
+      "default": "QWEN › Txt2img",
       "options": [
-        "Qwen Image T2I",
-        "Pony→Natural",
+        "QWEN › Txt2img",
+        "PONY › Natural Language",
         "Enhance",
         "Detailed Visual",
         "Creative Rewrite",

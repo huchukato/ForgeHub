@@ -59,10 +59,10 @@
       "label": "Enhancer preset",
       "type": "select",
       "target": "job",
-      "default": "QWEN › Storyboard",
+      "default": "QWEN › Edit",
       "options": [
-        "QWEN › Storyboard",
-        "QWEN › Edit"
+        "QWEN › Edit",
+        "QWEN › Storyboard"
       ],
       "parent": "enhance"
     },
