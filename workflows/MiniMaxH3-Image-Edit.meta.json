@@ -18,6 +18,27 @@
       "wildcard_prefix": "mmh3/image-edit/"
     },
     {
+      "key": "style",
+      "label": "Style",
+      "type": "select",
+      "target": "prompt",
+      "prepend": true,
+      "default": "None",
+      "options": [
+        "None",
+        "[CINEMATIC] - STYLE: __mmh3/style/cinematic__",
+        "[LIVEACTION] - STYLE: __mmh3/style/liveaction__",
+        "[ANIME2D] - STYLE: __mmh3/style/anime2d__",
+        "[CG3D] - STYLE: __mmh3/style/cg3d__",
+        "[CLAYMATION] - STYLE: __mmh3/style/claymation__",
+        "[WATERCOLOR] - STYLE: __mmh3/style/watercolor__",
+        "[VINTAGE] - STYLE: __mmh3/style/vintage__",
+        "[PAPERCRAFT] - STYLE: __mmh3/style/papercraft__",
+        "[COLLAGE] - STYLE: __mmh3/style/collage__",
+        "[HANDDRAWN] - STYLE: __mmh3/style/handdrawn__"
+      ]
+    },
+    {
       "key": "images",
       "label": "Source image",
       "type": "images",
@@ -61,7 +82,12 @@
         "3840x2176 (16:9)",
         "4096x4096 (1:1)",
         "4736x3552 (4:3)",
-        "5472x3072 (16:9)"
+        "3552x4736 (3:4)",
+        "5024x3360 (3:2)",
+        "3360x5024 (2:3)",
+        "5472x3072 (16:9)",
+        "3072x5472 (9:16)",
+        "6272x2688 (21:9)"
       ]
     }
   ],
