@@ -14,6 +14,9 @@ mmh3:
     liveaction:
     - "[LIVEACTION] live-action footage, natural skin tones, realistic textures and practical lighting"
     - "[LIVEACTION] documentary-style live-action, natural light and handheld realism"
+    photoreal:
+    - "[PHOTOREAL] photorealistic photography, natural skin textures, realistic lighting, sharp detail, true-to-life colors"
+    - "[PHOTOREAL] professional photograph look, accurate materials and textures, natural depth of field, studio-quality realism"
     anime2d:
     - "[ANIME2D] 2D-animated style, clean linework, flat cel-shading and vivid colors"
     - "[ANIME2D] modern anime film look, painterly backgrounds and soft cel-shading"
