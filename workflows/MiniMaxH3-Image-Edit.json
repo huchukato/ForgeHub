@@ -37,6 +37,30 @@
       "ver": "e7dd136175c6000039b36f2fe9f979a4e941ac4f"
     }
   },
+  "35": {
+    "inputs": {
+      "image": "ref2.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"ref2.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Load Image Mini Pixaroma (2. reference 2)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "e7dd136175c6000039b36f2fe9f979a4e941ac4f"
+    }
+  },
+  "36": {
+    "inputs": {
+      "image": "ref3.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"ref3.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Load Image Mini Pixaroma (3. reference 3)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "e7dd136175c6000039b36f2fe9f979a4e941ac4f"
+    }
+  },
   "23:1": {
     "inputs": {
       "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
@@ -97,6 +121,14 @@
       ],
       "images.image_0": [
         "34",
+        0
+      ],
+      "images.image_1": [
+        "35",
+        0
+      ],
+      "images.image_2": [
+        "36",
         0
       ]
     },
@@ -252,6 +284,14 @@
       "duration": "5s",
       "image": [
         "34",
+        0
+      ],
+      "image2": [
+        "35",
+        0
+      ],
+      "image3": [
+        "36",
         0
       ]
     },

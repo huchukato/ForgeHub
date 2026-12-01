@@ -40,9 +40,10 @@
     },
     {
       "key": "images",
-      "label": "Source image",
+      "label": "Reference images (max 3 — QwenVL limit)",
       "type": "images",
-      "target": "job"
+      "target": "job",
+      "max": 3
     },
     {
       "key": "enhance",
