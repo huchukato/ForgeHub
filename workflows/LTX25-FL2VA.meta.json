@@ -157,7 +157,7 @@
       "default": "video/h264-mp4",
       "options": [
         "video/h264-mp4",
-        "video/hevc-mp4",
+        "video/h265-mp4",
         "video/av1-webm",
         "video/webm",
         "image/gif",

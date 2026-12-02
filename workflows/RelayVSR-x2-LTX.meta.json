@@ -2,7 +2,7 @@
   "id": "relayvsr-x2-ltx",
   "name": "RelayVSR x2 (LTX)",
   "category": "Utility",
-  "description": "Video x2 upscale \u2014 RelayVSR 1-step diffusion + Flash VAE (works on any input clip)",
+  "description": "Video x2 upscale — RelayVSR 1-step diffusion + Flash VAE (works on any input clip)",
   "handler": "ltx",
   "remote_file": "RelayVSR-x2-LTX.json",
   "endpoint_id": "",
@@ -25,7 +25,7 @@
       "default": "video/h264-mp4",
       "options": [
         "video/h264-mp4",
-        "video/hevc-mp4",
+        "video/h265-mp4",
         "video/av1-webm",
         "video/webm",
         "image/gif",

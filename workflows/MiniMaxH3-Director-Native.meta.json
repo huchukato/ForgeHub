@@ -201,10 +201,10 @@
       "default": "auto",
       "options": [
         "auto",
-        "video/h264-mp4",
-        "video/hevc-mp4",
-        "video/av1-webm",
-        "video/webm"
+        "mp4",
+        "mkv",
+        "webm",
+        "mov"
       ]
     }
   ],
