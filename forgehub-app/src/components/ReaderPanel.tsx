@@ -51,7 +51,8 @@ export default function ReaderPanel({
   const [stitching, setStitching] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const stopRef = useRef(true);
-  const inflight = useRef<Set<number>>(new Set());
+  const doneFiles = useRef(new Map<number, string>());
+  const jobs = useRef(new Map<number, Promise<string>>());
 
   const segState = (i: number): SegState => statuses[i]?.state ?? "idle";
 
@@ -86,6 +87,8 @@ export default function ReaderPanel({
         const data = (await response.json()) as Book;
         setBook({ title: data.title, segments: data.segments });
         setStatuses({});
+        doneFiles.current.clear();
+        jobs.current.clear();
         setCurrent(-1);
         setM4bUrl("");
       } catch (e) {
@@ -97,36 +100,42 @@ export default function ReaderPanel({
     [client, onError],
   );
 
-  const generate = useCallback(
-    async (i: number, seg: BookSegment): Promise<string | null> => {
-      if (inflight.current.has(i)) return null;
-      inflight.current.add(i);
-      setStatuses((s) => ({ ...s, [i]: { state: "generating" } }));
-      try {
-        const job = await client.executeWorkflow(WORKFLOW_ID, {
-          text: seg.text,
-          voice,
-          language: "it",
-          speed,
-        });
-        for (;;) {
-          await new Promise((r) => setTimeout(r, 2000));
-          const status = await client.getExecutionStatus(job.prompt_id);
-          if (status.status === "success") {
-            const filename = status.outputs?.[0]?.filename ?? "";
-            setStatuses((s) => ({ ...s, [i]: { state: "ready", filename } }));
-            return filename;
+  const ensure = useCallback(
+    (i: number, seg: BookSegment): Promise<string> => {
+      const done = doneFiles.current.get(i);
+      if (done) return Promise.resolve(done);
+      const running = jobs.current.get(i);
+      if (running) return running;
+      const job = (async (): Promise<string> => {
+        setStatuses((s) => ({ ...s, [i]: { state: "generating" } }));
+        try {
+          const res = await client.executeWorkflow(WORKFLOW_ID, {
+            text: seg.text,
+            voice,
+            language: "it",
+            speed,
+          });
+          for (;;) {
+            await new Promise((r) => setTimeout(r, 2000));
+            const status = await client.getExecutionStatus(res.prompt_id);
+            if (status.status === "success") {
+              const filename = status.outputs?.[0]?.filename ?? "";
+              doneFiles.current.set(i, filename);
+              setStatuses((s) => ({ ...s, [i]: { state: "ready", filename } }));
+              return filename;
+            }
+            if (status.status === "error" || status.status === "cancelled") {
+              throw new Error(status.error || "generation failed");
+            }
           }
-          if (status.status === "error" || status.status === "cancelled") {
-            throw new Error(status.error || "generation failed");
-          }
+        } catch (e) {
+          setStatuses((s) => ({ ...s, [i]: { state: "error" } }));
+          jobs.current.delete(i);
+          throw e;
         }
-      } catch (e) {
-        setStatuses((s) => ({ ...s, [i]: { state: "error" } }));
-        throw e;
-      } finally {
-        inflight.current.delete(i);
-      }
+      })();
+      jobs.current.set(i, job);
+      return job;
     },
     [client, voice, speed],
   );
@@ -151,30 +160,26 @@ export default function ReaderPanel({
       setPlaying(true);
       let idx = from;
       while (!stopRef.current && idx < book.segments.length) {
-        const seg = book.segments[idx];
-        let filename = statuses[idx]?.filename;
-        if (segState(idx) !== "ready") {
-          try {
-            filename = (await generate(idx, seg)) ?? undefined;
-          } catch (e) {
-            onError(String(e));
-            break;
-          }
+        let filename: string;
+        try {
+          filename = await ensure(idx, book.segments[idx]);
+        } catch (e) {
+          onError(String(e));
+          break;
         }
         if (stopRef.current) break;
         // Look-ahead: start the next segment while this one plays
-        const next = idx + 1;
-        if (next < book.segments.length && segState(next) === "idle") {
-          generate(next, book.segments[next]).catch((e) => onError(String(e)));
+        if (idx + 1 < book.segments.length) {
+          ensure(idx + 1, book.segments[idx + 1]).catch((e) => onError(String(e)));
         }
         setCurrent(idx);
-        await playFile(filename!);
+        await playFile(filename);
         idx += 1;
       }
       setPlaying(false);
       stopRef.current = true;
     },
-    [book, statuses, generate, playFile, onError],
+    [book, ensure, playFile, onError],
   );
 
   const stopReading = useCallback(() => {
