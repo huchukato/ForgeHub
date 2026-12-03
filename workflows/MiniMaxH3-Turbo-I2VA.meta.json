@@ -58,9 +58,9 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "hybrid_fl2va_r2va_turbo",
+      "default": "triprism_fl2va",
       "options": [
-        "hybrid_fl2va_r2va_turbo"
+        "triprism_fl2va"
       ]
     },
     {

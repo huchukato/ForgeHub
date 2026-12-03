@@ -91,9 +91,9 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "prism_r2va_turbo",
+      "default": "turbofusion_r2va",
       "options": [
-        "prism_r2va_turbo"
+        "turbofusion_r2va"
       ]
     },
     {
