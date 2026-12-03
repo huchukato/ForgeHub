@@ -212,6 +212,10 @@ class RunPodServerlessBackend:
                 results = []
             job_out = dict(job_out)
             job_out["outputs"] = [
+                {"filename": f"{k[:-4]}-{job_id[:8]}.mp3", "b64": v}
+                for k, v in job_out.items()
+                if k.endswith("_b64") and isinstance(v, str)
+            ] + [
                 {"filename": urllib.parse.urlparse(v).path.rsplit("/", 1)[-1] or "output.png", "url": v}
                 if isinstance(v, str) and v.startswith("http")
                 else {"filename": "output.png", "b64": v}
@@ -232,13 +236,14 @@ class RunPodServerlessBackend:
         outputs: list[OutputFile] = []
         saved_paths = []
         download_errors = []
+        seg_mode = job_meta.get("workflow") == "audiobook-tts"
         for item in job_out.get("outputs", []):
             filename = item.get("filename", "output.bin")
             try:
                 if item.get("url"):
                     saved = await asyncio.to_thread(save_output_url, filename, item["url"])
                 else:
-                    saved = save_output_b64(filename, item.get("b64", ""))
+                    saved = save_output_b64(filename, item.get("b64", ""), root="segments" if seg_mode else "outputs")
             except Exception as exc:
                 print(f"[executor] output download failed for {filename}: {exc}", flush=True)
                 download_errors.append(f"{filename}: {exc}")
@@ -252,7 +257,7 @@ class RunPodServerlessBackend:
                 filename=saved.name,
                 subfolder="",
                 type="output",
-                url=f"/outputs/{urllib.parse.quote(saved.name)}",
+                url=f"/{'segments' if seg_mode else 'outputs'}/{urllib.parse.quote(saved.name)}",
                 remote_url=item.get("url"),
             ))
         if download_errors and not outputs:

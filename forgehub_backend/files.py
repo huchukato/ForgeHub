@@ -56,8 +56,8 @@ def _output_base(type_: str) -> Path:
     return (SETTINGS.storage_dir / ("uploads" if type_ == "input" else "outputs")).resolve()
 
 
-def _store_output(filename: str, data: bytes, subfolder: str = "") -> Path:
-    target_dir = SETTINGS.storage_dir / "outputs" / subfolder if subfolder else SETTINGS.storage_dir / "outputs"
+def _store_output(filename: str, data: bytes, subfolder: str = "", root: str = "outputs") -> Path:
+    target_dir = SETTINGS.storage_dir / root / subfolder if subfolder else SETTINGS.storage_dir / root
     target_dir.mkdir(parents=True, exist_ok=True)
     base = _safe_filename(filename)
     target = (target_dir / base).resolve()
@@ -77,9 +77,9 @@ def _store_output(filename: str, data: bytes, subfolder: str = "") -> Path:
     return target
 
 
-def save_output_b64(filename: str, b64: str, subfolder: str = "") -> Path:
+def save_output_b64(filename: str, b64: str, subfolder: str = "", root: str = "outputs") -> Path:
     """Decode a base64 payload from a serverless job and store it locally."""
-    return _store_output(filename, base64.b64decode(b64), subfolder)
+    return _store_output(filename, base64.b64decode(b64), subfolder, root)
 
 
 def _sigv4_get(url: str, access_id: str, secret: str, region: str) -> bytes:

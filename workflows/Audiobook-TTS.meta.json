@@ -1,8 +1,8 @@
 {
   "id": "audiobook-tts",
-  "name": "Audiobook TTS (segment)",
+  "name": "Audiobook TTS",
   "category": "Audiobooks",
-  "description": "Segment TTS for the audiobook reader — Chatterbox Multilingual V3 on our own endpoint (voice clone via sample URL)",
+  "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS 1.7B on our own endpoint (voice clone from sample / URL / text description)",
   "endpoint_name": "Audiobook TTS",
   "public_endpoint": true,
   "outputs": [
@@ -30,7 +30,8 @@
         "pt",
         "ru",
         "ja",
-        "zh"
+        "zh",
+        "ko"
       ]
     },
     {
@@ -40,12 +41,19 @@
       "target": "job",
       "default": "riccardo_ricobello",
       "options": [
-       "francesco_pannofino",
-       "riccardo_ricobello",
-       "alba_rohrwacher",
-       "gianandrea_muie",
-       "michele_maggiore"
+        "francesco_pannofino",
+        "riccardo_ricobello",
+        "alba_rohrwacher",
+        "gianandrea_muie",
+        "michele_maggiore"
       ]
+    },
+    {
+      "key": "design_instruct",
+      "label": "Descrivi una voce (opzionale, sovrascrive voice/clone)",
+      "type": "text",
+      "target": "job",
+      "default": ""
     },
     {
       "key": "clone_url",
@@ -59,14 +67,7 @@
       "label": "Speed",
       "type": "float",
       "target": "job",
-      "default": 1.0
-    },
-    {
-      "key": "exaggeration",
-      "label": "Exaggeration (emotion)",
-      "type": "float",
-      "target": "job",
-      "default": 0.5
+      "default": 0.9
     }
   ],
   "order": 10

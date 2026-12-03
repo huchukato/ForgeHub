@@ -55,7 +55,9 @@ class _HTMLText(html.parser.HTMLParser):
 
 def _clean(text: str) -> str:
     """Strip page headers/footers noise and normalize whitespace."""
+    text = re.sub(r"-\n(?=\w)", "", text)
     text = re.sub(r"[ \t\u00a0]+", " ", text)
+    text = re.sub(r"\n(?!\n)", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 

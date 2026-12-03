@@ -16,7 +16,7 @@ import copy
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from forgehub_backend.chat_proxy import CHAT_PROXY
@@ -413,7 +413,7 @@ async def books_m4b(request: M4BRequest):
 
     if not request.segments:
         raise HTTPException(status_code=400, detail="No segments provided")
-    outputs_dir = (SETTINGS.storage_dir / "outputs").resolve()
+    outputs_dir = (SETTINGS.storage_dir / "segments").resolve()
     try:
         path = await asyncio.to_thread(
             books.stitch_m4b,
@@ -706,6 +706,14 @@ async def output_proxy(request: Request, filename: str, subfolder: str = "", typ
         return Response(content=data, media_type=content_type, headers={"Accept-Ranges": "bytes"})
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Output not found")
+
+
+@app.get("/segments/{filename}")
+async def segment_proxy(filename: str):
+    path = (SETTINGS.storage_dir / "segments" / filename).resolve()
+    if not path.is_file() or path.parent != (SETTINGS.storage_dir / "segments").resolve():
+        raise HTTPException(status_code=404, detail="Segment not found")
+    return FileResponse(path, media_type="audio/mpeg")
 
 
 @app.get("/outputs/{filename}/thumb")

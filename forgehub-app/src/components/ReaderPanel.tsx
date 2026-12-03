@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { BookOpen, Loader2, Pause, Play, Save, Square } from "lucide-react";
+import { BookOpen, Loader2, Pause, Play, Save, SkipBack, SkipForward, Square } from "lucide-react";
 import type { ForgeHubClient } from "../api";
 import { useT } from "../i18n";
 
@@ -20,6 +20,7 @@ type SegState = "idle" | "generating" | "ready" | "error";
 
 const WORKFLOW_ID = "audiobook-tts";
 const VOICES = [
+  "narratore",
   "francesco_pannofino",
   "riccardo_ricobello",
   "alba_rohrwacher",
@@ -30,6 +31,7 @@ const VOICES = [
 interface SegStatus {
   state: SegState;
   filename?: string;
+  url?: string;
 }
 
 export default function ReaderPanel({
@@ -43,11 +45,15 @@ export default function ReaderPanel({
   const [book, setBook] = useState<Book | null>(null);
   const [parsing, setParsing] = useState(false);
   const [voice, setVoice] = useState(VOICES[0]);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.9);
+  const [designInstruct, setDesignInstruct] = useState("");
   const [statuses, setStatuses] = useState<Record<number, SegStatus>>({});
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(-1);
   const [m4bUrl, setM4bUrl] = useState("");
+  const [prog, setProg] = useState(0);
+  const [dur, setDur] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [stitching, setStitching] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const stopRef = useRef(true);
@@ -112,6 +118,7 @@ export default function ReaderPanel({
           const res = await client.executeWorkflow(WORKFLOW_ID, {
             text: seg.text,
             voice,
+            design_instruct: designInstruct.trim() || undefined,
             language: "it",
             speed,
           });
@@ -119,10 +126,12 @@ export default function ReaderPanel({
             await new Promise((r) => setTimeout(r, 2000));
             const status = await client.getExecutionStatus(res.prompt_id);
             if (status.status === "success") {
-              const filename = status.outputs?.[0]?.filename ?? "";
-              doneFiles.current.set(i, filename);
-              setStatuses((s) => ({ ...s, [i]: { state: "ready", filename } }));
-              return filename;
+              const out = status.outputs?.[0];
+              const filename = out?.filename ?? "";
+              const url = out?.url ?? "";
+              doneFiles.current.set(i, url);
+              setStatuses((s) => ({ ...s, [i]: { state: "ready", filename, url } }));
+              return url;
             }
             if (status.status === "error" || status.status === "cancelled") {
               throw new Error(status.error || "generation failed");
@@ -137,15 +146,15 @@ export default function ReaderPanel({
       jobs.current.set(i, job);
       return job;
     },
-    [client, voice, speed],
+    [client, voice, speed, designInstruct],
   );
 
   const playFile = useCallback(
-    (filename: string) =>
+    (url: string) =>
       new Promise<void>((resolve) => {
         const audio = audioRef.current;
         if (!audio) return resolve();
-        audio.src = client.abs(`/outputs/${filename}`);
+        audio.src = client.abs(url);
         audio.onended = () => resolve();
         audio.onerror = () => resolve();
         audio.play().catch(() => resolve());
@@ -196,9 +205,27 @@ export default function ReaderPanel({
     [stopReading, startReading],
   );
 
+  const togglePause = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      setPaused(false);
+      audio.play().catch(() => {});
+    } else {
+      setPaused(true);
+      audio.pause();
+    }
+  }, []);
+
+  const fmt = (s: number) => {
+    if (!isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  };
+
   const saveM4b = useCallback(async () => {
     if (!book) return;
-    const ready = book.segments.filter((s) => segState(s.index) === "ready");
+    const ready = book.segments.filter((s) => segState(s.index) === "ready" && statuses[s.index]?.filename);
     if (!ready.length) return;
     setStitching(true);
     onError("");
@@ -228,7 +255,13 @@ export default function ReaderPanel({
 
   return (
     <div className="space-y-4">
-      <audio ref={audioRef} className="hidden" />
+      <audio
+        ref={audioRef}
+        className="hidden"
+        onTimeUpdate={(e) => setProg(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+        onPlay={() => setPaused(false)}
+      />
 
       {!book && (
         <label
@@ -301,6 +334,16 @@ export default function ReaderPanel({
                 onChange={(e) => setSpeed(parseFloat(e.target.value) || 1)}
               />
             </label>
+            <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
+              Descrivi la voce (opzionale)
+              <input
+                type="text"
+                placeholder="es. narratore maschile baritonale, calmo e lento"
+                className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                value={designInstruct}
+                onChange={(e) => setDesignInstruct(e.target.value)}
+              />
+            </label>
             <div className="ml-auto flex gap-2">
               {playing ? (
                 <button className="flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-[12px] text-danger" onClick={stopReading}>
@@ -324,6 +367,51 @@ export default function ReaderPanel({
               </button>
             </div>
           </div>
+
+          {current >= 0 && book.segments[current] && (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-panel/60 px-4 py-2.5">
+              <button
+                className="text-muted hover:text-text disabled:opacity-30"
+                disabled={current <= 0}
+                onClick={() => jumpTo(current - 1)}
+              >
+                <SkipBack size={15} />
+              </button>
+              <button
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white hover:opacity-90"
+                onClick={togglePause}
+              >
+                {paused ? <Play size={13} className="ml-0.5" /> : <Pause size={13} />}
+              </button>
+              <button
+                className="text-muted hover:text-text disabled:opacity-30"
+                disabled={current >= book.segments.length - 1}
+                onClick={() => jumpTo(current + 1)}
+              >
+                <SkipForward size={15} />
+              </button>
+              <div
+                className="group relative h-1.5 flex-1 cursor-pointer rounded-full bg-muted/20"
+                onClick={(e) => {
+                  const audio = audioRef.current;
+                  if (!audio || !dur) return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  audio.currentTime = ((e.clientX - r.left) / r.width) * dur;
+                }}
+              >
+                <div
+                  className="h-full rounded-full bg-accent transition-[width]"
+                  style={{ width: `${dur ? Math.min(100, (prog / dur) * 100) : 0}%` }}
+                />
+              </div>
+              <span className="w-20 shrink-0 text-right font-mono text-[11px] text-faint">
+                {fmt(prog)} / {fmt(dur)}
+              </span>
+              <span className="hidden max-w-[220px] truncate text-[11px] text-muted lg:block">
+                {book.segments[current].chapter_title}
+              </span>
+            </div>
+          )}
 
           <div className="max-h-[420px] space-y-1 overflow-y-auto rounded-xl border border-border bg-panel/40 p-2">
             {book.segments.map((seg) => {
