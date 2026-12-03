@@ -2,7 +2,7 @@
   "id": "audiobook-tts",
   "name": "Audiobook TTS",
   "category": "Audiobooks",
-  "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS 1.7B on our own endpoint (voice clone from sample / URL / text description)",
+  "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS on our endpoint",
   "endpoint_name": "Audiobook TTS",
   "public_endpoint": true,
   "outputs": [
@@ -39,8 +39,9 @@
       "label": "Voice",
       "type": "select",
       "target": "job",
-      "default": "riccardo_ricobello",
+      "default": "narratore",
       "options": [
+        "narratore",
         "francesco_pannofino",
         "riccardo_ricobello",
         "alba_rohrwacher",
