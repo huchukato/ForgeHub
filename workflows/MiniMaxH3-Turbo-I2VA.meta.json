@@ -58,9 +58,9 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "triprism_fl2va",
+      "default": "[TriPrism FL2VA] - triprism_fl2va",
       "options": [
-        "triprism_fl2va"
+        "[TriPrism FL2VA] - triprism_fl2va"
       ]
     },
     {

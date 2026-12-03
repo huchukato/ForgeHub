@@ -91,9 +91,9 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "turbofusion_r2va",
+      "default": "[TurboFusion R2VA] - turbofusion_r2va",
       "options": [
-        "turbofusion_r2va"
+        "[TurboFusion R2VA] - turbofusion_r2va"
       ]
     },
     {
