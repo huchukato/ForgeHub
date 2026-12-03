@@ -1,0 +1,73 @@
+{
+  "id": "audiobook-tts",
+  "name": "Audiobook TTS (segment)",
+  "category": "Audiobooks",
+  "description": "Segment TTS for the audiobook reader — Chatterbox Multilingual V3 on our own endpoint (voice clone via sample URL)",
+  "endpoint_name": "Audiobook TTS",
+  "public_endpoint": true,
+  "outputs": [
+    "audio"
+  ],
+  "parameters": [
+    {
+      "key": "text",
+      "label": "Segment text",
+      "type": "text",
+      "target": "job"
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "select",
+      "target": "job",
+      "default": "it",
+      "options": [
+        "it",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "pt",
+        "ru",
+        "ja",
+        "zh"
+      ]
+    },
+    {
+      "key": "voice",
+      "label": "Voice",
+      "type": "select",
+      "target": "job",
+      "default": "riccardo_ricobello",
+      "options": [
+       "francesco_pannofino",
+       "riccardo_ricobello",
+       "alba_rohrwacher",
+       "gianandrea_muie",
+       "michele_maggiore"
+      ]
+    },
+    {
+      "key": "clone_url",
+      "label": "Voice clone URL (optional, overrides voice)",
+      "type": "text",
+      "target": "job",
+      "default": ""
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "float",
+      "target": "job",
+      "default": 1.0
+    },
+    {
+      "key": "exaggeration",
+      "label": "Exaggeration (emotion)",
+      "type": "float",
+      "target": "job",
+      "default": 0.5
+    }
+  ],
+  "order": 10
+}
