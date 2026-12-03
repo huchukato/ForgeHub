@@ -96,3 +96,32 @@ class ExecutionStatus(BaseModel):
     remote_status: str | None = None
     elapsed_ms: int | None = None
     cost_usd: float | None = None
+
+
+class BookSegment(BaseModel):
+    index: int
+    chapter_index: int
+    chapter_title: str
+    text: str
+    chars: int
+
+
+class BookChapter(BaseModel):
+    title: str
+    text: str
+
+
+class BookParseResponse(BaseModel):
+    title: str
+    chapters: list[BookChapter]
+    segments: list[BookSegment]
+
+
+class M4BSegment(BaseModel):
+    filename: str
+    chapter_title: str
+
+
+class M4BRequest(BaseModel):
+    book_title: str = "Audiobook"
+    segments: list[M4BSegment]

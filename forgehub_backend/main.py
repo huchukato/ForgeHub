@@ -1,8 +1,10 @@
 """FastAPI entry point for ForgeHub backend."""
 
+import asyncio
 import base64
 import json
 import re
+import tempfile
 import time
 from contextlib import asynccontextmanager
 from urllib.parse import quote
@@ -32,6 +34,7 @@ from forgehub_backend.models import (
     ExecuteRequest,
     ExecuteResponse,
     ExecutionStatus,
+    M4BRequest,
     WorkflowListResponse,
     WorkflowMeta,
 )
@@ -349,6 +352,59 @@ async def upload_image(file: UploadFile = File(...)):
         b64 = base64.b64encode(data).decode("ascii")
         filename = save_uploaded_image(b64, file.filename or "upload.png")
     return {"filename": filename, "url": f"/outputs/{filename}?type=input"}
+
+
+@app.post("/books/parse")
+async def books_parse(file: UploadFile = File(...)):
+    """Parse an EPUB/PDF into chapters and TTS-ready segments."""
+    from forgehub_backend import books
+
+    name = file.filename or "book.epub"
+    data = await file.read()
+    if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large")
+    suffix = Path(name).suffix.lower()
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+        tmp.write(data)
+        tmp_path = tmp.name
+    try:
+        if suffix == ".epub":
+            title, chapters = await asyncio.to_thread(books.parse_epub, tmp_path)
+        elif suffix == ".pdf":
+            title, chapters = await asyncio.to_thread(books.parse_pdf, tmp_path)
+        else:
+            raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
+        if not chapters:
+            raise HTTPException(status_code=422, detail="No readable chapters found")
+        segments = await asyncio.to_thread(books.build_segments, chapters)
+        return {"title": title, "chapters": chapters, "segments": segments}
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)
+
+
+@app.post("/books/m4b")
+async def books_m4b(request: M4BRequest):
+    """Stitch already-generated segment audio (in outputs/) into an M4B with chapters."""
+    from forgehub_backend import books
+    from forgehub_backend.files import _ffmpeg_bin
+
+    if not request.segments:
+        raise HTTPException(status_code=400, detail="No segments provided")
+    outputs_dir = (SETTINGS.storage_dir / "outputs").resolve()
+    try:
+        path = await asyncio.to_thread(
+            books.stitch_m4b,
+            [s.filename for s in request.segments],
+            [s.chapter_title for s in request.segments],
+            request.book_title,
+            _ffmpeg_bin(),
+            outputs_dir,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"M4B stitch failed: {exc}")
+    return {"filename": path.name, "url": f"/outputs/{quote(path.name)}"}
 
 
 def _split_parameters(request: ExecuteRequest, meta: WorkflowMeta) -> tuple[dict[str, Any], dict[str, Any]]:
