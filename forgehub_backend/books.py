@@ -108,9 +108,9 @@ def parse_epub(path: str | Path) -> tuple[str, list[dict]]:
 # ── PDF ───────────────────────────────────────────────────────────────────────
 
 def parse_pdf(path: str | Path) -> tuple[str, list[dict]]:
-    import fitz  # pymupdf
+    import pymupdf
 
-    doc = fitz.open(path)
+    doc = pymupdf.open(path)
     book_title = (doc.metadata.get("title") or "").strip() or Path(path).stem
     toc = doc.get_toc(simple=True)  # [[level, title, page], ...]
 
