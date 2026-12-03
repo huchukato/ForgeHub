@@ -3,6 +3,19 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.12] — Unreleased
+
+### Added
+- **Audiobook TTS reader** — new workflow + dedicated panel: load an EPUB or PDF (file, uncompressed folder export, or `?path=`), the book is parsed into ~2-minute segments with chapter detection, each segment is TTS'd with look-ahead queuing and played back in a custom dark player (prev/next segment, seek bar, playlist with per-segment status). One-click **M4B export** with chapter metadata.
+- **Qwen3-TTS voices** — the workflow runs our `runpod-audiobook` endpoint (Qwen3-TTS 1.7B): preset voices cloned from reference samples (incl. the `narratore` voice designed by the model itself), voice clone from URL, or a free-text **voice description** ("baritone narrator, slow pace") rendered by the VoiceDesign model. 10 languages.
+- **Segment storage** — generated segments live under `storage/segments/` (served at `/segments/` with range support for seeking), keeping the Outputs gallery clean; only the final M4B lands in outputs.
+
+### Fixed
+- **Executor audio outputs** — serverless job results carrying `*_b64` audio (e.g. `audio_b64`) were silently dropped; they're now decoded and saved as mp3.
+- **PDF text extraction** — hyphenated line breaks ("autostop-\npisti") are rejoined before TTS (700+ broken words in a test book); `pymupdf` replaces the deprecated `fitz` import.
+- **Reader robustness** — multipart upload check (starlette `UploadFile` duck-type), PDF title fallback when metadata is too short, native folder picker for Electron drops, per-segment job registry so awaiting one generation no longer spins the whole playlist into the queue, `autoplayPolicy` enabled for read-aloud, EPUB/PDF content sniffing (%PDF magic, zip+container) so oddly-named exports parse anyway.
+- **Audiobook card** — shorter subtitle; voice list gained the `narratore` preset (default).
+
 ## [0.2.11] — Unreleased
 
 ### Added
