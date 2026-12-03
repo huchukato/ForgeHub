@@ -363,17 +363,17 @@ async def books_parse(file: UploadFile = File(...)):
     data = await file.read()
     if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File too large")
-    suffix = Path(name).suffix.lower()
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+    kind = books.detect_book_type(data, name)
+    if not kind:
+        raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
+    with tempfile.NamedTemporaryFile(suffix=f".{kind}", delete=False) as tmp:
         tmp.write(data)
         tmp_path = tmp.name
     try:
-        if suffix == ".epub":
+        if kind == "epub":
             title, chapters = await asyncio.to_thread(books.parse_epub, tmp_path)
-        elif suffix == ".pdf":
-            title, chapters = await asyncio.to_thread(books.parse_pdf, tmp_path)
         else:
-            raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
+            title, chapters = await asyncio.to_thread(books.parse_pdf, tmp_path)
         if not chapters:
             raise HTTPException(status_code=422, detail="No readable chapters found")
         segments = await asyncio.to_thread(books.build_segments, chapters)

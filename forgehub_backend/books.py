@@ -60,6 +60,24 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
+def detect_book_type(data: bytes, filename: str) -> str:
+    """Sniff the payload: %PDF magic for PDF, zip+container for EPUB.
+    Falls back to the extension for odd layouts (.kepub, .ibooks…)."""
+    if data[:5] == b"%PDF-":
+        return "pdf"
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                names = set(zf.namelist())
+                if {"META-INF/container.xml", "mimetype"} & names:
+                    return "epub"
+        except Exception:
+            pass
+    if Path(filename).suffix.lower() in (".epub", ".kepub", ".ibooks", ".iba"):
+        return "epub"
+    return ""
+
+
 # ── EPUB ──────────────────────────────────────────────────────────────────────
 
 _CN = "{urn:oasis:names:tc:opendocument:xmlns:container}"
