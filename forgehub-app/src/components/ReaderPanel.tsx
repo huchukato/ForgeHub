@@ -1,0 +1,332 @@
+import { useCallback, useRef, useState } from "react";
+import { BookOpen, Loader2, Pause, Play, Save, Square } from "lucide-react";
+import type { ForgeHubClient } from "../api";
+import { useT } from "../i18n";
+
+interface BookSegment {
+  index: number;
+  chapter_index: number;
+  chapter_title: string;
+  text: string;
+  chars: number;
+}
+
+interface Book {
+  title: string;
+  segments: BookSegment[];
+}
+
+type SegState = "idle" | "generating" | "ready" | "error";
+
+const WORKFLOW_ID = "audiobook-tts";
+const VOICES = [
+  "francesco_pannofino",
+  "riccardo_ricobello",
+  "alba_rohrwacher",
+  "gianandrea_muie",
+  "michele_maggiore",
+];
+
+interface SegStatus {
+  state: SegState;
+  filename?: string;
+}
+
+export default function ReaderPanel({
+  client,
+  onError,
+}: {
+  client: ForgeHubClient;
+  onError: (e: string) => void;
+}) {
+  const t = useT();
+  const [book, setBook] = useState<Book | null>(null);
+  const [parsing, setParsing] = useState(false);
+  const [voice, setVoice] = useState(VOICES[0]);
+  const [speed, setSpeed] = useState(1);
+  const [statuses, setStatuses] = useState<Record<number, SegStatus>>({});
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(-1);
+  const [m4bUrl, setM4bUrl] = useState("");
+  const [stitching, setStitching] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const stopRef = useRef(true);
+  const inflight = useRef<Set<number>>(new Set());
+
+  const segState = (i: number): SegState => statuses[i]?.state ?? "idle";
+
+  const parseBook = useCallback(
+    async (file: File) => {
+      setParsing(true);
+      onError("");
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch(`${client.abs("")}/books/parse`, {
+          method: "POST",
+          body: form,
+        });
+        if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+        const data = (await response.json()) as Book;
+        setBook({ title: data.title, segments: data.segments });
+        setStatuses({});
+        setCurrent(-1);
+        setM4bUrl("");
+      } catch (e) {
+        onError(String(e));
+      } finally {
+        setParsing(false);
+      }
+    },
+    [client, onError],
+  );
+
+  const generate = useCallback(
+    async (i: number, seg: BookSegment): Promise<string | null> => {
+      if (inflight.current.has(i)) return null;
+      inflight.current.add(i);
+      setStatuses((s) => ({ ...s, [i]: { state: "generating" } }));
+      try {
+        const job = await client.executeWorkflow(WORKFLOW_ID, {
+          text: seg.text,
+          voice,
+          language: "it",
+          speed,
+        });
+        for (;;) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const status = await client.getExecutionStatus(job.prompt_id);
+          if (status.status === "success") {
+            const filename = status.outputs?.[0]?.filename ?? "";
+            setStatuses((s) => ({ ...s, [i]: { state: "ready", filename } }));
+            return filename;
+          }
+          if (status.status === "error" || status.status === "cancelled") {
+            throw new Error(status.error || "generation failed");
+          }
+        }
+      } catch (e) {
+        setStatuses((s) => ({ ...s, [i]: { state: "error" } }));
+        throw e;
+      } finally {
+        inflight.current.delete(i);
+      }
+    },
+    [client, voice, speed],
+  );
+
+  const playFile = useCallback(
+    (filename: string) =>
+      new Promise<void>((resolve) => {
+        const audio = audioRef.current;
+        if (!audio) return resolve();
+        audio.src = client.abs(`/outputs/${filename}`);
+        audio.onended = () => resolve();
+        audio.onerror = () => resolve();
+        audio.play().catch(() => resolve());
+      }),
+    [client],
+  );
+
+  const startReading = useCallback(
+    async (from: number) => {
+      if (!book) return;
+      stopRef.current = false;
+      setPlaying(true);
+      let idx = from;
+      while (!stopRef.current && idx < book.segments.length) {
+        const seg = book.segments[idx];
+        let filename = statuses[idx]?.filename;
+        if (segState(idx) !== "ready") {
+          try {
+            filename = (await generate(idx, seg)) ?? undefined;
+          } catch (e) {
+            onError(String(e));
+            break;
+          }
+        }
+        if (stopRef.current) break;
+        // Look-ahead: start the next segment while this one plays
+        const next = idx + 1;
+        if (next < book.segments.length && segState(next) === "idle") {
+          generate(next, book.segments[next]).catch((e) => onError(String(e)));
+        }
+        setCurrent(idx);
+        await playFile(filename!);
+        idx += 1;
+      }
+      setPlaying(false);
+      stopRef.current = true;
+    },
+    [book, statuses, generate, playFile, onError],
+  );
+
+  const stopReading = useCallback(() => {
+    stopRef.current = true;
+    setPlaying(false);
+    audioRef.current?.pause();
+  }, []);
+
+  const jumpTo = useCallback(
+    (i: number) => {
+      stopReading();
+      setTimeout(() => startReading(i), 80);
+    },
+    [stopReading, startReading],
+  );
+
+  const saveM4b = useCallback(async () => {
+    if (!book) return;
+    const ready = book.segments.filter((s) => segState(s.index) === "ready");
+    if (!ready.length) return;
+    setStitching(true);
+    onError("");
+    try {
+      const response = await fetch(`${client.abs("")}/books/m4b`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          book_title: book.title,
+          segments: ready.map((s) => ({
+            filename: statuses[s.index]!.filename,
+            chapter_title: s.chapter_title,
+          })),
+        }),
+      });
+      if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+      const data = (await response.json()) as { url: string };
+      setM4bUrl(client.abs(data.url));
+    } catch (e) {
+      onError(String(e));
+    } finally {
+      setStitching(false);
+    }
+  }, [book, statuses, client, onError]);
+
+  const readyCount = book ? book.segments.filter((s) => segState(s.index) === "ready").length : 0;
+
+  return (
+    <div className="space-y-4">
+      <audio ref={audioRef} className="hidden" />
+
+      {!book && (
+        <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-muted/40 bg-panel/40 px-6 py-14 text-center transition-colors hover:border-accent/60">
+          {parsing ? (
+            <Loader2 className="animate-spin text-accent" size={28} />
+          ) : (
+            <BookOpen size={28} className="text-accent" />
+          )}
+          <span className="text-[13px] text-muted">{parsing ? t.readerParsing : t.readerDrop}</span>
+          <span className="text-[11px] text-faint">EPUB · PDF</span>
+          <input
+            type="file"
+            accept=".epub,.pdf"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && parseBook(e.target.files[0])}
+          />
+        </label>
+      )}
+
+      {book && (
+        <>
+          <div className="flex items-center justify-between rounded-xl border border-border bg-panel/60 px-4 py-3">
+            <div className="min-w-0">
+              <div className="truncate text-[14px] font-semibold text-text">{book.title}</div>
+              <div className="text-[11px] text-faint">
+                {book.segments.length} {t.readerSegments} · {readyCount} {t.readerReady}
+              </div>
+            </div>
+            <button
+              className="rounded-lg border border-border px-3 py-1.5 text-[11px] text-muted hover:text-text"
+              onClick={() => { setBook(null); stopReading(); }}
+            >
+              {t.readerChange}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-panel/60 px-4 py-3">
+            <label className="flex flex-col gap-1 text-[11px] text-faint">
+              {t.readerVoice}
+              <select
+                className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                value={voice}
+                onChange={(e) => setVoice(e.target.value)}
+              >
+                {VOICES.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-[11px] text-faint">
+              {t.readerSpeed}
+              <input
+                type="number" min={0.5} max={2} step={0.1}
+                className="w-20 rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                value={speed}
+                onChange={(e) => setSpeed(parseFloat(e.target.value) || 1)}
+              />
+            </label>
+            <div className="ml-auto flex gap-2">
+              {playing ? (
+                <button className="flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-[12px] text-danger" onClick={stopReading}>
+                  <Pause size={14} /> {t.readerPause}
+                </button>
+              ) : (
+                <button
+                  className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-50"
+                  disabled={current >= book.segments.length - 1 && current >= 0 && !readyCount}
+                  onClick={() => startReading(current >= 0 ? current : 0)}
+                >
+                  <Play size={14} /> {t.readerPlay}
+                </button>
+              )}
+              <button
+                className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-[12px] text-muted hover:text-text disabled:opacity-40"
+                disabled={!readyCount || stitching}
+                onClick={saveM4b}
+              >
+                {stitching ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} M4B
+              </button>
+            </div>
+          </div>
+
+          <div className="max-h-[420px] space-y-1 overflow-y-auto rounded-xl border border-border bg-panel/40 p-2">
+            {book.segments.map((seg) => {
+              const st = segState(seg.index);
+              const isCurrent = seg.index === current;
+              return (
+                <button
+                  key={seg.index}
+                  onClick={() => jumpTo(seg.index)}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[12px] transition-colors ${
+                    isCurrent ? "bg-accent/15 text-text" : "text-muted hover:bg-panel hover:text-text"
+                  }`}
+                >
+                  <span className="w-8 shrink-0 text-right text-[10px] text-faint">{seg.index + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px]">{seg.text.slice(0, 90)}…</span>
+                    <span className="block truncate text-[10px] text-faint">{seg.chapter_title}</span>
+                  </span>
+                  <span className="w-16 shrink-0 text-right text-[10px] text-faint">{seg.chars} ch</span>
+                  <span className="w-5 shrink-0">
+                    {st === "ready" && "✓"}
+                    {st === "generating" && <Loader2 size={13} className="animate-spin text-accent" />}
+                    {st === "error" && <Square size={11} className="text-danger" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {m4bUrl && (
+            <a
+              href={m4bUrl}
+              download
+              className="flex items-center justify-center rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-[13px] font-semibold text-accent"
+            >
+              ⬇ {book.title}.m4b — {t.readerDownload}
+            </a>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

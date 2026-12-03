@@ -6,6 +6,7 @@ import OnboardingWizard from "./components/OnboardingWizard";
 import OutputsGallery from "./components/OutputsGallery";
 import OutputLightbox from "./components/OutputLightbox";
 import RecipeForm from "./components/RecipeForm";
+import ReaderPanel from "./components/ReaderPanel";
 import SettingsDialog from "./components/SettingsDialog";
 import Sidebar from "./components/Sidebar";
 import { LangContext, Language, format, getStoredLang, storeLang, useT } from "./i18n";
@@ -498,7 +499,10 @@ const execute = async () => {
                   {error}
                 </div>
               )}
-              {workflow && (
+              {workflow && workflow.id === "audiobook-tts" && (
+                <ReaderPanel client={client} onError={setError} />
+              )}
+              {workflow && workflow.id !== "audiobook-tts" && (
                 <RecipeForm
                   client={client}
                   parameters={workflow.parameters || []}

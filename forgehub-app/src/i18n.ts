@@ -38,6 +38,16 @@ export interface Translations {
   jobsQueued: string;
   stop: string;
   loadingWorkflows: string;
+  readerDrop: string;
+  readerParsing: string;
+  readerSegments: string;
+  readerReady: string;
+  readerChange: string;
+  readerVoice: string;
+  readerSpeed: string;
+  readerPlay: string;
+  readerPause: string;
+  readerDownload: string;
   outputsEmpty: string;
 
   // Sidebar
@@ -165,6 +175,16 @@ export const translations: Record<Language, Translations> = {
     jobsQueued: "queued / cold start",
     stop: "Stop",
     loadingWorkflows: "Loading workflows…",
+    readerDrop: "Drop your book here to start reading",
+    readerParsing: "Parsing book…",
+    readerSegments: "segments",
+    readerReady: "ready",
+    readerChange: "Change book",
+    readerVoice: "Voice",
+    readerSpeed: "Speed",
+    readerPlay: "Play",
+    readerPause: "Stop",
+    readerDownload: "download audiobook",
     outputsEmpty: "Generated media\nappears here",
 
     searchWorkflows: "Search workflows…",
@@ -283,6 +303,16 @@ export const translations: Record<Language, Translations> = {
     jobsQueued: "in coda / cold start",
     stop: "Stop",
     loadingWorkflows: "Caricamento workflow…",
+    readerDrop: "Trascina qui il tuo libro e inizia ad ascoltare",
+    readerParsing: "Analisi del libro…",
+    readerSegments: "segmenti",
+    readerReady: "pronti",
+    readerChange: "Cambia libro",
+    readerVoice: "Voce",
+    readerSpeed: "Velocità",
+    readerPlay: "Ascolta",
+    readerPause: "Ferma",
+    readerDownload: "scarica audiolibro",
     outputsEmpty: "I media generati\nappaiono qui",
 
     searchWorkflows: "Cerca workflow…",
@@ -401,6 +431,16 @@ export const translations: Record<Language, Translations> = {
     jobsQueued: "en cola / cold start",
     stop: "Detener",
     loadingWorkflows: "Cargando workflows…",
+    readerDrop: "Suelta tu libro aquí para empezar a escuchar",
+    readerParsing: "Analizando libro…",
+    readerSegments: "segmentos",
+    readerReady: "listos",
+    readerChange: "Cambiar libro",
+    readerVoice: "Voz",
+    readerSpeed: "Velocidad",
+    readerPlay: "Escuchar",
+    readerPause: "Parar",
+    readerDownload: "descargar audiolibro",
     outputsEmpty: "Los medios generados\naparecen aquí",
 
     searchWorkflows: "Buscar workflows…",
