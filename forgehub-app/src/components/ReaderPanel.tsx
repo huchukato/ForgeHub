@@ -71,13 +71,13 @@ export default function ReaderPanel({
         let response: Response;
         if (localPath) {
           response = await fetch(
-            `${client.abs("")}/books/parse?path=${encodeURIComponent(localPath)}`,
+            client.abs(`/books/parse?path=${encodeURIComponent(localPath)}`),
             { method: "POST" },
           );
         } else {
           const form = new FormData();
           form.append("file", input as File);
-          response = await fetch(`${client.abs("")}/books/parse`, {
+          response = await fetch(client.abs("/books/parse"), {
             method: "POST",
             body: form,
           });
@@ -198,7 +198,7 @@ export default function ReaderPanel({
     setStitching(true);
     onError("");
     try {
-      const response = await fetch(`${client.abs("")}/books/m4b`, {
+      const response = await fetch(client.abs("/books/m4b"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

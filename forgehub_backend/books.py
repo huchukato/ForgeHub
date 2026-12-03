@@ -141,7 +141,9 @@ def parse_pdf(path: str | Path) -> tuple[str, list[dict]]:
     import pymupdf
 
     doc = pymupdf.open(path)
-    book_title = (doc.metadata.get("title") or "").strip() or Path(path).stem
+    book_title = (doc.metadata.get("title") or "").strip()
+    if len(book_title) < 4:
+        book_title = Path(path).stem
     toc = doc.get_toc(simple=True)  # [[level, title, page], ...]
 
     if toc:

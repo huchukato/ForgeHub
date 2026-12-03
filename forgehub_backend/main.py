@@ -379,7 +379,7 @@ async def books_parse(request: Request, path: str | None = None):
     else:
         form = await request.form()
         file = form.get("file")
-        if not isinstance(file, UploadFile):
+        if file is None or not hasattr(file, "read"):
             raise HTTPException(status_code=400, detail="Provide file upload or ?path=")
         data = await file.read()
         if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
