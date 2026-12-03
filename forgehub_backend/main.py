@@ -6,6 +6,7 @@ import json
 import re
 import tempfile
 import time
+import zipfile
 from contextlib import asynccontextmanager
 from urllib.parse import quote
 from pathlib import Path
@@ -355,31 +356,53 @@ async def upload_image(file: UploadFile = File(...)):
 
 
 @app.post("/books/parse")
-async def books_parse(file: UploadFile = File(...)):
-    """Parse an EPUB/PDF into chapters and TTS-ready segments."""
+async def books_parse(request: Request, path: str | None = None):
+    """Parse an EPUB/PDF into chapters and TTS-ready segments.
+    Accepts a multipart upload OR ?path= (local absolute path — the desktop app
+    passes it directly, which also supports uncompressed epub DIRECTORIES)."""
     from forgehub_backend import books
 
-    name = file.filename or "book.epub"
-    data = await file.read()
-    if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="File too large")
-    kind = books.detect_book_type(data, name)
-    if not kind:
-        raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
-    with tempfile.NamedTemporaryFile(suffix=f".{kind}", delete=False) as tmp:
-        tmp.write(data)
-        tmp_path = tmp.name
+    src: Path | None = None
+    tmp_path: Path | None = None
+    if path:
+        src = Path(path).expanduser()
+        if not src.exists():
+            raise HTTPException(status_code=404, detail=f"Path not found: {src}")
+        if src.is_dir():
+            kind = "epub"
+        elif src.suffix.lower() == ".pdf" or src.read_bytes()[:5] == b"%PDF-":
+            kind = "pdf"
+        else:
+            kind = "epub" if zipfile.is_zipfile(src) else ""
+        if not kind:
+            raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
+    else:
+        form = await request.form()
+        file = form.get("file")
+        if not isinstance(file, UploadFile):
+            raise HTTPException(status_code=400, detail="Provide file upload or ?path=")
+        data = await file.read()
+        if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="File too large")
+        kind = books.detect_book_type(data, file.filename or "book.epub")
+        if not kind:
+            raise HTTPException(status_code=400, detail="Only .epub and .pdf are supported")
+        with tempfile.NamedTemporaryFile(suffix=f".{kind}", delete=False) as tmp:
+            tmp.write(data)
+            tmp_path = Path(tmp.name)
+            src = tmp_path
     try:
         if kind == "epub":
-            title, chapters = await asyncio.to_thread(books.parse_epub, tmp_path)
+            title, chapters = await asyncio.to_thread(books.parse_epub, src)
         else:
-            title, chapters = await asyncio.to_thread(books.parse_pdf, tmp_path)
+            title, chapters = await asyncio.to_thread(books.parse_pdf, src)
         if not chapters:
             raise HTTPException(status_code=422, detail="No readable chapters found")
         segments = await asyncio.to_thread(books.build_segments, chapters)
         return {"title": title, "chapters": chapters, "segments": segments}
     finally:
-        Path(tmp_path).unlink(missing_ok=True)
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
 
 
 @app.post("/books/m4b")

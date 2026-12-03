@@ -86,12 +86,21 @@ _DC = "{http://purl.org/dc/elements/1.1/}"
 
 
 def parse_epub(path: str | Path) -> tuple[str, list[dict]]:
-    """Returns (book_title, chapters) — chapters: [{title, text}]."""
-    with zipfile.ZipFile(path) as zf:
-        container = ElementTree.fromstring(zf.read("META-INF/container.xml"))
+    """Returns (book_title, chapters) — chapters: [{title, text}].
+    Accepts .epub zips AND uncompressed epub directories (Apple Books
+    exports a folder with a .epub suffix containing mimetype/META-INF/OEBPS)."""
+    p = Path(path)
+    if p.is_dir():
+        read = lambda name: (p / name).read_bytes()
+        zf = None
+    else:
+        zf = zipfile.ZipFile(path)
+        read = zf.read
+    try:
+        container = ElementTree.fromstring(read("META-INF/container.xml"))
         rootfile = container.find(f"./{_CN}rootfiles/{_CN}rootfile")
         opf_path = rootfile.get("full-path")
-        opf = ElementTree.fromstring(zf.read(opf_path))
+        opf = ElementTree.fromstring(read(opf_path))
         opf_dir = "/".join(opf_path.split("/")[:-1])
 
         title_el = opf.find(f".//{_DC}title")
@@ -109,8 +118,8 @@ def parse_epub(path: str | Path) -> tuple[str, list[dict]]:
             full = f"{opf_dir}/{href}" if opf_dir else href
             full = re.sub(r"^[./]+", "", full.replace("%20", " "))
             try:
-                raw = zf.read(full)
-            except KeyError:
+                raw = read(full)
+            except (KeyError, FileNotFoundError):
                 continue
             parser = _HTMLText()
             parser.feed(raw.decode("utf-8", errors="ignore"))
@@ -120,6 +129,9 @@ def parse_epub(path: str | Path) -> tuple[str, list[dict]]:
             m = re.search(r"^(.{0,80}?)[\n.!?]", text)
             doc_title = m.group(1).strip() if m and len(m.group(1).strip()) > 3 else f"Sezione {len(chapters) + 1}"
             chapters.append({"title": doc_title, "text": text})
+    finally:
+        if zf is not None:
+            zf.close()
     return book_title, chapters
 
 

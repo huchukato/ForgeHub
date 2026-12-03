@@ -56,16 +56,32 @@ export default function ReaderPanel({
   const segState = (i: number): SegState => statuses[i]?.state ?? "idle";
 
   const parseBook = useCallback(
-    async (file: File) => {
+    async (input: File | string) => {
       setParsing(true);
       onError("");
       try {
-        const form = new FormData();
-        form.append("file", file);
-        const response = await fetch(`${client.abs("")}/books/parse`, {
-          method: "POST",
-          body: form,
-        });
+        // In the Electron app we get the real filesystem path — the backend
+        // parses it in place (this also handles uncompressed epub folders,
+        // which Apple Books exports as "<title>.epub" directories).
+        const localPath =
+          typeof input === "string"
+            ? input
+            : (window as { forgehub?: { getPathForFile?: (f: File) => string } })
+                .forgehub?.getPathForFile?.(input);
+        let response: Response;
+        if (localPath) {
+          response = await fetch(
+            `${client.abs("")}/books/parse?path=${encodeURIComponent(localPath)}`,
+            { method: "POST" },
+          );
+        } else {
+          const form = new FormData();
+          form.append("file", input as File);
+          response = await fetch(`${client.abs("")}/books/parse`, {
+            method: "POST",
+            body: form,
+          });
+        }
         if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
         const data = (await response.json()) as Book;
         setBook({ title: data.title, segments: data.segments });
@@ -210,20 +226,54 @@ export default function ReaderPanel({
       <audio ref={audioRef} className="hidden" />
 
       {!book && (
-        <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-muted/40 bg-panel/40 px-6 py-14 text-center transition-colors hover:border-accent/60">
+        <label
+          className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-muted/40 bg-panel/40 px-6 py-14 text-center transition-colors hover:border-accent/60"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files?.[0];
+            if (f) parseBook(f);
+          }}
+        >
           {parsing ? (
             <Loader2 className="animate-spin text-accent" size={28} />
           ) : (
             <BookOpen size={28} className="text-accent" />
           )}
           <span className="text-[13px] text-muted">{parsing ? t.readerParsing : t.readerDrop}</span>
-          <span className="text-[11px] text-faint">EPUB · PDF</span>
+          <span className="text-[11px] text-faint">EPUB · PDF · {t.readerFolder}</span>
           <input
             type="file"
             accept=".epub,.pdf"
             className="hidden"
             onChange={(e) => e.target.files?.[0] && parseBook(e.target.files[0])}
           />
+          <input
+            type="file"
+            // @ts-expect-error non-standard attribute
+            webkitdirectory=""
+            className="hidden"
+            id="reader-dir-input"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const full = (window as { forgehub?: { getPathForFile?: (f: File) => string } })
+                .forgehub?.getPathForFile?.(f);
+              const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath ?? f.name;
+              if (full) {
+                parseBook(full.slice(0, full.length - rel.length).replace(/\/$/, ""));
+              }
+            }}
+          />
+          <span
+            className="text-[11px] text-accent underline underline-offset-2"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("reader-dir-input")?.click();
+            }}
+          >
+            {t.readerPickFolder}
+          </span>
         </label>
       )}
 

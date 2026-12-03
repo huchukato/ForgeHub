@@ -48,6 +48,8 @@ export interface Translations {
   readerPlay: string;
   readerPause: string;
   readerDownload: string;
+  readerFolder: string;
+  readerPickFolder: string;
   outputsEmpty: string;
 
   // Sidebar
@@ -185,6 +187,8 @@ export const translations: Record<Language, Translations> = {
     readerPlay: "Play",
     readerPause: "Stop",
     readerDownload: "download audiobook",
+    readerFolder: "epub folder",
+    readerPickFolder: "or pick an epub folder (Apple Books)",
     outputsEmpty: "Generated media\nappears here",
 
     searchWorkflows: "Search workflows…",
@@ -313,6 +317,8 @@ export const translations: Record<Language, Translations> = {
     readerPlay: "Ascolta",
     readerPause: "Ferma",
     readerDownload: "scarica audiolibro",
+    readerFolder: "cartella epub",
+    readerPickFolder: "oppure scegli una cartella epub (Apple Books)",
     outputsEmpty: "I media generati\nappaiono qui",
 
     searchWorkflows: "Cerca workflow…",
@@ -441,6 +447,8 @@ export const translations: Record<Language, Translations> = {
     readerPlay: "Escuchar",
     readerPause: "Parar",
     readerDownload: "descargar audiolibro",
+    readerFolder: "carpeta epub",
+    readerPickFolder: "o elige una carpeta epub (Apple Books)",
     outputsEmpty: "Los medios generados\naparecen aquí",
 
     searchWorkflows: "Buscar workflows…",

@@ -38,6 +38,7 @@ export interface ForgehubBridge {
   platform?: string;
   checkForUpdates?: () => Promise<UpdateInfo>;
   openExternal?: (url: string) => void;
+  getPathForFile?: (file: File) => string;
 }
 
 export interface ChatChoice {
