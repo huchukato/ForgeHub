@@ -8,4 +8,5 @@ contextBridge.exposeInMainWorld("forgehub", {
   checkForUpdates: () => ipcRenderer.invoke("update:check"),
   openExternal: (url: string) => ipcRenderer.send("update:open", url),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
+  pickBook: () => ipcRenderer.invoke("pick-book"),
 });

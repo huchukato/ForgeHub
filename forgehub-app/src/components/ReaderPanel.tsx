@@ -234,6 +234,14 @@ export default function ReaderPanel({
             const f = e.dataTransfer.files?.[0];
             if (f) parseBook(f);
           }}
+          onClick={async (e) => {
+            const pickBook = (window as { forgehub?: { pickBook?: () => Promise<string> } })
+              .forgehub?.pickBook;
+            if (!pickBook) return; // browser: let the hidden input open
+            e.preventDefault();
+            const p = await pickBook();
+            if (p) parseBook(p);
+          }}
         >
           {parsing ? (
             <Loader2 className="animate-spin text-accent" size={28} />
@@ -248,32 +256,6 @@ export default function ReaderPanel({
             className="hidden"
             onChange={(e) => e.target.files?.[0] && parseBook(e.target.files[0])}
           />
-          <input
-            type="file"
-            // @ts-expect-error non-standard attribute
-            webkitdirectory=""
-            className="hidden"
-            id="reader-dir-input"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const full = (window as { forgehub?: { getPathForFile?: (f: File) => string } })
-                .forgehub?.getPathForFile?.(f);
-              const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath ?? f.name;
-              if (full) {
-                parseBook(full.slice(0, full.length - rel.length).replace(/\/$/, ""));
-              }
-            }}
-          />
-          <span
-            className="text-[11px] text-accent underline underline-offset-2"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById("reader-dir-input")?.click();
-            }}
-          >
-            {t.readerPickFolder}
-          </span>
         </label>
       )}
 

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, nativeImage, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, shell } from "electron";
 import { ChildProcess, spawn } from "child_process";
 import fs from "fs";
 import http from "http";
@@ -168,6 +168,13 @@ async function checkForUpdates() {
 ipcMain.handle("update:check", checkForUpdates);
 ipcMain.on("update:open", (_e, url) => {
   if (typeof url === "string" && url.startsWith("https://")) shell.openExternal(url);
+});
+ipcMain.handle("pick-book", async () => {
+  const res = await dialog.showOpenDialog({
+    properties: ["openFile", "openDirectory"],
+    filters: [{ name: "Books", extensions: ["epub", "pdf", "*"] }],
+  });
+  return res.canceled ? "" : res.filePaths[0] ?? "";
 });
 
 app.whenReady().then(createWindow);
