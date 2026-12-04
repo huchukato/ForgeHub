@@ -389,7 +389,7 @@
   },
   "105:213": {
     "inputs": {
-      "lora_name": "h3-realism-people-t2v-i2v-r2v.safetensors",
+      "lora_name": "mmh3-cinematic-lora-v2.safetensors",
       "strength_model": 1,
       "model": [
         "105:6",

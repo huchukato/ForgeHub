@@ -64,7 +64,6 @@
       "default": "none",
       "options": [
         "none",
-        "realism",
         "char_swap",
         "cinematic"
       ]

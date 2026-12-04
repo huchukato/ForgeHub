@@ -112,7 +112,7 @@
   },
   "429": {
     "inputs": {
-      "label_json": "{\"text\":\"native\",\"fontSize\":53,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+      "label_json": "{\"text\":\"legacy\",\"fontSize\":53,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
     },
     "class_type": "PixaromaLabel",
     "_meta": {
@@ -446,7 +446,7 @@
   },
   "253:214": {
     "inputs": {
-      "lora_name": "h3-realism-people-t2v-i2v-r2v.safetensors",
+      "lora_name": "mmh3-cinematic-lora-v2.safetensors",
       "strength_model": 1,
       "model": [
         "397:16",
