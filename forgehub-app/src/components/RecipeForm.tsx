@@ -251,7 +251,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
           {files.map((f, i) => (
             <div key={i} className="group relative">
               <img
-                src={client.abs(`/outputs/${f}?type=input`)}
+                src={f.startsWith("http") ? f : client.abs(`/outputs/${f}?type=input`)}
                 alt={f}
                 title={f}
                 className="h-36 w-auto max-w-60 rounded-lg border border-border object-cover shadow-[var(--shadow-panel)]"

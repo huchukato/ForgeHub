@@ -30,7 +30,7 @@ const VOICES = [
 ];
 
 const VOICES_URL =
-  "https://huggingface.co/api/datasets/huchukato/garage/tree/main/voices/chatterbox";
+  "https://huggingface.co/api/models/huchukato/garage/tree/main/voices/chatterbox";
 
 interface SegStatus {
   state: SegState;
