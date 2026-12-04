@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, Loader2, Pause, Play, Save, SkipBack, SkipForward, Square } from "lucide-react";
 import type { ForgeHubClient } from "../api";
 import { useT } from "../i18n";
@@ -26,7 +26,11 @@ const VOICES = [
   "alba_rohrwacher",
   "gianandrea_muie",
   "michele_maggiore",
+  "gigi_proietti",
 ];
+
+const VOICES_URL =
+  "https://huggingface.co/api/datasets/huchukato/garage/tree/main/voices/chatterbox";
 
 interface SegStatus {
   state: SegState;
@@ -44,6 +48,7 @@ export default function ReaderPanel({
   const t = useT();
   const [book, setBook] = useState<Book | null>(null);
   const [parsing, setParsing] = useState(false);
+  const [voices, setVoices] = useState(VOICES);
   const [voice, setVoice] = useState(VOICES[0]);
   const [speed, setSpeed] = useState(0.9);
   const [designInstruct, setDesignInstruct] = useState("");
@@ -59,6 +64,23 @@ export default function ReaderPanel({
   const stopRef = useRef(true);
   const doneFiles = useRef(new Map<number, string>());
   const jobs = useRef(new Map<number, Promise<string>>());
+
+  useEffect(() => {
+    fetch(VOICES_URL)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((entries: { path: string }[]) => {
+        const names = entries
+          .map((e) => e.path.split("/").pop() ?? "")
+          .filter((n) => n.endsWith(".wav"))
+          .map((n) => n.slice(0, -4));
+        if (!names.length) return;
+        names.sort();
+        const i = names.indexOf(VOICES[0]);
+        if (i > 0) names.unshift(names.splice(i, 1)[0]);
+        setVoices(names);
+      })
+      .catch(() => {});
+  }, []);
 
   const segState = (i: number): SegState => statuses[i]?.state ?? "idle";
 
@@ -322,7 +344,7 @@ export default function ReaderPanel({
                 value={voice}
                 onChange={(e) => setVoice(e.target.value)}
               >
-                {VOICES.map((v) => <option key={v} value={v}>{v}</option>)}
+                {voices.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-faint">

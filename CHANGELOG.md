@@ -3,6 +3,14 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.13] — Unreleased
+
+### Added
+- **Dynamic voice list** — the Audiobook reader fetches available voices live from the HF voices repo at panel open: new presets (like `gigi_proietti`) appear in the dropdown with no app update.
+
+### Changed
+- **Donation link** — header button now points to Ko-fi (`ko-fi.com/huchukato`) instead of Buy Me a Coffee.
+
 ## [0.2.12] — Unreleased
 
 ### Added

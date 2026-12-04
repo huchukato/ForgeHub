@@ -289,11 +289,11 @@ const execute = async () => {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => bridge?.openExternal?.("https://buymeacoffee.com/huchukato")}
-              title="Buy me a coffee"
+              onClick={() => bridge?.openExternal?.("https://ko-fi.com/huchukato")}
+              title="Support me on Ko-fi"
               className="transition-transform hover:scale-105"
             >
-              <img src="./bmc-button.png" alt="Buy me a coffee" className="h-8 w-auto rounded-lg shadow-[var(--shadow-panel)]" />
+              <img src="./kofi-button.png" alt="Support me on Ko-fi" className="h-8 w-auto rounded-lg shadow-[var(--shadow-panel)]" />
             </button>
             {([
               { icon: <Images size={17} />, title: t.outputsTitle, active: galleryOpen, onClick: () => setGalleryOpen((o) => !o) },
