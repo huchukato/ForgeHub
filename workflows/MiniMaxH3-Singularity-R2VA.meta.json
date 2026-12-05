@@ -108,9 +108,10 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "[TurboFusion R2VA] - turbofusion_r2va",
+      "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
       "options": [
-        "[TurboFusion R2VA] - turbofusion_r2va"
+        "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+        "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
       ]
     },
     {

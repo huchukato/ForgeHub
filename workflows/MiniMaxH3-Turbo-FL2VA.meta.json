@@ -58,9 +58,10 @@
       "label": "Model preset",
       "type": "select",
       "target": "job",
-      "default": "[TriPrism FL2VA] - triprism_fl2va",
+      "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
       "options": [
-        "[TriPrism FL2VA] - triprism_fl2va"
+        "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+        "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
       ]
     },
     {

@@ -3,11 +3,11 @@
 mmh3:
   style:
     matchref1:
-    - "[MATCHREF1] match <Picture 1>'s art style exactly — same illustration, linework and cel-shading; other references contribute content only, not style"
-    - "[MATCHREF1] preserve <Picture 1>'s exact rendering style across every shot; the other reference images are used for their content only"
+    - "[MATCHREF1] match the first reference picture's art style exactly — same illustration, linework and cel-shading; the remaining reference images contribute content only, not style"
+    - "[MATCHREF1] preserve the first reference picture's exact rendering style across every shot; use the other reference pictures for content only"
     matchref2:
-    - "[MATCHREF2] match <Picture 2>'s art style exactly — same illustration, linework and cel-shading; other references contribute content only, not style"
-    - "[MATCHREF2] preserve <Picture 2>'s exact rendering style across every shot; the other reference images are used for their content only"
+    - "[MATCHREF2] match the second reference picture's art style exactly — same illustration, linework and cel-shading; the remaining reference images contribute content only, not style"
+    - "[MATCHREF2] preserve the second reference picture's exact rendering style across every shot; use the other reference pictures for content only"
     cinematic:
     - "[CINEMATIC] cinematic look, anamorphic framing, filmic color grading and shallow depth of field"
     - "[CINEMATIC] cinematic realism, dramatic lighting, lens flares and motion blur"

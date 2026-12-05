@@ -264,7 +264,7 @@
   },
   "105:6": {
     "inputs": {
-      "unet_name": "Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors",
+      "unet_name": "PRISM_DMAD_PDMD_int8.safetensors",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
