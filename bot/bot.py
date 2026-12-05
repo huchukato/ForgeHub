@@ -5,6 +5,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+import aiohttp
 import discord
 import yaml
 from discord import app_commands
@@ -17,7 +18,15 @@ HELP_CHANNEL_ID = int(os.environ["HELP_CHANNEL_ID"])
 BUG_CHANNEL_ID = int(os.environ["BUG_CHANNEL_ID"])
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "huchukato/ForgeHub")
 GUILD_ID = int(os.environ["GUILD_ID"])
+RUNPOD_API_KEY = os.environ.get("RUNPOD_API_KEY", "")
+RUNPOD_LLM_URL = os.environ.get(
+    "RUNPOD_LLM_URL", "https://api.runpod.ai/v2/moonshot-kimi/openai/v1"
+).rstrip("/")
+RUNPOD_LLM_MODEL = os.environ.get("RUNPOD_LLM_MODEL", "kimi-k2.6")
 REPLY_COOLDOWN = 30
+
+_readme_cache = None
+
 
 FAQ_PATH = Path(__file__).parent / "faq.yaml"
 
@@ -140,6 +149,70 @@ async def status(interaction: discord.Interaction):
         inline=True,
     )
     await interaction.response.send_message(embed=embed)
+
+
+async def get_readme():
+    global _readme_cache
+    if _readme_cache is None:
+        try:
+            req = urllib.request.Request(
+                f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/README.md",
+                headers={"User-Agent": "forgehub-bot"},
+            )
+            _readme_cache = urllib.request.urlopen(req, timeout=10).read().decode()
+        except Exception:
+            _readme_cache = ""
+    return _readme_cache
+
+
+@bot.tree.command(name="ask", description="Ask the ForgeHub assistant anything")
+@app_commands.describe(question="Your question about ForgeHub")
+async def ask(interaction: discord.Interaction, question: str):
+    if not RUNPOD_API_KEY:
+        await interaction.response.send_message(
+            "Assistant not configured (missing RUNPOD_API_KEY).", ephemeral=True
+        )
+        return
+    await interaction.response.defer()
+    readme = await get_readme()
+    faq_text = FAQ_PATH.read_text()
+    system = (
+        "You are ForgeBot, the support assistant for ForgeHub — a desktop app that "
+        "orchestrates ComfyUI workflows on Runpod Serverless endpoints. Answer "
+        "briefly and concretely using the context below. If the answer is not "
+        "there, say so honestly and point to #bug-reports. Reply in the same "
+        "language as the question.\n\n## FAQ\n" + faq_text +
+        "\n\n## README\n" + readme[:12000]
+    )
+    payload = {
+        "model": RUNPOD_LLM_MODEL,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": question},
+        ],
+        "max_tokens": 2048,
+        "temperature": 0.4,
+    }
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(
+                f"{RUNPOD_LLM_URL}/chat/completions",
+                json=payload,
+                headers={"Authorization": f"Bearer {RUNPOD_API_KEY}"},
+                timeout=aiohttp.ClientTimeout(total=90),
+            ) as r:
+                data = await r.json()
+        answer = data["choices"][0]["message"]["content"] or "*(empty answer)*"
+        cost = data.get("cost")
+        footer = f" · ${cost:.4f}" if isinstance(cost, (int, float)) else ""
+        embed = discord.Embed(
+            description=answer[:4000],
+            color=0x7C5CFF,
+        )
+        embed.set_footer(text=f"{RUNPOD_LLM_MODEL}{footer}")
+        await interaction.followup.send(embed=embed)
+    except Exception as e:
+        await interaction.followup.send(f"Assistant error: {e}")
 
 
 bot.run(TOKEN)
