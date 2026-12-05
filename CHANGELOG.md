@@ -3,6 +3,14 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.14] — Unreleased
+
+### Added
+- **Wildcard pinning** — each option row in the wildcard dropdown has a pin toggle (multi-pin per wildcard, Enter/Tab on a highlighted option pins it too); pinned wildcards show as chips under the textarea and at submit resolve to a random pick among pinned rows only, while unpinned wildcards stay fully random. "Insert as text" remains as a secondary row action.
+
+### Changed
+- **Wildcard library resync** — bundled wildcards resynced from ComfyUI-Garage: new `pmp/rndm` hub (`__pmp/rndm/*` char/act/scene recipe wildcards), `blwjobclean` non-cum mirror set, `ltx/` + `qwen21/` folders bundled, `prmpt/imgcmp` split into `camera` + `artstyle`, new `prmpt/eyes`, dropped `prmpt/styles`. Offline Garage fallback list updated to the full 33-file set.
+
 ## [0.2.13] — Unreleased
 
 ### Added

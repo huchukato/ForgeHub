@@ -19,7 +19,13 @@ _GARAGE_TREE_URL = "https://api.github.com/repos/huchukato/ComfyUI-Garage/git/tr
 _GARAGE_WILDCARDS_URL = "https://github.com/huchukato/ComfyUI-Garage/raw/master/wildcards"
 _WILDCARD_EXTS = {".yaml", ".yml", ".txt"}
 _GARAGE_WILDCARDS = (
+    "ltx/camera.yaml",
+    "ltx/music.yaml",
+    "ltx/nsfw.yaml",
+    "ltx/style.yaml",
+    "ltx/vfx.yaml",
     "mmh3/camera.yaml",
+    "mmh3/image-edit.yaml",
     "mmh3/music.yaml",
     "mmh3/nsfw.yaml",
     "mmh3/style.yaml",
@@ -30,19 +36,22 @@ _GARAGE_WILDCARDS = (
     "pmp/actmmf.yaml",
     "pmp/actsolo.yaml",
     "pmp/blwjob.yaml",
-    "pmp/qwen21.yaml",
+    "pmp/blwjobclean.yaml",
     "pmp/prmpt/acc.yaml",
+    "pmp/prmpt/artstyle.yaml",
+    "pmp/prmpt/camera.yaml",
     "pmp/prmpt/char.yaml",
     "pmp/prmpt/clths.yaml",
     "pmp/prmpt/dynmc.yaml",
     "pmp/prmpt/exprss.yaml",
+    "pmp/prmpt/eyes.yaml",
     "pmp/prmpt/hair.yaml",
-    "pmp/prmpt/imgcmp.yaml",
     "pmp/prmpt/lctns.yaml",
     "pmp/prmpt/lens.yaml",
     "pmp/prmpt/light.yaml",
     "pmp/prmpt/pose.yaml",
-    "pmp/prmpt/styles.yaml",
+    "pmp/rndm.yaml",
+    "qwen21/edit.yaml",
 )
 
 

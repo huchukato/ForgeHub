@@ -161,9 +161,11 @@ interface Props {
   onError: (msg: string) => void;
   // ShowText trace of the last finished job ("Wildcards expanded", "Final prompt").
   jobTexts?: Record<string, string>;
+  pins: Record<string, string[]>;
+  onPinChange: (key: string, pinned: string[]) => void;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {} }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -407,7 +409,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     }
     // text — prompt gets the wildcard-autocomplete textarea
     if (p.key === "prompt") {
-      return <WildcardTextArea client={client} value={String(v ?? "")} presetPrefix={p.wildcard_prefix} onChange={(nv) => setValue(p.key, nv)} />;
+      return <WildcardTextArea client={client} value={String(v ?? "")} presetPrefix={p.wildcard_prefix} onChange={(nv) => setValue(p.key, nv)} pins={pins} onPinChange={onPinChange} />;
     }
     return String(v ?? "").length > 60 ? (
       <TextArea value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)} />

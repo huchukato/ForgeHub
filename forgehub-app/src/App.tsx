@@ -36,6 +36,20 @@ export default function App() {
 
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [imageSlots, setImageSlots] = useState<Record<string, string[]>>({});
+  // Wildcard pins: key (no __) → pinned option rows. At execute the token is
+  // resolved client-side to a random pick among pins instead of any option.
+  const [pins, setPins] = useState<Record<string, string[]>>(() => {
+    try { return JSON.parse(localStorage.getItem("fh_wildcard_pins") ?? "{}"); } catch { return {}; }
+  });
+  const setPin = (key: string, pinned: string[]) =>
+    setPins((prev) => {
+      const next = { ...prev };
+      if (pinned.length) next[key] = pinned; else delete next[key];
+      return next;
+    });
+  useEffect(() => {
+    try { localStorage.setItem("fh_wildcard_pins", JSON.stringify(pins)); } catch { /* quota */ }
+  }, [pins]);
 
   const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; cost?: number | null }>>({});
   const pollers = useRef<Record<string, number>>({});
@@ -237,6 +251,12 @@ const stopJobs = async () => {
     await Promise.all(ids.map((id) => client.cancelExecution(id).catch(() => {})));
   };
 
+const applyPins = (text: string) =>
+  text.replace(/__([\w.\-/\\]+)__/g, (m, k) => {
+    const list = pins[k];
+    return list?.length ? list[Math.floor(Math.random() * list.length)] : m;
+  });
+
 const execute = async () => {
     if (!workflow) return;
     setError("");
@@ -252,7 +272,7 @@ const execute = async () => {
         } else if (p.type === "video") {
           video = String(v ?? "") || undefined;
         } else if (v !== undefined) {
-          params[p.key] = v;
+          params[p.key] = typeof v === "string" ? applyPins(v) : v;
         }
       }
       const preset = presetInPrompt(String(params.prompt ?? ""));
@@ -512,6 +532,8 @@ const execute = async () => {
                   setImageSlots={setImageSlots}
                   onError={setError}
                   jobTexts={jobTexts}
+                  pins={pins}
+                  onPinChange={setPin}
                 />
               )}
               {!workflow && !error && (

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CornerDownLeft, Loader2, Pin, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ForgeHubClient } from "../api";
 import { useT } from "../i18n";
@@ -10,13 +10,19 @@ interface Props {
   onChange: (v: string) => void;
   presetPrefix?: string; // e.g. "qwen21/" → shows quick-insert chips for __prefix/*__ wildcards
   compact?: boolean;
+  // Pinned options per wildcard key (no __ delimiters): at submit the token
+  // resolves to a random pick among the pinned rows instead of any option.
+  pins?: Record<string, string[]>;
+  onPinChange?: (key: string, pinned: string[]) => void;
 }
+
+const keyOf = (w: string) => w.replace(/^__|__$/g, "");
 
 // Textarea with TagForge wildcard autocomplete: typing "__" opens a
 // dropdown filtrato sul token corrente; Enter/Tab/click inseriscono __key__.
 // → (o click sulla chevron) apre le opzioni della wildcard selezionata e
 // permette di inserire un valore letterale invece del placeholder random.
-export default function WildcardTextArea({ client, value, onChange, presetPrefix, compact }: Props) {
+export default function WildcardTextArea({ client, value, onChange, presetPrefix, compact, pins = {}, onPinChange }: Props) {
   const t = useT();
   const [catalog, setCatalog] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -106,8 +112,18 @@ export default function WildcardTextArea({ client, value, onChange, presetPrefix
     void openBrowse(w, { start: tokenStart, end });
   };
 
+  // Click on an option toggles its pin: the wildcard token stays in the prompt
+  // and at submit resolves to a random pick among pinned rows only.
+  const togglePin = (o: string) => {
+    if (!browse) return;
+    const key = keyOf(browse.wildcard);
+    const cur = pins[key] ?? [];
+    const next = cur.includes(o) ? cur.filter((x) => x !== o) : [...cur, o];
+    onPinChange?.(key, next);
+  };
+
   // Replaces the whole __x__ token span (plus any filter chars typed after it)
-  // with the chosen literal option.
+  // with the chosen literal option — secondary action on the row's insert icon.
   const acceptOption = (text: string) => {
     if (!browse) return;
     const cursor = areaRef.current?.selectionStart ?? value.length;
@@ -142,6 +158,12 @@ export default function WildcardTextArea({ client, value, onChange, presetPrefix
   const filteredOptions = browse
     ? browse.options.filter((o) => !optionFilter || o.toLowerCase().includes(optionFilter.toLowerCase())).slice(0, 40)
     : [];
+
+  const browseKey = browse ? keyOf(browse.wildcard) : "";
+  const browsePinned = browseKey ? (pins[browseKey] ?? []) : [];
+  // Pinned wildcards actually present in the prompt → chips under the textarea.
+  const tokensInText = new Set([...value.matchAll(/__([\w.\-/\\]+)__/g)].map((m) => m[1]));
+  const pinnedTokens = [...tokensInText].filter((k) => pins[k]?.length);
 
   return (
     <div className={`relative ${presets.length ? "rounded-xl border border-border bg-panel shadow-[var(--shadow-panel)] transition-colors focus-within:border-accent/60 focus-within:shadow-[var(--shadow-glow)]" : ""}`}>
@@ -190,7 +212,7 @@ export default function WildcardTextArea({ client, value, onChange, presetPrefix
           if (browse) {
             if (e.key === "ArrowDown") { e.preventDefault(); setIndex((i) => Math.min(i + 1, filteredOptions.length - 1)); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setIndex((i) => Math.max(i - 1, 0)); }
-            else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); const o = filteredOptions[index]; if (o !== undefined) acceptOption(o); }
+            else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); const o = filteredOptions[index]; if (o !== undefined) togglePin(o); }
             else if (e.key === "Escape") { e.preventDefault(); setBrowse(null); setSuggestions([]); setTokenStart(-1); }
             else if (e.key === "ArrowLeft") { e.preventDefault(); setBrowse(null); setIndex(0); }
             return;
@@ -208,6 +230,26 @@ export default function WildcardTextArea({ client, value, onChange, presetPrefix
         }}
         onBlur={() => setTimeout(() => { setSuggestions([]); setBrowse(null); }, 150)}
       />
+      {pinnedTokens.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5 px-0.5">
+          {pinnedTokens.map((k) => (
+            <span
+              key={k}
+              title={pins[k]!.join("\n")}
+              className="flex items-center gap-1.5 rounded-md border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent"
+            >
+              <Pin size={10} /> {k.split("/").pop()} · {pins[k]!.length}
+              <button
+                type="button"
+                onClick={() => onPinChange?.(k, [])}
+                className="rounded p-0.5 text-accent/60 transition-colors hover:bg-accent/20 hover:text-accent"
+              >
+                <X size={10} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       {(suggestions.length > 0 || browse || browseLoading) && tokenStart >= 0 && (
         <div
           ref={listRef}
@@ -221,23 +263,43 @@ export default function WildcardTextArea({ client, value, onChange, presetPrefix
                 className="flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left font-mono text-[11px] text-accent transition-colors hover:bg-panel-hover"
               >
                 <ChevronLeft size={12} /> {browse.wildcard}
-                <span className="ml-auto text-faint">{browse.options.length} opzioni</span>
+                <span className="ml-auto text-faint">
+                  {browse.options.length} opzioni{browsePinned.length ? ` · ${browsePinned.length} pin` : ""}
+                </span>
               </button>
               {filteredOptions.length === 0 && (
                 <div className="px-3 py-2 text-[11px] text-faint">Nessuna opzione filtra "{optionFilter}"</div>
               )}
-              {filteredOptions.map((o, i) => (
-                <button
-                  key={i}
-                  data-active={i === index || undefined}
-                  onMouseDown={(e) => { e.preventDefault(); acceptOption(o); }}
-                  className={`block w-full truncate rounded-md px-3 py-1.5 text-left text-[12px] transition-colors ${
-                    i === index ? "bg-accent/20 text-accent-hover" : "text-text/80 hover:bg-panel-hover hover:text-text"
-                  }`}
-                >
-                  {o}
-                </button>
-              ))}
+              {filteredOptions.map((o, i) => {
+                const pinned = browsePinned.includes(o);
+                return (
+                  <div key={i} className={`group/orow flex items-center rounded-md transition-colors ${
+                    i === index ? "bg-accent/20" : pinned ? "bg-accent/10" : "hover:bg-panel-hover"
+                  }`}>
+                    <button
+                      data-active={i === index || undefined}
+                      onMouseDown={(e) => { e.preventDefault(); togglePin(o); }}
+                      className={`flex min-w-0 flex-1 items-center gap-2 truncate px-3 py-1.5 text-left text-[12px] transition-colors ${
+                        i === index ? "text-accent-hover" : pinned ? "text-accent" : "text-text/80 group-hover/orow:text-text"
+                      }`}
+                    >
+                      <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors ${
+                        pinned ? "border-accent bg-accent text-white" : i === index ? "border-accent/60" : "border-border-strong"
+                      }`}>
+                        {pinned && <Check size={10} strokeWidth={3} />}
+                      </span>
+                      <span className="truncate">{o}</span>
+                    </button>
+                    <button
+                      onMouseDown={(e) => { e.preventDefault(); acceptOption(o); }}
+                      title="Inserisci come testo"
+                      className="mr-1 shrink-0 rounded p-1 text-faint opacity-0 transition-all hover:bg-accent/20 hover:text-accent group-hover/orow:opacity-100"
+                    >
+                      <CornerDownLeft size={12} />
+                    </button>
+                  </div>
+                );
+              })}
             </>
           ) : (
             <>
