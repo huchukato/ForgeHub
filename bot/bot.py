@@ -1,6 +1,7 @@
 import difflib
 import json
 import os
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -19,11 +20,11 @@ HELP_CHANNEL_ID = int(os.environ["HELP_CHANNEL_ID"])
 BUG_CHANNEL_ID = int(os.environ["BUG_CHANNEL_ID"])
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "huchukato/ForgeHub")
 GUILD_ID = int(os.environ["GUILD_ID"])
-RUNPOD_API_KEY = os.environ.get("RUNPOD_API_KEY", "")
-RUNPOD_LLM_URL = os.environ.get(
-    "RUNPOD_LLM_URL", "https://api.runpod.ai/v2/moonshot-kimi/openai/v1"
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
+LLM_URL = os.environ.get(
+    "LLM_URL", "https://openrouter.ai/api/v1"
 ).rstrip("/")
-RUNPOD_LLM_MODEL = os.environ.get("RUNPOD_LLM_MODEL", "kimi-k2.6")
+LLM_MODEL = os.environ.get("LLM_MODEL", "openrouter/free")
 REPLY_COOLDOWN = 30
 
 _readme_cache = None
@@ -169,9 +170,9 @@ async def get_readme():
 @bot.tree.command(name="ask", description="Ask the ForgeHub assistant anything")
 @app_commands.describe(question="Your question about ForgeHub")
 async def ask(interaction: discord.Interaction, question: str):
-    if not RUNPOD_API_KEY:
+    if not LLM_API_KEY:
         await interaction.response.send_message(
-            "Assistant not configured (missing RUNPOD_API_KEY).", ephemeral=True
+            "Assistant not configured (missing LLM_API_KEY).", ephemeral=True
         )
         return
     await interaction.response.defer()
@@ -187,7 +188,7 @@ async def ask(interaction: discord.Interaction, question: str):
         "\n\n## README\n" + readme[:12000]
     )
     payload = {
-        "model": RUNPOD_LLM_MODEL,
+        "model": LLM_MODEL,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": question},
@@ -195,31 +196,39 @@ async def ask(interaction: discord.Interaction, question: str):
         "max_tokens": 2048,
         "temperature": 0.4,
     }
+    data, last_err = None, None
     try:
-        data = None
         async with aiohttp.ClientSession() as session:
             for attempt in range(3):
-                async with session.post(
-                    f"{RUNPOD_LLM_URL}/chat/completions",
-                    json=payload,
-                    headers={"Authorization": f"Bearer {RUNPOD_API_KEY}"},
-                    timeout=aiohttp.ClientTimeout(total=90),
-                ) as r:
-                    try:
+                try:
+                    async with session.post(
+                        f"{LLM_URL}/chat/completions",
+                        json=payload,
+                        headers={"Authorization": f"Bearer {LLM_API_KEY}"},
+                        timeout=aiohttp.ClientTimeout(total=90),
+                    ) as r:
                         data = await r.json()
-                        break
-                    except aiohttp.ContentTypeError:
-                        if attempt == 2:
-                            raise RuntimeError(f"LLM upstream error (HTTP {r.status})")
-                        await asyncio.sleep(3 * (attempt + 1))
-        answer = data["choices"][0]["message"]["content"] or "*(empty answer)*"
-        cost = data.get("cost")
-        footer = f" · ${cost:.4f}" if isinstance(cost, (int, float)) else ""
+                    if "choices" not in data:
+                        raise RuntimeError(str(data)[:200])
+                    break
+                except Exception as e:
+                    last_err = e
+                    data = None
+                    await asyncio.sleep(2 * (attempt + 1))
+        if not data:
+            raise RuntimeError(f"LLM upstream failed ({last_err})")
+        answer = re.sub(r"<think>.*?</think>", "",
+                        data["choices"][0]["message"]["content"] or "",
+                        flags=re.DOTALL).strip() or "*(empty answer)*"
+        cost = (data.get("usage") or {}).get("cost")
+        footer = data.get("model") or LLM_MODEL
+        if isinstance(cost, (int, float)):
+            footer += f" · ${cost:.4f}"
         embed = discord.Embed(
             description=answer[:4000],
             color=0x7C5CFF,
         )
-        embed.set_footer(text=f"{RUNPOD_LLM_MODEL}{footer}")
+        embed.set_footer(text=footer)
         await interaction.followup.send(embed=embed)
     except Exception as e:
         await interaction.followup.send(f"Assistant error: {e}")
