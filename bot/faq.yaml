@@ -1,0 +1,27 @@
+- keywords: [install, download, setup]
+  answer: |
+    Grab the latest build from Releases — https://github.com/huchukato/ForgeHub/releases/latest — the backend is bundled, nothing else to install.
+
+- keywords: [runpod, api key, apikey, endpoint]
+  answer: |
+    You need a RunPod API key (runpod.io → Settings → API Keys). Paste it in ForgeHub Settings. RunPod Cloud workflows work with just the key — no endpoint to deploy.
+
+- keywords: [wildcard, wildcards, prompt, __]
+  answer: |
+    Wildcards use `__name/file__` syntax in prompts. Custom .yaml files go in the app's wildcards folder. TagForge syncs them automatically from ComfyUI-Garage.
+
+- keywords: [comfyui, comfy, custom node, nodes]
+  answer: |
+    ForgeHub orchestrates ComfyUI workflows on RunPod Serverless endpoints. Companion workers: runpod-qwen21, runpod-minimax-h3, runpod-ltx-25, runpod-audiobook — see github.com/huchukato.
+
+- keywords: [bug, error, crash, broken, not working]
+  answer: |
+    Report it in #bug-reports with: OS, ForgeHub version, workflow used and the error message. Logs live in the app's data folder.
+
+- keywords: [audiobook, tts, voice, m4b, epub]
+  answer: |
+    The Audiobook workflow turns EPUB/PDF into chaptered M4B via Qwen3-TTS: preset voices, URL voice cloning or voice design. Needs the runpod-audiobook endpoint.
+
+- keywords: [ltx, minimax, h3, video, qwen, image]
+  answer: |
+    Video: MiniMax H3 and LTX 2.5 (I2VA/T2VA, pose loops, Director) with RelayVSR x2 upscaling. Images: Qwen Image 2.1 T2I/Edit + Pony. Worker links in the README.
