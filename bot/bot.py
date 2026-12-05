@@ -6,6 +6,7 @@ import urllib.request
 from pathlib import Path
 
 import aiohttp
+import asyncio
 import discord
 import yaml
 from discord import app_commands
@@ -195,14 +196,22 @@ async def ask(interaction: discord.Interaction, question: str):
         "temperature": 0.4,
     }
     try:
+        data = None
         async with aiohttp.ClientSession() as session:
-            async with session.post(
-                f"{RUNPOD_LLM_URL}/chat/completions",
-                json=payload,
-                headers={"Authorization": f"Bearer {RUNPOD_API_KEY}"},
-                timeout=aiohttp.ClientTimeout(total=90),
-            ) as r:
-                data = await r.json()
+            for attempt in range(3):
+                async with session.post(
+                    f"{RUNPOD_LLM_URL}/chat/completions",
+                    json=payload,
+                    headers={"Authorization": f"Bearer {RUNPOD_API_KEY}"},
+                    timeout=aiohttp.ClientTimeout(total=90),
+                ) as r:
+                    try:
+                        data = await r.json()
+                        break
+                    except aiohttp.ContentTypeError:
+                        if attempt == 2:
+                            raise RuntimeError(f"LLM upstream error (HTTP {r.status})")
+                        await asyncio.sleep(3 * (attempt + 1))
         answer = data["choices"][0]["message"]["content"] or "*(empty answer)*"
         cost = data.get("cost")
         footer = f" · ${cost:.4f}" if isinstance(cost, (int, float)) else ""
