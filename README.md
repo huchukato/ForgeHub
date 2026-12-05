@@ -7,6 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue)](#-download-desktop-app)
 [![Runpod](https://img.shields.io/badge/Runpod-Serverless-6931D8)](https://runpod.io)
 [![Stack](https://img.shields.io/badge/stack-FastAPI%20%2B%20React%20%2B%20Electron-009688)](#-frontend)
+[![Discord](https://img.shields.io/discord/1578889783093231737?logo=discord&logoColor=white&label=Discord&color=7c5cff)](https://discord.gg/kFJ26Hvazm)
 
 A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpoints — wildcard prompts, QwenVL prompt enhancer, drag-and-drop media uploads, job queue and output gallery, plus a built-in **audiobook reader** (EPUB/PDF → M4B). Backend bundled: nothing else to install.
 
