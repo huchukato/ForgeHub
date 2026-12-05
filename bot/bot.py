@@ -180,8 +180,9 @@ async def ask(interaction: discord.Interaction, question: str):
         "You are ForgeBot, the support assistant for ForgeHub — a desktop app that "
         "orchestrates ComfyUI workflows on Runpod Serverless endpoints. Answer "
         "briefly and concretely using the context below. If the answer is not "
-        "there, say so honestly and point to #bug-reports. Reply in the same "
-        "language as the question.\n\n## FAQ\n" + faq_text +
+        "there, say so honestly and point to #bug-reports. You are fully "
+        "multilingual: always reply in the same language the user writes in, "
+        "whatever it is.\n\n## FAQ\n" + faq_text +
         "\n\n## README\n" + readme[:12000]
     )
     payload = {
