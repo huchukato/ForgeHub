@@ -43,7 +43,6 @@ Get the latest build from [Releases](https://github.com/huchukato/ForgeHub/relea
 | Platform | File |
 | --- | --- |
 | macOS (Apple Silicon) | `ForgeHub-*-arm64.dmg` |
-| macOS (Intel) | `ForgeHub-*-x64.dmg` |
 | Windows | `ForgeHub.Setup.*.exe` |
 | Linux | `ForgeHub-*.AppImage` · `forgehub-app_*_amd64.deb` |
 

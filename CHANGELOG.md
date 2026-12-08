@@ -10,7 +10,6 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - **NEW badge + what's-new toast** — meta `added_in` marks workflows introduced in the running version: NEW chip in the sidebar and a startup toast listing them.
 - **Onboarding endpoint status** — the wizard's worker step now shows live ✓/⚠ per worker (incl. the Audiobook worker) after the API key step.
 - **Sync status in splash** — the boot screen shows "Syncing workflows & wildcards…" while the startup mirror from GitHub main is running.
-- **macOS Intel build** — release matrix gained `macos-13` → `ForgeHub-*-x64.dmg`.
 - **New icon + header buttons** — refined app icon (full-bleed square artwork, all platforms + favicons) and Discord / Ko-fi buttons in the app header.
 
 ### Fixed
