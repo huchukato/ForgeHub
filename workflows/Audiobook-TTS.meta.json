@@ -4,7 +4,6 @@
   "category": "Audiobooks",
   "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS on our endpoint",
   "endpoint_name": "Audiobook TTS",
-  "public_endpoint": true,
   "outputs": [
     "audio"
   ],
@@ -72,5 +71,7 @@
       "default": 0.9
     }
   ],
-  "order": 10
+  "order": 10,
+  "added_in": "0.2.14",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-audiobook"
 }

@@ -39,5 +39,6 @@
       "target": "node",
       "default": 18
     }
-  ]
+  ],
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3"
 }

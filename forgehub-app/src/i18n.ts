@@ -54,6 +54,10 @@ export interface Translations {
   // Sidebar
   searchWorkflows: string;
   noWorkflows: string;
+  yourEndpoints: string;
+  available: string;
+  endpointMissing: string;
+  deployFromHub: string;
   categories: { agent: string; video: string; image: string; audio: string; other: string };
 
   // RecipeForm
@@ -190,6 +194,10 @@ export const translations: Record<Language, Translations> = {
     outputsEmpty: "Generated media\nappears here",
 
     searchWorkflows: "Search workflows…",
+    yourEndpoints: "ForgeHub Workers",
+    endpointMissing: "This workflow needs the \"{0}\" endpoint — it is not deployed yet",
+    available: "Available",
+    deployFromHub: "Deploy from RunPod Hub",
     noWorkflows: "No workflows in this category.",
     categories: { agent: "Agent", video: "Video", image: "Image", audio: "Audio", other: "Other" },
 
@@ -319,6 +327,10 @@ export const translations: Record<Language, Translations> = {
     outputsEmpty: "I media generati\nappaiono qui",
 
     searchWorkflows: "Cerca workflow…",
+    yourEndpoints: "ForgeHub Workers",
+    endpointMissing: "Questo workflow richiede l'endpoint \"{0}\" — non è ancora deployato",
+    available: "Disponibili",
+    deployFromHub: "Deploy dal RunPod Hub",
     noWorkflows: "Nessun workflow in questa categoria.",
     categories: { agent: "Agent", video: "Video", image: "Immagine", audio: "Audio", other: "Altro" },
 
@@ -448,6 +460,10 @@ export const translations: Record<Language, Translations> = {
     outputsEmpty: "Los medios generados\naparecen aquí",
 
     searchWorkflows: "Buscar workflows…",
+    yourEndpoints: "ForgeHub Workers",
+    endpointMissing: "Este workflow necesita el endpoint \"{0}\" — aún no está desplegado",
+    available: "Disponibles",
+    deployFromHub: "Desplegar desde RunPod Hub",
     noWorkflows: "No hay workflows en esta categoría.",
     categories: { agent: "Agente", video: "Vídeo", image: "Imagen", audio: "Audio", other: "Otro" },
 

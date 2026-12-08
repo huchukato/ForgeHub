@@ -126,5 +126,6 @@
       ]
     }
   ],
-  "endpoint_name": "Qwen Image 2.1"
+  "endpoint_name": "Qwen Image 2.1",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21"
 }

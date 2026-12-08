@@ -72,9 +72,17 @@ async function startBackend(): Promise<void> {
       FORGEHUB_BUNDLED_WILDCARDS: path.join(process.resourcesPath, "wildcards"),
       FORGEHUB_FRONTEND_DIR: "",
     },
-    stdio: ["ignore", logFd, logFd],
+    stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
+  const onBackendOut = (chunk: Buffer) => {
+    fs.writeSync(logFd, chunk);
+    if (/\[ForgeHub\] (workflow|wildcard)/.test(chunk.toString())) {
+      backendStatus("Syncing workflows & wildcards…");
+    }
+  };
+  backendProc.stdout?.on("data", onBackendOut);
+  backendProc.stderr?.on("data", onBackendOut);
   backendProc.on("exit", (code) => {
     backendProc = null;
     backendStatus(`Backend exited (code ${code})`);

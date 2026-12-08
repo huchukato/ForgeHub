@@ -1,5 +1,5 @@
-import { Check, ChevronRight, ExternalLink, Key, Languages, HardDrive, Rocket } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronRight, ExternalLink, Key, Languages, HardDrive, Rocket, AlertTriangle } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { ForgeHubClient } from "../api";
 import { LANGUAGES } from "../i18n";
 import { useContext } from "react";
@@ -14,6 +14,7 @@ const WORKERS = [
   { name: "MiniMax H3", desc: "Video+audio (T2V/I2V/FL2V/R2V)", url: "https://console.runpod.io/hub/huchukato/runpod-minimax-h3" },
   { name: "LTX 2.5", desc: "Video+audio, pose loops, fast", url: "https://console.runpod.io/hub/huchukato/runpod-ltx-25" },
   { name: "Qwen Image 2.1", desc: "T2I, edit, Pony checkpoints", url: "https://console.runpod.io/hub/huchukato/runpod-qwen21" },
+  { name: "Audiobook TTS", desc: "Long-form TTS → MP3 chapters", url: "https://console.runpod.io/hub/huchukato/runpod-audiobook" },
 ];
 
 export default function OnboardingWizard({ client, onDone }: Props) {
@@ -22,6 +23,14 @@ export default function OnboardingWizard({ client, onDone }: Props) {
   const [apiKey, setApiKey] = useState("");
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
+  const [liveEndpoints, setLiveEndpoints] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (step !== 3) return;
+    client.getRunpodEndpoints()
+      .then((eps) => setLiveEndpoints(eps.map((e) => e.name)))
+      .catch(() => setLiveEndpoints(null));
+  }, [step]);
 
   const saveKey = async () => {
     if (!apiKey.trim()) return setErr("API key required — oppure salta questo step");
@@ -143,18 +152,27 @@ export default function OnboardingWizard({ client, onDone }: Props) {
         {step === 3 && (
           <div className="space-y-2.5">
             <p className="text-[13px] text-muted leading-relaxed">
-              Deploy the workers you need from the RunPod Hub — then set the endpoint in Settings (or just use the Public Endpoints, no deploy needed).
+              Deploy the workers you need from the RunPod Hub — ForgeHub resolves each workflow to an endpoint by name (or just use the Public Endpoints, no deploy needed).
             </p>
-            {WORKERS.map((w) => (
-              <a key={w.name} href={w.url} target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-lg border border-border bg-bg-elev/50 px-3 py-2.5 transition-colors hover:border-accent/50">
-                <span>
-                  <span className="block text-[13px] font-medium">{w.name}</span>
-                  <span className="block text-[11px] text-muted">{w.desc}</span>
-                </span>
-                <ChevronRight size={14} className="text-accent" />
-              </a>
-            ))}
+            {WORKERS.map((w) => {
+              const live = liveEndpoints?.some((e) => e.toLowerCase().includes(w.name.toLowerCase()));
+              return (
+                <a key={w.name} href={w.url} target="_blank" rel="noreferrer"
+                  className="flex items-center justify-between rounded-lg border border-border bg-bg-elev/50 px-3 py-2.5 transition-colors hover:border-accent/50">
+                  <span>
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium">
+                      {w.name}
+                      {live === true && <Check size={12} className="text-success" />}
+                      {live === false && <AlertTriangle size={11} className="text-warning" />}
+                    </span>
+                    <span className="block text-[11px] text-muted">
+                      {live === true ? "endpoint attivo" : live === false ? "non deployato — tocca per aprire il Hub" : w.desc}
+                    </span>
+                  </span>
+                  <ChevronRight size={14} className="text-accent" />
+                </a>
+              );
+            })}
             <div className="flex justify-end pt-2">
               <button onClick={() => setStep(4)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">Next</button>
             </div>

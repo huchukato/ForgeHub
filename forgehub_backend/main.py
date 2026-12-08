@@ -244,7 +244,8 @@ async def _resolve_endpoint_id(meta) -> str:
         raise HTTPException(status_code=502, detail=f"Cannot resolve endpoint '{meta.endpoint_name}': {exc}")
     matches = [e for e in eps if meta.endpoint_name.lower() in e.get("name", "").lower()]
     if not matches:
-        raise HTTPException(status_code=400, detail=f"No RunPod endpoint matching '{meta.endpoint_name}' — deploy the worker from the Hub or set endpoint_id in meta.json")
+        hint = f" — deploy it from {meta.hub_url}" if meta.hub_url else " — deploy the worker from the Hub"
+        raise HTTPException(status_code=400, detail=f"No RunPod endpoint matching '{meta.endpoint_name}'{hint} or set endpoint_id in meta.json")
     matches.sort(key=lambda e: e.get("createdAt", ""), reverse=True)
     return matches[0]["id"]
 

@@ -20,7 +20,11 @@ export interface Workflow {
   outputs: string[];
   handler?: string;
   public_endpoint?: boolean;
+  endpoint_name?: string;
+  requires_endpoint?: boolean;
   price_hint?: string;
+  added_in?: string;
+  hub_url?: string;
 }
 
 export interface UpdateInfo {

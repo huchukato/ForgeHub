@@ -6,10 +6,20 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 ## [0.2.14] — Unreleased
 
 ### Added
+- **Sidebar sections** — workflows now sort into **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio), **ForgeHub Workers** (endpoints you deployed — live-status dot per workflow) and **Available** (installable workflows whose worker is not deployed yet, each with a "Deploy from RunPod Hub" banner and link via the new `hub_url` meta field).
+- **NEW badge + what's-new toast** — meta `added_in` marks workflows introduced in the running version: NEW chip in the sidebar and a startup toast listing them.
+- **Onboarding endpoint status** — the wizard's worker step now shows live ✓/⚠ per worker (incl. the Audiobook worker) after the API key step.
+- **Sync status in splash** — the boot screen shows "Syncing workflows & wildcards…" while the startup mirror from GitHub main is running.
+- **macOS Intel build** — release matrix gained `macos-13` → `ForgeHub-*-x64.dmg`.
+- **New icon + header buttons** — refined app icon (full-bleed square artwork, all platforms + favicons) and Discord / Ko-fi buttons in the app header.
 - **Wildcard pinning** — each option row in the wildcard dropdown has a pin toggle (multi-pin per wildcard, Enter/Tab on a highlighted option pins it too); pinned wildcards show as chips under the textarea and at submit resolve to a random pick among pinned rows only, while unpinned wildcards stay fully random. "Insert as text" remains as a secondary row action.
 
 ### Changed
-- **Wildcard library resync** — bundled wildcards resynced from ComfyUI-Garage: new `pmp/rndm` hub (`__pmp/rndm/*` char/act/scene recipe wildcards), `blwjobclean` non-cum mirror set, `ltx/` + `qwen21/` folders bundled, `prmpt/imgcmp` split into `camera` + `artstyle`, new `prmpt/eyes`, dropped `prmpt/styles`. Offline Garage fallback list updated to the full 33-file set.
+- **Wildcard library resync** — bundled wildcards resynced from ComfyUI-Garage: new `pmp/rndm` hub (`__pmp/rndm/*` char/act/scene recipe wildcards), `blwjobclean` non-cum mirror set, `ltx/` + `qwen21/` folders bundled, `prmpt/imgcmp` split into `camera` + `artstyle`, new `prmpt/eyes`, dropped `prmpt/styles`.
+
+### Fixed
+- **Audiobook TTS meta** — was wrongly flagged `public_endpoint`, which mislabeled it in the sidebar and would have misrouted submissions; now bound to its own `endpoint_name`.
+- **Dead Public Endpoints** — dropped Seedream 4.0 and Z-Image Turbo workflows: both are no longer in RunPod's live PE catalog, so submissions would have failed. Offline Garage fallback list updated to the full 33-file set.
 
 ## [0.2.13] — Unreleased
 

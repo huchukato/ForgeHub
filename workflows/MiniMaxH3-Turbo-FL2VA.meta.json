@@ -162,5 +162,6 @@
       "default": 20
     }
   ],
-  "endpoint_name": "MiniMax H3"
+  "endpoint_name": "MiniMax H3",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3"
 }

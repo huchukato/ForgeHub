@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue)](#-download-desktop-app)
 [![Runpod](https://img.shields.io/badge/Runpod-Serverless-6931D8)](https://runpod.io)
 [![Stack](https://img.shields.io/badge/stack-FastAPI%20%2B%20React%20%2B%20Electron-009688)](#-frontend)
-[![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=7c5cff)](https://discord.gg/kFJ26Hvazm) <a href="https://ko-fi.com/S6S21U9QDE"><img src="https://ko-fi.com/img/githubbutton_sm.svg" height="28" alt="ko-fi"></a>
+[![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=7c5cff)](https://discord.gg/kFJ26Hvazm) [![Ko-fi](https://img.shields.io/badge/Ko--fi-S6S21U9QDE-7c5cff?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/S6S21U9QDE)
 
 A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpoints — wildcard prompts, QwenVL prompt enhancer, drag-and-drop media uploads, job queue and output gallery, plus a built-in **audiobook reader** (EPUB/PDF → M4B). Backend bundled: nothing else to install.
 
@@ -24,14 +24,17 @@ It also ships built-in **RunPod Cloud** workflows — [RunPod Public Endpoints](
 | Workflow | What it does | Price |
 | --- | --- | --- |
 | Nano Banana 2 Edit | Multi-image editing (up to 14 refs), up to 4K | $0.0875–0.175/img |
-| Z-Image Turbo T2I | Fast 6B text-to-image | $0.005/img |
+| Nano Banana Pro Edit | Google's top-tier multi-image edit, up to 4K | $0.14–0.24/img |
 | Flux Schnell T2I | FLUX draft generation | $0.0024/MP |
 | Flux Dev T2I | FLUX flagship quality | $0.02/MP |
-| Seedream 4.0 T2I | ByteDance text-to-image | $0.027/img |
+| Kling 2.6 Motion Control | Motion transfer: image + reference clip → video | $0.21+/clip |
+| InfiniteTalk Lip-sync | Talking/singing video from image + audio | $0.25/clip |
 | Chatterbox Turbo TTS | Text-to-speech, 20 voices + voice clone | $0.001/s |
 | Minimax Speech 02 HD | HD TTS with emotion control | $0.05/1K chars |
 
 Prompt assist (Settings → LLM service) can also run on RunPod LLMs — **Qwen3 32B** and **Moonshot Kimi** — reusing the same API key.
+
+The sidebar sorts workflows into three sections: **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio — instant, no deploy), **ForgeHub Workers** (workflows bound to a worker endpoint you deployed — a live-status dot shows green/amber per workflow), and **Available** (installable workflows whose worker you have not deployed yet — each carries a "Deploy from RunPod Hub" link). New workflows added in the running version get a **NEW** badge.
 
 ## 📥 Download (desktop app)
 
@@ -40,6 +43,7 @@ Get the latest build from [Releases](https://github.com/huchukato/ForgeHub/relea
 | Platform | File |
 | --- | --- |
 | macOS (Apple Silicon) | `ForgeHub-*-arm64.dmg` |
+| macOS (Intel) | `ForgeHub-*-x64.dmg` |
 | Windows | `ForgeHub.Setup.*.exe` |
 | Linux | `ForgeHub-*.AppImage` · `forgehub-app_*_amd64.deb` |
 
@@ -89,6 +93,7 @@ The jobs bar shows the elapsed time plus an estimated cost (`~$X.XXX`) computed 
 - `FORGEHUB_CHAT_LLM_URL` / `FORGEHUB_CHAT_LLM_MODEL` / `FORGEHUB_CHAT_LLM_KEY` — optional prompt assist (OpenAI-compatible)
 - `FORGEHUB_CHAT_BASE_URL` — optional QwenVL-Mod `/qwenvl/chat` endpoint
 - `FORGEHUB_FRONTEND_DIR` — frontend dist served from `/`
+- `FORGEHUB_NO_WORKFLOW_SYNC` — skip the startup mirror of `workflows/` (and Garage wildcards) from GitHub `main`; use the bundled copies instead
 
 See `.env.example` for the full set.
 
@@ -120,7 +125,7 @@ JSON files in ComfyUI **API format** (`Export API`), with an optional `.meta.jso
 }
 ```
 
-Categories: free-form — use model names so the sidebar groups sensibly (e.g. `LTX 2.5`, `MiniMax H3`, `Qwen Image 2.1`, `Pony`, `RunPod Cloud`). Groups are collapsible in the sidebar.
+Categories: free-form — use model names so the sidebar groups sensibly (e.g. `LTX 2.5`, `MiniMax H3`, `Qwen Image 2.1`, `Pony`). The sidebar partitions workflows by how they run: `public_endpoint: true` goes under **RunPod Cloud** (sub-grouped by `outputs` modality), workflows with an `endpoint_name` go under **ForgeHub Workers** (live) or **Available** (endpoint not deployed yet), resolved live via a substring match on your endpoint names. Optional meta fields: `endpoint_name` (worker name pattern to bind), `hub_url` (Hub deploy link shown in the missing-endpoint banner), `added_in` (app version → NEW badge), `order` (sort inside the group).
 
 ### RunPod Public Endpoints
 
@@ -145,5 +150,5 @@ A meta can point at any [RunPod Public Endpoint](https://docs.runpod.io/public-e
 
 - `public_endpoint: true` — the workflow `.json` is just `{}`; every `target: "job"` parameter is sent 1:1 in the job `input`, empty values are dropped, and `images` go base64.
 - The job output is normalized from the endpoint's shape (`output.result`, `output.image_url`, `output.audio_url` — URL or base64) and `output.cost` is shown as the real job price.
-- Bundled PE workflows: **Nano Banana 2 Edit**, **Z-Image Turbo**, **Flux Schnell**, **Flux Dev**, **Seedream 4.0** (image), **Chatterbox Turbo**, **Minimax Speech 02 HD** (audio).
+- Bundled PE workflows: **Nano Banana 2/Pro Edit**, **Flux Schnell**, **Flux Dev** (image), **Kling 2.6 Motion Control**, **InfiniteTalk** (video), **Chatterbox Turbo**, **Minimax Speech 02 HD** (audio).
 - Chat/prompt-assist can also run on RunPod LLMs — Settings → Prompt Assist → *RunPod · Qwen3 32B* or *RunPod · Moonshot Kimi* reuses your RunPod API key automatically.

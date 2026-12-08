@@ -31,6 +31,8 @@ class WorkflowMeta(BaseModel):
     requires_endpoint: bool = False  # set when meta declares endpoint_id (even empty): hidden until configured
     public_endpoint: bool = False  # RunPod Public Endpoint (no ComfyUI graph; output is output.result)
     price_hint: str = ""  # static per-use price shown in UI (PEs bill fixed prices, not GPU time)
+    added_in: str = ""  # app version that introduced this workflow — drives the NEW badge
+    hub_url: str = ""  # RunPod Hub page to deploy the required worker from
     order: int | None = None  # sort weight inside the sidebar group (lower first)
     bypass_groups: dict[str, list[str]] = Field(default_factory=dict)  # group name → node ids removed when enable_<name>="off"
 

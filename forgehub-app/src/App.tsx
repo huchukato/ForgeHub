@@ -10,6 +10,9 @@ import ReaderPanel from "./components/ReaderPanel";
 import SettingsDialog from "./components/SettingsDialog";
 import Sidebar from "./components/Sidebar";
 import { LangContext, Language, format, getStoredLang, storeLang, useT } from "./i18n";
+import pkg from "../package.json";
+
+const APP_VERSION = pkg.version;
 
 export default function App() {
   const [lang, setLangState] = useState<Language>(getStoredLang);
@@ -65,8 +68,16 @@ export default function App() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [heroLightbox, setHeroLightbox] = useState<OutputFile | null>(null);
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [endpointNames, setEndpointNames] = useState<string[] | null>(null);
+  const [whatsNew, setWhatsNew] = useState<string[]>([]);
 
   const workflow = workflows.find((w) => w.id === selectedId) || null;
+
+  const missingEndpoint = workflow && !workflow.public_endpoint && workflow.endpoint_name
+    && endpointNames !== null
+    && !endpointNames.some((e) => e.toLowerCase().includes(workflow.endpoint_name!.toLowerCase()))
+    ? workflow.endpoint_name
+    : null;
 
   // Hero preview dimensions — reset when the shown output changes so a stale
   // size never flashes on the next image/video.
@@ -117,12 +128,23 @@ export default function App() {
         const list = await client.listWorkflows();
         setWorkflows(list);
         setSelectedId((prev) => prev || list[0]?.id || "");
+        const newNames = list.filter((w) => w.added_in === APP_VERSION).map((w) => w.name);
+        const seenKey = `forgehub-whatsnew-${APP_VERSION}`;
+        if (newNames.length && !localStorage.getItem(seenKey)) {
+          setWhatsNew(newNames);
+          localStorage.setItem(seenKey, "1");
+        }
       } catch (e) {
         setError(`Backend non raggiungibile: ${e}`);
       }
       client.getSettings().then((s) => {
         setEndpointId(s.runpod_endpoint_id);
         if (!s.runpod_api_key_set) setOnboarding(true);
+        else {
+          client.getRunpodEndpoints()
+            .then((eps) => setEndpointNames(eps.map((e) => e.name)))
+            .catch(() => setEndpointNames(null));
+        }
       }).catch(() => {});
       // Backend may still be starting up (electron cold start): retry listOutputs briefly.
       (async () => {
@@ -294,6 +316,7 @@ const execute = async () => {
         selectedId={selectedId}
         onSelect={setSelectedId}
         endpointId={endpointId}
+        endpointNames={endpointNames}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -308,13 +331,19 @@ const execute = async () => {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => bridge?.openExternal?.("https://ko-fi.com/huchukato")}
-              title="Support me on Ko-fi"
-              className="transition-transform hover:scale-105"
-            >
-              <img src="./kofi-button.png" alt="Support me on Ko-fi" className="h-8 w-auto rounded-lg shadow-[var(--shadow-panel)]" />
-            </button>
+            {([
+              { img: "./discord.png", title: "ForgeHub Discord", url: "https://discord.gg/kFJ26Hvazm" },
+              { img: "./kofi.png", title: "Support me on Ko-fi", url: "https://ko-fi.com/huchukato" },
+            ]).map((b) => (
+              <button
+                key={b.url}
+                onClick={() => bridge?.openExternal?.(b.url)}
+                title={b.title}
+                className="rounded-lg border border-border bg-panel p-2.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-text"
+              >
+                <img src={b.img} alt={b.title} className="h-[18px] w-auto" />
+              </button>
+            ))}
             {([
               { icon: <Images size={17} />, title: t.outputsTitle, active: galleryOpen, onClick: () => setGalleryOpen((o) => !o) },
               { icon: <MessageSquare size={17} />, title: t.promptAssist, active: chatOpen, onClick: () => setChatOpen((o) => !o) },
@@ -519,6 +548,17 @@ const execute = async () => {
                   {error}
                 </div>
               )}
+              {missingEndpoint && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-[13px] text-warning shadow-[var(--shadow-panel)]">
+                  <span>{format(t.endpointMissing, missingEndpoint)}</span>
+                  {workflow?.hub_url && (
+                    <a href={workflow.hub_url} target="_blank" rel="noreferrer"
+                      className="shrink-0 rounded-lg border border-warning/50 bg-warning/15 px-2.5 py-1 text-[11px] font-semibold hover:bg-warning/25">
+                      {t.deployFromHub} →
+                    </a>
+                  )}
+                </div>
+              )}
               {workflow && workflow.id === "audiobook-tts" && (
                 <ReaderPanel client={client} onError={setError} />
               )}
@@ -578,6 +618,18 @@ const execute = async () => {
             : undefined
         }
       />
+
+      {whatsNew.length > 0 && (
+        <div className="fixed bottom-5 left-[305px] z-40 flex max-w-sm items-start gap-2 rounded-xl border border-accent/40 bg-panel/95 px-4 py-3 shadow-[var(--shadow-pop)] backdrop-blur">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12px] font-semibold text-accent">Novità in v{APP_VERSION}</div>
+            <div className="mt-0.5 text-[11px] leading-snug text-muted">{whatsNew.join(" · ")}</div>
+          </div>
+          <button onClick={() => setWhatsNew([])} className="shrink-0 text-faint hover:text-text">
+            <X size={13} />
+          </button>
+        </div>
+      )}
 
       {onboarding && <OnboardingWizard client={client} onDone={() => setOnboarding(false)} />}
 
