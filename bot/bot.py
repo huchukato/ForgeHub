@@ -26,6 +26,8 @@ LLM_URL = os.environ.get(
 ).rstrip("/")
 LLM_MODEL = os.environ.get("LLM_MODEL", "openrouter/free")
 REPLY_COOLDOWN = 30
+ALERT_USER_ID = int(os.environ.get("ALERT_USER_ID", "0"))
+WATCH_CHANNEL_IDS = {int(x) for x in os.environ.get("WATCH_CHANNEL_IDS", "").split(",") if x.strip()}
 
 _readme_cache = None
 
@@ -77,7 +79,18 @@ class ForgeHubBot(discord.Client):
         print(f"ForgeHub bot online as {self.user} in {len(self.guilds)} guild(s)")
 
     async def on_message(self, message):
-        if message.author.bot or message.channel.id != HELP_CHANNEL_ID:
+        if message.author.bot:
+            return
+        if message.channel.id in WATCH_CHANNEL_IDS and ALERT_USER_ID:
+            try:
+                user = self.get_user(ALERT_USER_ID) or await self.fetch_user(ALERT_USER_ID)
+                await user.send(
+                    f"📨 **#{message.channel.name}** — {message.author.display_name}:\n"
+                    f"{message.content[:800]}\n{message.jump_url}"
+                )
+            except Exception as e:
+                print(f"alert DM failed: {e}")
+        if message.channel.id != HELP_CHANNEL_ID:
             return
         now = time.time()
         last = self.cooldowns.get(message.author.id, 0)
