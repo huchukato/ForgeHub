@@ -3,6 +3,31 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.0] — Unreleased
+
+### Added
+- **Video Editor** — a full NLE tab on ffmpeg: multi-clip timeline with drag & drop, filmstrip trim bar, per-segment effects (speed, reverse, volume, fades, Ken Burns for image cards), audio track, undo/redo; exports MP4/WebM/GIF/WEBP with optional hardware encoding. Projects save as `.fhproj.json` (structure only — media stays in Outputs) with autosave and restore; rendered videos and captured frames re-inject into the active workflow as inputs.
+- **Wildcards Manager** — a full tab for the wildcard library: tree with search (also inside items), visual/YAML editor, live expansion playground with seed, import/export, AI generator via the configured LLM. Garage wildcards are read-only; edits land in a `wildcards-user/` override layer that survives sync updates.
+- **Batch execution** — `×N` (1–500) next to Execute submits N copies of the job, each with freshly expanded wildcards; jobs queue client-side and run as workers free up, Stop cancels the ones not yet submitted.
+- **Worker updates from the Hub** — when a deployed worker has a newer release on the RunPod Hub, the workflow shows an ↑ chip and a banner; *Update endpoint* repoints the endpoint's image at the Hub release (env, GPUs and volumes untouched) — rollout completes as workers cycle.
+- **Prompt Assist upgrades** — the chat drawer is workflow-aware (system prompt adapts: MMH3 structured spec, TTS, image; workflow name + description injected), an ✨ Assist button in the Prompt section opens it, and the empty state invites to write your idea.
+- **S3 storage in onboarding** — a new wizard step collects the S3-compatible storage credentials (needed to save large video outputs), with working screenshots.
+
+### Changed
+- **Three-mode UI** — Workflows / Wildcards / Editor tabs at the top of the sidebar (`Ctrl+1/2/3`); header cleaned up (feature buttons left, Settings on its own, Discord/Ko-fi moved to the sidebar footer); the batch pill opens a labeled popover.
+- **Enhancer is QwenVL-only again** — the LLM enhance path (`enhance_engine`, local rewrite before submit) is removed from UI and backend: the enhancer stays on the worker's uncensored QwenVL-Mod with the NSFW presets; the LLM remains for the Prompt Assist chat and the wildcard AI generator.
+- **Gallery → Editor** — video cards get an "add to editor" action (with an in-editor badge), audio cards a "use as audio track" action, videos with a `.fhproj.json` a restore action; same actions in the lightbox.
+- **Qwen 2.1 meta** — `model` select (standard/uncensored) on the Qwen workflows.
+
+### Fixed
+- **Cost estimate** — the jobs bar cost now resolves GPU rates from RunPod's pool labels (`ADA_24`, `BLACKWELL_96`, …); the previous full-name lookup never matched, so no cost was shown.
+- **User data path pinned** — the app keeps using `~/Library/Application Support/forgehub-app` regardless of the productName, so updates never orphan the gallery/settings.
+- **Wizard screenshots** — relative paths so they load in the packaged app.
+- **Ko-fi badge** — shows "Support me" instead of the page code.
+
+### License
+- **BUSL-1.1** — ForgeHub is now source-available: free to use, modify and redistribute for any purpose except offering it to third parties as a paid product or hosted service; each release converts to Apache-2.0 24 months after publication.
+
 ## [0.2.15] — Unreleased
 
 ### Added

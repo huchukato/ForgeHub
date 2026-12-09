@@ -1,7 +1,7 @@
 {
   "name": "forgehub-app",
   "productName": "ForgeHub",
-  "version": "0.2.15",
+  "version": "0.3.0",
   "private": true,
   "license": "BUSL-1.1",
   "description": "Desktop app for ComfyUI workflows on Runpod Serverless",
