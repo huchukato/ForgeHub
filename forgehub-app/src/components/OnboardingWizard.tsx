@@ -4,6 +4,7 @@ import type { ForgeHubClient } from "../api";
 import { LANGUAGES } from "../i18n";
 import { useContext } from "react";
 import { LangContext } from "../i18n";
+import { withReferral } from "../utils/hubUrl";
 
 interface Props {
   client: ForgeHubClient;
@@ -104,7 +105,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               placeholder="rpa_xxxxxxxxxxxxxxxx"
               className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
             />
-            <a href="https://console.runpod.io/user/settings" target="_blank" rel="noreferrer"
+            <a href={withReferral("https://console.runpod.io/user/settings")} target="_blank" rel="noreferrer"
               className="flex items-center gap-1 text-[11px] text-accent hover:underline">
               <ExternalLink size={11} /> Create your key on console.runpod.io
             </a>
@@ -142,7 +143,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
             <p className="text-[13px] text-muted leading-relaxed">
               Workflows download models to your network volume on first boot. Create one (≥100&nbsp;GB) in the datacenter where you will deploy the endpoints.
             </p>
-            <a href="https://console.runpod.io/user/storage/create" target="_blank" rel="noreferrer"
+            <a href={withReferral("https://console.runpod.io/user/storage/create")} target="_blank" rel="noreferrer"
               className="flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2.5 text-[12px] text-accent hover:bg-accent/20">
               <HardDrive size={14} /> console.runpod.io → Create network volume
             </a>
@@ -157,7 +158,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
             <p className="text-[13px] text-muted leading-relaxed">
               Large video outputs are offloaded to the S3-compatible storage on your network volume — without these keys, saving big videos (e.g. MMH3) fails. You can also set them later in Settings → Output storage.
             </p>
-            <a href="https://console.runpod.io/user/storage" target="_blank" rel="noreferrer"
+            <a href={withReferral("https://console.runpod.io/user/storage")} target="_blank" rel="noreferrer"
               className="flex items-center gap-1 text-[11px] text-accent hover:underline">
               <ExternalLink size={11} /> Create the credential on console.runpod.io → Storage
             </a>
@@ -229,7 +230,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
             {WORKERS.map((w) => {
               const live = liveEndpoints?.some((e) => e.toLowerCase().includes(w.name.toLowerCase()));
               return (
-                <a key={w.name} href={w.url} target="_blank" rel="noreferrer"
+                <a key={w.name} href={withReferral(w.url)} target="_blank" rel="noreferrer"
                   className="flex items-center justify-between rounded-lg border border-border bg-bg-elev/50 px-3 py-2.5 transition-colors hover:border-accent/50">
                   <span>
                     <span className="flex items-center gap-1.5 text-[13px] font-medium">

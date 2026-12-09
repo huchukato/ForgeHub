@@ -1,6 +1,7 @@
 import { Check, Download, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
+import { withReferral } from "./utils/hubUrl";
 import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
 import ChatDrawer from "./components/ChatDrawer";
 import OnboardingWizard from "./components/OnboardingWizard";
@@ -1087,7 +1088,7 @@ const execute = async () => {
                       {updatingEndpoint ? "…" : t.hubUpdateBtn}
                     </button>
                     <button
-                      onClick={() => bridge?.openExternal?.(hubUpdates[workflow!.id].hub_url)}
+                      onClick={() => bridge?.openExternal?.(withReferral(hubUpdates[workflow!.id].hub_url))}
                       title={t.hubUpdateBtn}
                       className="rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted hover:border-border-strong hover:text-text"
                     >
@@ -1100,7 +1101,7 @@ const execute = async () => {
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-[13px] text-warning shadow-[var(--shadow-panel)]">
                   <span>{format(t.endpointMissing, missingEndpoint)}</span>
                   {workflow?.hub_url && (
-                    <a href={workflow.hub_url} target="_blank" rel="noreferrer"
+                    <a href={withReferral(workflow.hub_url)} target="_blank" rel="noreferrer"
                       className="shrink-0 rounded-lg border border-warning/50 bg-warning/15 px-2.5 py-1 text-[11px] font-semibold hover:bg-warning/25">
                       {t.deployFromHub} →
                     </a>
