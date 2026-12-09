@@ -87,6 +87,13 @@
       ]
     },
     {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
       "key": "config",
       "label": "Model preset",
       "type": "select",

@@ -321,6 +321,36 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       );
     }
     if (p.type === "int" || p.type === "float") {
+      if (p.key === "seed") {
+        const fixed = typeof v === "number" && v >= 0;
+        return (
+          <div className="flex items-center gap-2">
+            <div className="flex shrink-0 gap-1">
+              {(["random", "fixed"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setValue(p.key, mode === "fixed" ? (fixed ? v : 0) : -1)}
+                  className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-all duration-150 ${
+                    fixed === (mode === "fixed")
+                      ? "border-accent/60 bg-accent/10 text-accent"
+                      : "border-border bg-bg-elev text-muted hover:border-border-strong hover:text-text"
+                  }`}
+                >
+                  {mode === "random" ? "Random" : "Fixed"}
+                </button>
+              ))}
+            </div>
+            {fixed && (
+              <TextInput
+                type="number"
+                value={String(v)}
+                onChange={(e) => setValue(p.key, Math.max(0, parseInt(e.target.value || "0", 10)))}
+              />
+            )}
+          </div>
+        );
+      }
       return (
         <TextInput
           type="number"

@@ -207,6 +207,13 @@
       "parent": "enable_facedet",
       "target": "node",
       "default": 0.5
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
     }
   ],
   "endpoint_name": "Qwen Image 2.1",

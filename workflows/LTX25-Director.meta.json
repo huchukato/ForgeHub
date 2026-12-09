@@ -47,6 +47,13 @@
       "default": 10
     },
     {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
       "key": "enhance",
       "label": "QwenVL enhance",
       "type": "select",

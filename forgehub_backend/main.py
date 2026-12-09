@@ -780,6 +780,10 @@ async def execute(request: ExecuteRequest) -> ExecuteResponse:
         for nid in ids
     ]
     job_input: dict[str, Any] = {**request.extra_data, **job_params}
+    # A negative seed is the form's "random": the workers pin every seed
+    # consumer to job["seed"], so it must not reach them — omit instead.
+    if isinstance(job_input.get("seed"), (int, float)) and not isinstance(job_input.get("seed"), bool) and job_input["seed"] < 0:
+        job_input.pop("seed")
     if bypass:
         job_input["bypass_nodes"] = bypass
     job_input["workflow"] = meta.remote_file or f"{meta.id}.json"

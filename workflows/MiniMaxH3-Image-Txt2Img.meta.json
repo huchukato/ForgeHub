@@ -83,6 +83,13 @@
         "3072x5472 (9:16)",
         "6272x2688 (21:9)"
       ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
     }
   ],
   "endpoint_name": "MiniMax H3",

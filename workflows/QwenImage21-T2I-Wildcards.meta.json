@@ -135,6 +135,13 @@
         "1536",
         "2048"
       ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
     }
   ],
   "endpoint_name": "Qwen Image 2.1",

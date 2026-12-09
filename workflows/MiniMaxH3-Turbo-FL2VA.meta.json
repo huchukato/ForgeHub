@@ -38,6 +38,13 @@
       ]
     },
     {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
       "key": "image_size",
       "label": "Resolution",
       "type": "select",

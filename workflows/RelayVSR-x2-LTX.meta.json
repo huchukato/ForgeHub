@@ -38,6 +38,13 @@
       "type": "int",
       "target": "node",
       "default": 18
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
     }
   ],
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-ltx-25"
