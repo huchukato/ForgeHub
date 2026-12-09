@@ -3,6 +3,19 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.1] — Unreleased
+
+### Added
+- **Random/Fixed seed** — every workflow gets a Seed control in the Generation section: Random (default) omits the seed so workers roll a fresh one per job, Fixed pins every seed consumer so runs are reproducible.
+- **Final job cost in the lightbox** — the billed estimate is written into each output's embedded metadata and shown as a `~$X.XXX` chip next to the resolution in the media viewer; older files read it back from their metadata on open.
+
+### Changed
+- **Referral links** — the Hub/console links (deploy banner, hub update, onboarding) carry the referral tag.
+
+### Fixed
+- **Cost estimate read ~$0** — RunPod's `delayTime` goes negative on warm workers and cancelled the execution time; the estimate now clamps it and tracks the real run.
+- **Cloud outputs named `result_N`** — Public Endpoint files used the remote URL basename; they are saved with the shared `workflow-mmdd-hhmmss_i` convention like the other endpoints' outputs.
+
 ## [0.3.0] — Unreleased
 
 ### Added

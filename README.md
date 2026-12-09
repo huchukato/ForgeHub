@@ -97,7 +97,7 @@ Jobs always run on a RunPod serverless endpoint: `/run` → `/status` poll → b
 
 Wildcard expansion (`__pmp/…__`, `__mmh3/…__`, `__ltx/…__`, `__qwen21/…__`) and runtime selects happen backend-side — the `wildcards/` directory is bundled; override with `FORGEHUB_WILDCARD_DIRS` (colon-separated). The **Wildcards Manager** tab edits them live: Garage files are read-only and your changes land in a `wildcards-user/` override layer that survives sync updates — plus an AI generator (via the configured LLM), import/export and a live expansion playground.
 
-The jobs bar shows the elapsed time plus an estimated cost (`~$X.XXX`) computed from the endpoint's GPU hourly rate. When a deployed worker has a newer release on the RunPod Hub, the workflow shows an **update chip** (↑ version) and a banner — *Update endpoint* repoints the endpoint's image at the Hub release (env, GPUs and volumes untouched); the rollout completes as workers cycle.
+The jobs bar shows the elapsed time plus an estimated cost (`~$X.XXX`) computed from the endpoint's GPU hourly rate; the final cost is stored in each output's metadata and shown in the media lightbox. Every workflow offers a **Random/Fixed seed** in the Generation section — Fixed pins the seed for reproducible runs. When a deployed worker has a newer release on the RunPod Hub, the workflow shows an **update chip** (↑ version) and a banner — *Update endpoint* repoints the endpoint's image at the Hub release (env, GPUs and volumes untouched); the rollout completes as workers cycle.
 
 Large video outputs are offloaded to the S3-compatible storage on your network volume — set the credentials in **Settings → Output storage** (or the onboarding wizard); without them, saving big videos (e.g. MiniMax H3) fails.
 
@@ -171,7 +171,7 @@ A meta can point at any [RunPod Public Endpoint](https://docs.runpod.io/public-e
 ```
 
 - `public_endpoint: true` — the workflow `.json` is just `{}`; every `target: "job"` parameter is sent 1:1 in the job `input`, empty values are dropped, and `images` go base64.
-- The job output is normalized from the endpoint's shape (`output.result`, `output.image_url`, `output.audio_url` — URL or base64) and `output.cost` is shown as the real job price.
+- The job output is normalized from the endpoint's shape (`output.result`, `output.image_url`, `output.audio_url` — URL or base64) and `output.cost` is shown as the real job price; files are saved as `workflow-mmdd-hhmmss_i.ext`, not the remote `result_N` name.
 - Bundled PE workflows: **Nano Banana 2/Pro Edit**, **Flux Schnell**, **Flux Dev** (image), **Kling 2.6 Motion Control**, **InfiniteTalk** (video), **Chatterbox Turbo**, **Minimax Speech 02 HD** (audio).
 - Chat/prompt-assist can also run on RunPod LLMs — Settings → Prompt Assist → *RunPod · Qwen3 32B* or *RunPod · Moonshot Kimi* reuses your RunPod API key automatically.
 
