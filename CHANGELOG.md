@@ -15,6 +15,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 - **Cost estimate read ~$0** — RunPod's `delayTime` goes negative on warm workers and cancelled the execution time; the estimate now clamps it and tracks the real run.
 - **Cloud outputs named `result_N`** — Public Endpoint files used the remote URL basename; they are saved with the shared `workflow-mmdd-hhmmss_i` convention like the other endpoints' outputs.
+- **Backend left running after quit** — the bundled backend is a forking binary and only the parent was killed, orphaning the server on :8484; every later launch then reused it and the workflow/wildcard sync never re-ran. The whole process group is now terminated (tree-kill on Windows).
 
 ## [0.3.0] — Unreleased
 

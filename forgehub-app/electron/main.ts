@@ -78,6 +78,7 @@ async function startBackend(): Promise<void> {
     },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
+    detached: process.platform !== "win32",
   });
   const onBackendOut = (chunk: Buffer) => {
     fs.writeSync(logFd, chunk);
@@ -200,7 +201,18 @@ ipcMain.handle("pick-book", async () => {
 app.whenReady().then(createWindow);
 
 app.on("will-quit", () => {
-  backendProc?.kill();
+  if (!backendProc) return;
+  // The onefile binary forks a child that actually runs the server — kill the
+  // whole group (or tree on Windows) or the backend stays orphaned on :8484.
+  try {
+    if (process.platform === "win32") {
+      spawn("taskkill", ["/pid", String(backendProc.pid), "/T", "/F"]);
+    } else {
+      process.kill(-backendProc.pid!, "SIGTERM");
+    }
+  } catch {
+    backendProc.kill();
+  }
   backendProc = null;
 });
 
