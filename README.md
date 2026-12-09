@@ -177,7 +177,7 @@ A meta can point at any [RunPod Public Endpoint](https://docs.runpod.io/public-e
 
 ## 🙏 Credits
 
-- **Marcos de Carvalho Monteiro** ([marcoscmonteiro](https://github.com/marcoscmonteiro)) — the Video Editor, the Wildcards Manager, the batch-execution concept and the LLM prompt-enhancer originated in [his fork](https://github.com/marcoscmonteiro/ForgeHub); they were ported upstream for the 0.3.0 release, with credit and an open invite to contribute directly.
+- **Marcos de Carvalho Monteiro** ([marcoscmonteiro](https://github.com/marcoscmonteiro)) — the Video Editor, the Wildcards Manager and the batch-execution concept originated in [his fork](https://github.com/marcoscmonteiro/ForgeHub); they were ported upstream for the 0.3.0 release, with credit and an open invite to contribute directly.
 
 ## License
 
