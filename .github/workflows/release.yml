@@ -48,9 +48,13 @@ jobs:
           name: forgehub-${{ matrix.os }}
           path: |
             forgehub-app/release/*.dmg
+            forgehub-app/release/*.zip
             forgehub-app/release/*.exe
             forgehub-app/release/*.AppImage
             forgehub-app/release/*.deb
+            forgehub-app/release/*.yml
+            !forgehub-app/release/builder-debug.yml
+            forgehub-app/release/*.blockmap
           if-no-files-found: error
 
   publish:
