@@ -175,6 +175,10 @@ A meta can point at any [RunPod Public Endpoint](https://docs.runpod.io/public-e
 - Bundled PE workflows: **Nano Banana 2/Pro Edit**, **Flux Schnell**, **Flux Dev** (image), **Kling 2.6 Motion Control**, **InfiniteTalk** (video), **Chatterbox Turbo**, **Minimax Speech 02 HD** (audio).
 - Chat/prompt-assist can also run on RunPod LLMs — Settings → Prompt Assist → *RunPod · Qwen3 32B* or *RunPod · Moonshot Kimi* reuses your RunPod API key automatically.
 
+## 🙏 Credits
+
+- **Marcos de Carvalho Monteiro** ([marcoscmonteiro](https://github.com/marcoscmonteiro)) — the Video Editor, the Wildcards Manager, the batch-execution concept and the LLM prompt-enhancer originated in [his fork](https://github.com/marcoscmonteiro/ForgeHub); they were ported upstream for the 0.3.0 release, with credit and an open invite to contribute directly.
+
 ## License
 
 **Business Source License 1.1** — free to use, modify, and redistribute for any purpose except offering ForgeHub (or a derivative) to third parties as a paid product or hosted service. Each release converts to **Apache-2.0** 24 months after its publication. See [LICENSE](LICENSE) for the full terms and parameters.
