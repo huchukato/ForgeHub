@@ -77,6 +77,17 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           awk "/^## \[${VERSION}\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md > release_notes.md
           [ -s release_notes.md ] || echo "(no changelog entry for ${VERSION})" > release_notes.md
+          TAG="${GITHUB_REF_NAME}"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          cat >> release_notes.md <<EOF
+
+          ## Downloads
+          | Platform | File |
+          |---|---|
+          | macOS (Apple Silicon) | [\`ForgeHub-${VERSION}-arm64.dmg\`](${BASE}/ForgeHub-${VERSION}-arm64.dmg) |
+          | Windows | [\`ForgeHub.Setup.${VERSION}.exe\`](${BASE}/ForgeHub.Setup.${VERSION}.exe) |
+          | Linux | [\`ForgeHub-${VERSION}.AppImage\`](${BASE}/ForgeHub-${VERSION}.AppImage) · [\`.deb\`](${BASE}/forgehub-app_${VERSION}_amd64.deb) |
+          EOF
 
       - name: Create release
         uses: softprops/action-gh-release@v2
