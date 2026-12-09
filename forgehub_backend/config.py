@@ -50,11 +50,12 @@ class Settings:
         self.chat_llm_url = os.getenv("FORGEHUB_CHAT_LLM_URL", "").rstrip("/")
         self.chat_llm_model = os.getenv("FORGEHUB_CHAT_LLM_MODEL", "openrouter/free")
         self.chat_llm_key = os.getenv("FORGEHUB_CHAT_LLM_KEY", "")
-        # TagForge wildcard directories (colon-separated) for prompt expansion
+        # TagForge wildcard directories for prompt expansion
         # done server-side before the job reaches ComfyUI/RunPod.
-        self.wildcard_dirs = os.getenv("FORGEHUB_WILDCARD_DIRS") or os.getenv(
-            "FORGEHUB_BUNDLED_WILDCARDS") or (
-            "wildcards" if Path("wildcards").is_dir() else "")
+        self._bundled_wildcard_dirs = os.getenv("FORGEHUB_BUNDLED_WILDCARDS") or (
+            "wildcards" if Path("wildcards").is_dir() else ""
+        )
+        self.wildcard_dirs = os.getenv("FORGEHUB_WILDCARD_DIRS") or self._bundled_wildcard_dirs
         # Directory with the built frontend (index.html + assets). When set and
         # valid, the backend serves the ForgeHub GUI at "/".
         self.frontend_dir = os.getenv(
@@ -62,8 +63,17 @@ class Settings:
             str(Path(__file__).resolve().parent.parent / "forgehub-app" / "dist"),
         )
 
+    @property
+    def user_wildcards_dir(self) -> Path:
+        return self.storage_dir / "wildcards-user"
+
+    @property
+    def synced_wildcards_dir(self) -> Path:
+        return self.storage_dir / "wildcards"
+
 
 SETTINGS = Settings()
+
 
 # Runtime-editable settings (settable from the GUI, no restart needed).
 # Persisted as JSON; applied on top of env vars at startup.

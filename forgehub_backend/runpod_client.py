@@ -33,12 +33,91 @@ async def list_endpoints(api_key: str | None = None) -> list[dict[str, Any]]:
         {
             "id": ep.get("id", ""),
             "name": ep.get("name", ""),
+            "image": ep.get("image", ""),
             "gpus": ",".join(ep.get("gpu", {}).get("pools") or []),
             "workers": (ep.get("workers") or {}).get("max"),
             "createdAt": ep.get("createdAt", ""),
         }
         for ep in items
     ]
+
+
+_HUB_RELEASE_CACHE: dict[str, tuple[float, dict[str, Any] | None]] = {}
+
+_HUB_LISTINGS_QUERY = """
+    query {
+      listings(input: {}) {
+        repoOwner
+        repoName
+        listedRelease {
+          id
+          name
+          tagName
+          createdAt
+          build {
+            id
+            imageName
+          }
+        }
+      }
+    }
+"""
+
+
+async def hub_latest_release(repo: str, ttl: float = 300.0) -> dict[str, Any] | None:
+    """Currently listed release of a Hub repo ('owner/name') — public catalog, cached 5 min."""
+    import time as _time
+
+    now = _time.monotonic()
+    cached = _HUB_RELEASE_CACHE.get(repo)
+    if cached and now - cached[0] < ttl:
+        return cached[1]
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+        async with session.post(
+            "https://api.runpod.io/graphql",
+            json={"query": _HUB_LISTINGS_QUERY},
+        ) as resp:
+            body = await resp.text()
+            if not resp.ok:
+                raise RuntimeError(f"RunPod {resp.status}: {body[:300]}")
+            data = json.loads(body)
+    listings = (data.get("data") or {}).get("listings") or []
+    owner, _, name = repo.partition("/")
+    rel = None
+    for l in listings:
+        if l.get("repoOwner") == owner and l.get("repoName") == name:
+            listed = l.get("listedRelease") or {}
+            build = listed.get("build") or {}
+            rel = {
+                "hubReleaseId": listed.get("id"),
+                "tagName": listed.get("tagName", ""),
+                "imageName": build.get("imageName", ""),
+            }
+            break
+    _HUB_RELEASE_CACHE[repo] = (now, rel)
+    return rel
+
+
+async def update_endpoint_image(endpoint_id: str, image: str, api_key: str | None = None) -> dict[str, Any]:
+    """PATCH an endpoint's container image — rolls out as workers cycle."""
+    key = api_key or SETTINGS.runpod_api_key
+    if not key:
+        raise RuntimeError("RunPod API key not set")
+    async with aiohttp.ClientSession(
+        timeout=aiohttp.ClientTimeout(total=30),
+        headers={"Authorization": f"Bearer {key}"},
+    ) as session:
+        async with session.patch(
+            f"https://api.runpod.io/v2/serverless/{endpoint_id}",
+            json={"image": image},
+        ) as resp:
+            body = await resp.text()
+            if not resp.ok:
+                raise RuntimeError(f"RunPod {resp.status}: {body[:500]}")
+            try:
+                return json.loads(body)
+            except json.JSONDecodeError:
+                return {}
 
 
 class RunPodClient:

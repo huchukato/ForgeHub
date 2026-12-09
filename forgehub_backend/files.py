@@ -5,10 +5,12 @@ import hashlib
 import hmac
 import io
 import json
+import os
 import re
 import shutil
 import struct
 import subprocess
+import threading
 import urllib.parse
 import urllib.request
 import uuid
@@ -54,6 +56,108 @@ def save_uploaded_image(data: str, original_name: str = "upload.png") -> str:
 
 def _output_base(type_: str) -> Path:
     return (SETTINGS.storage_dir / ("uploads" if type_ == "input" else "outputs")).resolve()
+
+
+_STORE_LOCK = threading.Lock()
+
+
+def _output_dir(subfolder: str = "") -> Path:
+    base = (SETTINGS.storage_dir / "outputs").resolve()
+    target_dir = (base / subfolder).resolve() if subfolder else base
+    if target_dir != base and base not in target_dir.parents:
+        raise ValueError(f"Subfolder escapes storage directory: {subfolder}")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    return target_dir
+
+
+def _new_temp_output(target_dir: Path, filename: str) -> Path:
+    safe = _safe_filename(filename)
+    return target_dir / f".tmp_{uuid.uuid4().hex[:12]}_{safe}"
+
+
+def _commit_temp_file(tmp_path: Path, target_dir: Path, filename: str) -> Path:
+    """Atomically promote a completed temp file to a unique destination name."""
+    base = _safe_filename(filename)
+    resolved_dir = target_dir.resolve()
+    stem = Path(base).stem
+    suffix = Path(base).suffix
+    with _STORE_LOCK:
+        counter = 0
+        while True:
+            name = base if counter == 0 else f"{stem}_{counter}{suffix}"
+            candidate = (resolved_dir / name).resolve()
+            if resolved_dir not in candidate.parents and candidate != resolved_dir:
+                raise ValueError(f"Path escapes storage directory: {filename}")
+            if not candidate.exists():
+                try:
+                    os.link(tmp_path, candidate)
+                    tmp_path.unlink(missing_ok=True)
+                    return candidate
+                except FileExistsError:
+                    counter += 1
+                    continue
+                except OSError:
+                    os.replace(tmp_path, candidate)
+                    return candidate
+            counter += 1
+
+
+def _finalize_temp_output(tmp_path: Path, target_dir: Path, filename: str, meta: dict | None = None) -> Path:
+    """Optionally embed metadata while hidden, commit atomically, and write sidecar if needed."""
+    payload: str | None = None
+    embedded = False
+    ext = Path(_safe_filename(filename)).suffix.lower()
+    if meta is not None:
+        payload = json.dumps(meta, ensure_ascii=False)
+        try:
+            if ext == ".png":
+                embedded = _embed_png(tmp_path, payload)
+            elif ext in _EMBEDDABLE_CONTAINER:
+                embedded = _embed_container(tmp_path, payload)
+        except Exception:
+            embedded = False
+    final_path = _commit_temp_file(tmp_path, target_dir, filename)
+    if payload is not None and (not embedded or ext in _EMBEDDABLE_CONTAINER):
+        try:
+            (final_path.parent / f"{final_path.name}{_META_SUFFIX}").write_text(payload, encoding="utf-8")
+        except Exception:
+            pass
+    return final_path
+
+
+def cleanup_stale_temps() -> int:
+    """Remove orphaned hidden temp files left behind by an interrupted download or remux."""
+    base = SETTINGS.storage_dir / "outputs"
+    if not base.is_dir():
+        return 0
+    removed = 0
+    for p in base.rglob("*"):
+        if not p.is_file():
+            continue
+        if p.name.startswith(".tmp_") or ".embed_tmp" in p.name:
+            try:
+                p.unlink()
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
+def prepare_temp_output(filename: str, subfolder: str = "") -> tuple[Path, Path]:
+    """Create the output subfolder if needed and return (target_dir, hidden_tmp_path)."""
+    target_dir = _output_dir(subfolder)
+    return target_dir, _new_temp_output(target_dir, filename)
+
+
+def finalize_output_file(
+    tmp_path: Path,
+    filename: str,
+    subfolder: str = "",
+    meta: dict | None = None,
+) -> Path:
+    """Embed metadata while hidden, commit atomically, and write sidecar if needed."""
+    target_dir = _output_dir(subfolder)
+    return _finalize_temp_output(tmp_path, target_dir, filename, meta=meta)
 
 
 def _store_output(filename: str, data: bytes, subfolder: str = "", root: str = "outputs") -> Path:
@@ -129,6 +233,25 @@ def save_output_url(filename: str, url: str) -> Path:
 META_KEYWORD = "forgehub"
 _EMBEDDABLE_CONTAINER = (".mp4", ".mov", ".webm", ".mkv", ".mp3", ".wav", ".flac", ".ogg", ".m4a")
 _META_SUFFIX = ".meta.json"
+PROJECT_SUFFIX = ".fhproj.json"
+
+
+def is_sidecar_filename(name: str) -> bool:
+    return name.endswith((_META_SUFFIX, PROJECT_SUFFIX))
+
+
+def project_path_for(video_path: Path) -> Path:
+    return video_path.parent / f"{video_path.stem}{PROJECT_SUFFIX}"
+
+
+def find_project_path_for(video_path: Path) -> Path | None:
+    stem_cand = project_path_for(video_path)
+    if stem_cand.is_file():
+        return stem_cand
+    full_cand = video_path.parent / f"{video_path.name}{PROJECT_SUFFIX}"
+    if full_cand.is_file():
+        return full_cand
+    return None
 
 
 def _png_text_chunk(keyword: str, text: str) -> bytes:
@@ -386,6 +509,22 @@ def delete_output_file(filename: str, subfolder: str = "") -> None:
             t.unlink(missing_ok=True)
 
 
+VIDEO_THUMB_EXTS = (".mp4", ".webm", ".mov")
+IMAGE_THUMB_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+THUMB_EXTS = VIDEO_THUMB_EXTS + IMAGE_THUMB_EXTS
+
+
+def supports_thumbnail(filename: str) -> bool:
+    return Path(filename).suffix.lower() in THUMB_EXTS
+
+
+def thumb_url(filename: str, subfolder: str = "") -> str | None:
+    if not supports_thumbnail(filename):
+        return None
+    qs = f"?subfolder={urllib.parse.quote(subfolder)}" if subfolder else ""
+    return f"/outputs/{urllib.parse.quote(filename)}/thumb{qs}"
+
+
 def _thumb_name(path: Path) -> str:
     return hashlib.sha1(str(path).encode()).hexdigest()[:10]
 
@@ -395,34 +534,57 @@ def _thumb_key(path: Path, mtime: int | None = None) -> str:
     return hashlib.sha1(f"{path}:{mt}".encode()).hexdigest()[:16]
 
 
+def _extract_video_frame(path: Path, target: Path) -> bool:
+    """Extract a single scaled JPEG frame via ffmpeg; retries at 0s for short videos."""
+    ff = _ffmpeg_bin()
+    for seek in ("0.5", "0"):
+        target.unlink(missing_ok=True)
+        cmd = [ff, "-y", "-ss", seek, "-i", str(path),
+               "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(target)]
+        r = subprocess.run(cmd, capture_output=True, timeout=30)
+        if r.returncode == 0 and target.is_file() and target.stat().st_size > 0:
+            return True
+    return False
+
+
 def thumbnail_path(filename: str, subfolder: str = "") -> Path | None:
     """Return (and lazily generate) a cached JPEG thumbnail for an output."""
     path = output_path(filename, subfolder, "output")
     if not path.is_file():
         raise FileNotFoundError(f"Output not found: {filename}")
     ext = path.suffix.lower()
-    is_video = ext in (".mp4", ".webm", ".mov")
-    is_image = ext in (".png", ".jpg", ".jpeg", ".webp", ".gif")
+    is_video = ext in VIDEO_THUMB_EXTS
+    is_image = ext in IMAGE_THUMB_EXTS
     if not (is_video or is_image):
         return None
     thumb_dir = SETTINGS.storage_dir / "thumbs"
     thumb_dir.mkdir(parents=True, exist_ok=True)
     thumb = thumb_dir / f"{_thumb_name(path)}_{_thumb_key(path)}.jpg"
-    if thumb.is_file():
+    if thumb.is_file() and thumb.stat().st_size > 0:
         return thumb
-    tmp = thumb.with_suffix(".tmp.jpg")
+    # Unique temp file per call avoids collisions when left + right panels
+    # request the same uncached thumbnail concurrently.
+    tmp = thumb.with_name(f"{thumb.stem}.{uuid.uuid4().hex[:8]}.tmp.jpg")
     try:
         if is_video:
-            subprocess.run(
-                [_ffmpeg_bin(), "-y", "-ss", "0.5", "-i", str(path),
-                 "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(tmp)],
-                check=True, capture_output=True, timeout=30,
-            )
+            if not _extract_video_frame(path, tmp):
+                tmp.unlink(missing_ok=True)
+                return None
         else:
-            img = Image.open(path)
-            img.thumbnail((480, 480))
-            img.convert("RGB").save(tmp, "JPEG", quality=80)
-        tmp.rename(thumb)
+            with Image.open(path) as img:
+                img.thumbnail((480, 480))
+                img.convert("RGB").save(tmp, "JPEG", quality=80)
+        if not tmp.is_file() or tmp.stat().st_size == 0:
+            tmp.unlink(missing_ok=True)
+            return None
+        try:
+            tmp.replace(thumb)
+        except OSError:
+            # Another concurrent request may have written & locked thumb on Windows.
+            tmp.unlink(missing_ok=True)
+            if thumb.is_file() and thumb.stat().st_size > 0:
+                return thumb
+            return None
         return thumb
     except Exception:
         tmp.unlink(missing_ok=True)

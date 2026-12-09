@@ -11,8 +11,12 @@ from forgehub_backend.models import ChatRequest, ChatResponse
 
 class ChatProxy:
     def __init__(self, base_url: str | None = None):
-        self.base_url = base_url or SETTINGS.chat_base_url
+        self._explicit_base_url = base_url
         self._session: aiohttp.ClientSession | None = None
+
+    @property
+    def base_url(self) -> str:
+        return self._explicit_base_url or SETTINGS.chat_base_url
 
     async def _session_or_new(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
@@ -46,10 +50,15 @@ class ChatProxy:
                 await self._raise_with_body(response)
             return await response.json()
 
-    async def chat(self, request: ChatRequest, graph: dict[str, Any] | None = None) -> ChatResponse:
+    async def chat(
+        self,
+        request: ChatRequest,
+        graph: dict[str, Any] | None = None,
+        workflow_hint: str | None = None,
+    ) -> ChatResponse:
         session = await self._session_or_new()
         if SETTINGS.chat_llm_url:
-            return await self._chat_llm(session, request)
+            return await self._chat_llm(session, request, workflow_hint)
         payload = {
             "backend": request.backend,
             "model": request.model,
@@ -65,26 +74,140 @@ class ChatProxy:
             data = await response.json()
             return ChatResponse(**data)
 
-    async def _chat_llm(self, session: aiohttp.ClientSession, request: ChatRequest) -> ChatResponse:
-        key = (SETTINGS.runpod_api_key if "api.runpod.ai" in SETTINGS.chat_llm_url
-               else "") or SETTINGS.chat_llm_key
-        headers = {"Authorization": f"Bearer {key}"} if key else {}
-        messages = [{"role": "system", "content": _system_prompt(request.workflow_id)}]
+    async def _chat_llm(
+        self,
+        session: aiohttp.ClientSession,
+        request: ChatRequest,
+        workflow_hint: str | None = None,
+    ) -> ChatResponse:
+        system = _system_prompt(request.workflow_id)
+        if workflow_hint:
+            system += (
+                f"\n\nThe user is working on the workflow: {workflow_hint}. "
+                "Tailor prompts to what this workflow generates."
+            )
+        messages = [{"role": "system", "content": system}]
         messages += [{"role": m.role, "content": m.content} for m in request.messages]
-        payload = {
-            "model": request.model or SETTINGS.chat_llm_model,
-            "messages": messages,
-            "temperature": 0.7,
-        }
-        async with session.post(
-            f"{SETTINGS.chat_llm_url}/chat/completions", json=payload, headers=headers
-        ) as response:
-            if not response.ok:
-                await self._raise_with_body(response)
-            data = await response.json()
+        content, _, _ = await self.complete_llm(
+            messages=messages,
+            images=request.images[: SETTINGS.max_chat_images] if request.images else None,
+            model=request.model,
+            temperature=0.7,
+        )
+        return ChatResponse(message=content)
+
+    @staticmethod
+    def _to_data_url(image_b64: str) -> str:
+        if image_b64.startswith(("data:", "http://", "https://")):
+            return image_b64
+        # Sniff common image signatures for accurate MIME type.
+        mime = "image/jpeg"
+        if image_b64.startswith("iVBOR"):
+            mime = "image/png"
+        elif image_b64.startswith("UklGR"):
+            mime = "image/webp"
+        elif image_b64.startswith("R0lGOD"):
+            mime = "image/gif"
+        return f"data:{mime};base64,{image_b64}"
+
+    @classmethod
+    def _attach_images_openai(cls, messages: list[dict[str, Any]], images: list[str]) -> list[dict[str, Any]]:
+        if not images:
+            return messages
+        out = [dict(m) for m in messages]
+        # Attach images to the last user message.
+        for idx in range(len(out) - 1, -1, -1):
+            if out[idx].get("role") == "user":
+                text = str(out[idx].get("content") or "")
+                parts: list[dict[str, Any]] = [{"type": "text", "text": text}]
+                for img in images[: SETTINGS.max_chat_images]:
+                    parts.append({"type": "image_url", "image_url": {"url": cls._to_data_url(img)}})
+                out[idx]["content"] = parts
+                break
+        return out
+
+    async def complete_llm(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        images: list[str] | None = None,
+        model: str = "",
+        temperature: float = 0.7,
+        max_tokens: int | None = None,
+    ) -> tuple[str, bool, str | None]:
+        """Run a completion through the configured Prompt Assist backend.
+
+        Returns (content, used_vision, warning). When images are provided to an
+        OpenAI-compatible LLM that rejects multimodal payloads (400/422),
+        automatically retries once in text-only mode and reports a warning.
+        """
+        session = await self._session_or_new()
+        clean_images = [img for img in (images or []) if img][: SETTINGS.max_chat_images]
+
+        if SETTINGS.chat_llm_url:
+            key = (
+                SETTINGS.runpod_api_key if "api.runpod.ai" in SETTINGS.chat_llm_url else ""
+            ) or SETTINGS.chat_llm_key
+            headers = {"Authorization": f"Bearer {key}"} if key else {}
+            base_payload: dict[str, Any] = {
+                "model": model or SETTINGS.chat_llm_model,
+                "temperature": temperature,
+            }
+            if max_tokens is not None:
+                base_payload["max_tokens"] = max_tokens
+
+            async def _post(msg_list: list[dict[str, Any]]) -> tuple[int, str, dict[str, Any] | None]:
+                payload = {**base_payload, "messages": msg_list}
+                async with session.post(
+                    f"{SETTINGS.chat_llm_url}/chat/completions", json=payload, headers=headers
+                ) as response:
+                    if response.ok:
+                        return response.status, "", await response.json()
+                    body = await response.text()
+                    return response.status, body, None
+
+            if clean_images:
+                mm_messages = self._attach_images_openai(messages, clean_images)
+                status, body, data = await _post(mm_messages)
+                if data is not None:
+                    msg = data["choices"][0]["message"]
+                    return (msg.get("content") or msg.get("reasoning_content") or ""), True, None
+                if status in (400, 415, 422):
+                    # Retry without images if the selected LLM does not support vision.
+                    status2, body2, data2 = await _post(messages)
+                    if data2 is not None:
+                        msg = data2["choices"][0]["message"]
+                        return (
+                            (msg.get("content") or msg.get("reasoning_content") or ""),
+                            False,
+                            "Selected LLM rejected image input; enhanced from text only.",
+                        )
+                    raise RuntimeError(f"LLM {status2}: {body2}")
+                raise RuntimeError(f"LLM {status}: {body}")
+
+            status, body, data = await _post(messages)
+            if data is None:
+                raise RuntimeError(f"LLM {status}: {body}")
             msg = data["choices"][0]["message"]
-            content = msg.get("content") or msg.get("reasoning_content") or ""
-            return ChatResponse(message=content)
+            return (msg.get("content") or msg.get("reasoning_content") or ""), False, None
+
+        if self.base_url:
+            payload = {
+                "backend": "gguf",
+                "model": model,
+                "messages": messages,
+                "images": clean_images,
+                "options": {"temperature": temperature},
+            }
+            async with session.post(f"{self.base_url}/qwenvl/chat", json=payload) as response:
+                if not response.ok:
+                    await self._raise_with_body(response)
+                data = await response.json()
+                return str(data.get("message") or ""), bool(clean_images), None
+
+        raise RuntimeError(
+            "Prompt Assist is not configured (set FORGEHUB_CHAT_LLM_URL or FORGEHUB_CHAT_BASE_URL in Settings)."
+        )
 
 
 _LLM_SYSTEM_PROMPT = (

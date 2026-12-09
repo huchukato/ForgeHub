@@ -1,6 +1,7 @@
-import { Download, Images, MessageSquare, Music, Play, Settings, Square, X } from "lucide-react";
+import { Check, Download, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ForgeHubClient, ForgehubBridge, OutputFile, UpdateInfo, Workflow } from "./api";
+import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
+import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
 import ChatDrawer from "./components/ChatDrawer";
 import OnboardingWizard from "./components/OnboardingWizard";
 import OutputsGallery from "./components/OutputsGallery";
@@ -9,6 +10,24 @@ import RecipeForm from "./components/RecipeForm";
 import ReaderPanel from "./components/ReaderPanel";
 import SettingsDialog from "./components/SettingsDialog";
 import Sidebar from "./components/Sidebar";
+import type { AppMode } from "./components/ModeSwitcher";
+import WildcardManagerModal from "./components/wildcards/WildcardManagerModal";
+import VideoEditorView from "./components/editor/VideoEditorView";
+import RestoreProjectConfirmModal from "./components/editor/RestoreProjectConfirmModal";
+import { isAudioFile } from "./components/OutputThumb";
+import {
+  buildEditorProjectPayload,
+  clipKey,
+  clamp,
+  createDefaultExportSettings,
+  createDefaultSegmentEffects,
+  isImageFilename,
+  makeSegmentId,
+  type EditorAudioTrack,
+  type EditorExportSettings,
+  type TimelineSegment,
+  type TrimDraft,
+} from "./components/editor/types";
 import { LangContext, Language, format, getStoredLang, storeLang, useT } from "./i18n";
 import pkg from "../package.json";
 
@@ -56,6 +75,32 @@ export default function App() {
 
   const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; cost?: number | null }>>({});
   const pollers = useRef<Record<string, number>>({});
+  const batchRef = useRef<{ remaining: number; maxInFlight: number; params: Record<string, unknown>; images: string[]; video?: string } | null>(null);
+  const inFlightRef = useRef(0);
+  const [batchCount, setBatchCount] = useState(1);
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [hubUpdates, setHubUpdates] = useState<Record<string, HubUpdate>>({});
+  const [updatingEndpoint, setUpdatingEndpoint] = useState(false);
+  const [appMode, setAppMode] = useState<AppMode>("workflows");
+  const appModeRef = useRef(appMode);
+  appModeRef.current = appMode;
+
+  const [editorSources, setEditorSources] = useState<OutputFile[]>([]);
+  const [editorActiveKey, setEditorActiveKey] = useState<string | null>(null);
+  const [editorSegments, setEditorSegments] = useState<TimelineSegment[]>([]);
+  const [editorAudioTrack, setEditorAudioTrack] = useState<EditorAudioTrack | null>(null);
+  const [editorTrimDrafts, setEditorTrimDrafts] = useState<Record<string, TrimDraft>>({});
+  const [editorExportSettings, setEditorExportSettings] = useState<EditorExportSettings>(
+    createDefaultExportSettings
+  );
+  const [editorActiveProjectId, setEditorActiveProjectId] = useState<string | null>(null);
+  const [editorActiveProjectName, setEditorActiveProjectName] = useState("");
+  const [editorAutosaveSummary, setEditorAutosaveSummary] = useState<EditorProjectSummary | null>(null);
+  const [editorMissingFilesNotice, setEditorMissingFilesNotice] = useState<string[]>([]);
+  const [pendingRestoreProject, setPendingRestoreProject] = useState<EditorProjectLoadResponse | null>(null);
+  const [uiToast, setUiToast] = useState<{ message: string; showOpenEditor?: boolean } | null>(null);
+  const uiToastTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
   const [now, setNow] = useState(Date.now());
 
   const [outputs, setOutputs] = useState<OutputFile[]>([]);
@@ -159,8 +204,18 @@ export default function App() {
         }
       })();
     })();
+
+    // Worker updates from the Hub — on start and every 10 minutes.
+    const refreshHubUpdates = () => {
+      client.getHubUpdates()
+        .then((updates) => setHubUpdates(Object.fromEntries(updates.map((u) => [u.workflow_id, u]))))
+        .catch(() => {});
+    };
+    refreshHubUpdates();
+    const hubTimer = window.setInterval(refreshHubUpdates, 10 * 60 * 1000);
     return () => {
       Object.values(pollers.current).forEach(window.clearInterval);
+      window.clearInterval(hubTimer);
     };
   }, [client]);
 
@@ -182,11 +237,25 @@ export default function App() {
   const audioParam = (workflow?.parameters || []).find((p) => p.type === "audio");
   const videoParam = (workflow?.parameters || []).find((p) => p.type === "video");
 
+  const showUiToast = (message: string, showOpenEditor = false) => {
+    if (uiToastTimerRef.current !== null) {
+      window.clearTimeout(uiToastTimerRef.current);
+    }
+    setUiToast({ message, showOpenEditor });
+    uiToastTimerRef.current = window.setTimeout(() => {
+      setUiToast(null);
+      uiToastTimerRef.current = null;
+    }, 4500);
+  };
+
   const useAsInput = async (file: File, remoteUrl?: string) => {
     const kind = file.type.startsWith("audio/") ? "audio" : file.type.startsWith("video/") ? "video" : "image";
     try {
       const target = kind === "audio" ? audioParam : kind === "video" ? videoParam : imageParam;
-      if (!target) return;
+      if (!target) {
+        showUiToast(t.editorNoWorkflowInputSlot, false);
+        return;
+      }
       if (remoteUrl && (kind !== "image" || workflow?.public_endpoint)) {
         if (kind === "image") {
           setImageSlots((prev) => ({
@@ -195,6 +264,10 @@ export default function App() {
           }));
         } else {
           setValue(target.key, remoteUrl);
+        }
+        if (appModeRef.current === "editor") {
+          setHeroLightbox(null);
+          setAppMode("workflows");
         }
         return;
       }
@@ -207,8 +280,266 @@ export default function App() {
       } else {
         setValue(target.key, res.filename);
       }
+      if (appModeRef.current === "editor") {
+        setHeroLightbox(null);
+        setAppMode("workflows");
+      }
     } catch (e) {
       setError(String(e));
+    }
+  };
+
+  const editorSourceKeys = useMemo(
+    () => new Set(editorSources.map(clipKey)),
+    [editorSources]
+  );
+
+  const addVideosToEditor = (videos: OutputFile[], opts?: { switchToEditor?: boolean }) => {
+    const accepted = videos.filter((v) => !isAudioFile(v.filename));
+    if (accepted.length === 0) return;
+    const existing = new Set(editorSources.map(clipKey));
+    const newCount = accepted.filter((v) => !existing.has(clipKey(v))).length;
+    setEditorSources((prev) => {
+      const prevSet = new Set(prev.map(clipKey));
+      const added = accepted.filter((v) => !prevSet.has(clipKey(v)));
+      return added.length > 0 ? [...prev, ...added] : prev;
+    });
+    if (opts?.switchToEditor) {
+      setEditorActiveKey(clipKey(accepted[0]));
+      setGalleryOpen(false);
+      setHeroLightbox(null);
+      setAppMode("editor");
+    } else {
+      setEditorActiveKey((prev) => prev ?? clipKey(accepted[0]));
+      showUiToast(
+        newCount > 0 ? format(t.editorAddedToast, newCount) : t.cardAlreadyInEditor,
+        true
+      );
+    }
+  };
+
+  const openVideosInEditor = (videos: OutputFile[]) =>
+    addVideosToEditor(videos, { switchToEditor: true });
+
+  const useAudioInEditor = async (audio: OutputFile) => {
+    let dur = audio.duration_s && audio.duration_s > 0 ? audio.duration_s : 0;
+    if (dur <= 0) {
+      try {
+        const res = await client.probeVideos([
+          { filename: audio.filename, subfolder: audio.subfolder || "", file_type: "output" },
+        ]);
+        const first = res.items?.[0];
+        if (first && !first.error && first.duration_s > 0) dur = first.duration_s;
+      } catch {
+        /* ignore */
+      }
+    }
+    setEditorAudioTrack({
+      filename: audio.filename,
+      subfolder: audio.subfolder || "",
+      fileType: "output",
+      url: audio.url,
+      durationS: dur,
+      startOffsetS: 0,
+      trimStartS: 0,
+      trimEndS: dur > 0 ? dur : null,
+      volume: 0.8,
+      loop: false,
+      fadeInS: 0.3,
+      fadeOutS: 0.5,
+      duckVideoAudio: 0.35,
+    });
+    showUiToast(format(t.editorAudioAddedToast, audio.filename), true);
+  };
+
+  const applyRestoredEditorProject = (
+    loaded: EditorProjectLoadResponse,
+    strategy: "replace" | "append"
+  ) => {
+    const resolvedMap = new Map<string, OutputFile>();
+    for (const src of loaded.resolved_sources) {
+      resolvedMap.set(clipKey(src), src);
+    }
+
+    const nextSegs: TimelineSegment[] = [];
+    const defaults = createDefaultSegmentEffects();
+    for (const s of loaded.project.segments) {
+      const k = clipKey({ filename: s.filename, subfolder: s.subfolder || "" });
+      const src = resolvedMap.get(k);
+      if (!src) continue;
+      const startS = Math.max(0, Number(s.start_s || 0));
+      const endS =
+        typeof s.end_s === "number" && s.end_s > startS ? Number(s.end_s) : startS + 0.05;
+      const dir =
+        s.direction === "reverse" || s.direction === "boomerang" ? s.direction : "normal";
+      const tr = s.transition_out;
+      const mKind =
+        s.media_kind === "image" || isImageFilename(s.filename) ? "image" : "video";
+      const kb =
+        s.ken_burns === "zoom_in" ||
+        s.ken_burns === "zoom_out" ||
+        s.ken_burns === "pan_left" ||
+        s.ken_burns === "pan_right"
+          ? s.ken_burns
+          : "none";
+      const txtOv =
+        s.text_overlay && typeof s.text_overlay.text === "string" && s.text_overlay.text.trim()
+          ? {
+              text: s.text_overlay.text,
+              position:
+                s.text_overlay.position === "top" || s.text_overlay.position === "center"
+                  ? s.text_overlay.position
+                  : ("bottom" as const),
+              fontSize:
+                typeof s.text_overlay.font_size === "number"
+                  ? clamp(s.text_overlay.font_size, 14, 120)
+                  : 36,
+              color: s.text_overlay.color || "#ffffff",
+              bgOpacity:
+                typeof s.text_overlay.bg_opacity === "number"
+                  ? clamp(s.text_overlay.bg_opacity, 0, 1)
+                  : 0.55,
+            }
+          : null;
+      nextSegs.push({
+        id: makeSegmentId(),
+        sourceKey: k,
+        source: src,
+        mediaKind: mKind,
+        startS,
+        endS,
+        mute: Boolean(s.mute),
+        speed:
+          typeof s.speed === "number" && Number.isFinite(s.speed)
+            ? clamp(s.speed, 0.25, 4)
+            : defaults.speed,
+        direction: dir,
+        volume:
+          typeof s.volume === "number" && Number.isFinite(s.volume)
+            ? clamp(s.volume, 0, 2)
+            : defaults.volume,
+        fadeInS:
+          typeof s.fade_in_s === "number" && Number.isFinite(s.fade_in_s)
+            ? Math.max(0, s.fade_in_s)
+            : defaults.fadeInS,
+        fadeOutS:
+          typeof s.fade_out_s === "number" && Number.isFinite(s.fade_out_s)
+            ? Math.max(0, s.fade_out_s)
+            : defaults.fadeOutS,
+        kenBurns: kb,
+        textOverlay: txtOv,
+        transitionOut:
+          tr && tr.type
+            ? {
+                type: tr.type,
+                durationS:
+                  typeof tr.duration_s === "number" && Number.isFinite(tr.duration_s)
+                    ? clamp(tr.duration_s, 0, 5)
+                    : 0.5,
+              }
+            : { ...defaults.transitionOut },
+      });
+    }
+
+    const restoredAudioRaw = loaded.project.audio_track;
+    const restoredAudio: EditorAudioTrack | null =
+      restoredAudioRaw && restoredAudioRaw.filename
+        ? {
+            filename: restoredAudioRaw.filename,
+            subfolder: restoredAudioRaw.subfolder || "",
+            fileType: restoredAudioRaw.file_type === "input" ? "input" : "output",
+            url: client.abs(
+              restoredAudioRaw.file_type === "input"
+                ? `/outputs/${encodeURIComponent(restoredAudioRaw.filename)}?type=input`
+                : `/outputs/${encodeURIComponent(restoredAudioRaw.filename)}${
+                    restoredAudioRaw.subfolder
+                      ? `?subfolder=${encodeURIComponent(restoredAudioRaw.subfolder)}`
+                      : ""
+                  }`
+            ),
+            durationS:
+              restoredAudioRaw.trim_end_s && restoredAudioRaw.trim_end_s > 0
+                ? restoredAudioRaw.trim_end_s
+                : 0,
+            startOffsetS: Math.max(0, Number(restoredAudioRaw.start_offset_s || 0)),
+            trimStartS: Math.max(0, Number(restoredAudioRaw.trim_start_s || 0)),
+            trimEndS:
+              typeof restoredAudioRaw.trim_end_s === "number"
+                ? restoredAudioRaw.trim_end_s
+                : null,
+            volume: clamp(Number(restoredAudioRaw.volume ?? 0.8), 0, 2),
+            loop: Boolean(restoredAudioRaw.loop),
+            fadeInS: Math.max(0, Number(restoredAudioRaw.fade_in_s || 0)),
+            fadeOutS: Math.max(0, Number(restoredAudioRaw.fade_out_s || 0)),
+            duckVideoAudio: clamp(Number(restoredAudioRaw.duck_video_audio ?? 0.35), 0, 1),
+          }
+        : null;
+
+    const importedDrafts: Record<string, TrimDraft> = {};
+    for (const [k, d] of Object.entries(loaded.project.trim_drafts || {})) {
+      importedDrafts[k] = {
+        inS: Math.max(0, Number(d.in_s || 0)),
+        outS: Math.max(0, Number(d.out_s || 0)),
+        mute: Boolean(d.mute),
+      };
+    }
+
+    if (strategy === "replace") {
+      setEditorSources(loaded.resolved_sources);
+      setEditorSegments(nextSegs);
+      setEditorAudioTrack(restoredAudio);
+      setEditorTrimDrafts(importedDrafts);
+      const actKey = loaded.project.active_source
+        ? clipKey(loaded.project.active_source)
+        : null;
+      setEditorActiveKey(
+        actKey && resolvedMap.has(actKey)
+          ? actKey
+          : loaded.resolved_sources[0]
+          ? clipKey(loaded.resolved_sources[0])
+          : null
+      );
+      setEditorExportSettings({
+        ...createDefaultExportSettings(),
+        ...(loaded.project.export_settings || {}),
+      });
+      setEditorActiveProjectId(loaded.source_kind === "draft" ? loaded.project_id ?? null : null);
+      setEditorActiveProjectName(loaded.name || loaded.project.project_name || "");
+    } else {
+      setEditorSources((prev) => {
+        const existing = new Set(prev.map(clipKey));
+        return [...prev, ...loaded.resolved_sources.filter((s) => !existing.has(clipKey(s)))];
+      });
+      setEditorSegments((prev) => [...prev, ...nextSegs]);
+      setEditorTrimDrafts((prev) => ({ ...importedDrafts, ...prev }));
+      setEditorActiveKey((prev) =>
+        prev || (loaded.resolved_sources[0] ? clipKey(loaded.resolved_sources[0]) : null)
+      );
+    }
+
+    setEditorMissingFilesNotice(
+      loaded.missing_files.map((m) => (m.subfolder ? `${m.subfolder}/${m.filename}` : m.filename))
+    );
+    setPendingRestoreProject(null);
+    setGalleryOpen(false);
+    setHeroLightbox(null);
+    setAppMode("editor");
+  };
+
+  const requestRestoreEditorProject = (loaded: EditorProjectLoadResponse) => {
+    if (editorSources.length === 0 && editorSegments.length === 0) {
+      applyRestoredEditorProject(loaded, "replace");
+      return;
+    }
+    setPendingRestoreProject(loaded);
+  };
+
+  const restoreProjectFromOutput = async (o: OutputFile) => {
+    try {
+      const loaded = await client.loadEditorProjectFromOutput(o);
+      requestRestoreEditorProject(loaded);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -223,7 +554,100 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [jobsActive]);
 
-  const startPolling = (jobId: string) => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    client
+      .listEditorProjects()
+      .then((res) => {
+        if (active) setEditorAutosaveSummary(res.autosave ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [client]);
+
+  useEffect(() => {
+    if (editorSources.length === 0 && editorSegments.length === 0) return;
+    const timer = window.setTimeout(() => {
+      const payload = buildEditorProjectPayload({
+        projectName:
+          editorActiveProjectName || editorExportSettings.output_filename || "Autosave",
+        sources: editorSources,
+        activeKey: editorActiveKey,
+        trimDrafts: editorTrimDrafts,
+        segments: editorSegments,
+        audioTrack: editorAudioTrack,
+        exportSettings: editorExportSettings,
+      });
+      client
+        .saveEditorAutosave(payload)
+        .then((summary) => {
+          if (mountedRef.current) setEditorAutosaveSummary(summary);
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [
+    client,
+    editorSources,
+    editorActiveKey,
+    editorTrimDrafts,
+    editorSegments,
+    editorAudioTrack,
+    editorExportSettings,
+    editorActiveProjectName,
+  ]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+        if (e.key === "1") {
+          e.preventDefault();
+          setAppMode("workflows");
+        } else if (e.key === "2") {
+          e.preventDefault();
+          setAppMode("wildcards");
+        } else if (e.key === "3") {
+          e.preventDefault();
+          setAppMode("editor");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const maybeSubmitNext = () => {
+    const b = batchRef.current;
+    if (!b || !workflow) return;
+    while (b.remaining > 0 && inFlightRef.current < b.maxInFlight) {
+      b.remaining -= 1;
+      void submitBatchJob(b);
+    }
+    if (b.remaining <= 0 && inFlightRef.current === 0) batchRef.current = null;
+  };
+
+  const submitBatchJob = async (b: NonNullable<typeof batchRef.current>) => {
+    if (!workflow) return;
+    try {
+      const res = await client.executeWorkflow(workflow.id, b.params, b.images, b.video);
+      inFlightRef.current += 1;
+      startPolling(res.prompt_id, () => { inFlightRef.current = Math.max(0, inFlightRef.current - 1); maybeSubmitNext(); });
+    } catch (e) {
+      setError(String(e));
+      batchRef.current = null;
+    }
+  };
+
+  const startPolling = (jobId: string, onDone?: () => void) => {
     setJobs((prev) => ({ ...prev, [jobId]: { state: "IN_QUEUE", startedAt: Date.now() } }));
     pollers.current[jobId] = window.setInterval(async () => {
       try {
@@ -244,10 +668,12 @@ export default function App() {
         } else if (st.status !== "cancelled") {
           setError(st.error || "Esecuzione fallita");
         }
+        onDone?.();
       } catch (e) {
         window.clearInterval(pollers.current[jobId]);
         setJobs((prev) => { const { [jobId]: _, ...rest } = prev; return rest; });
         setError(String(e));
+        onDone?.();
       }
     }, 4000);
   };
@@ -263,6 +689,7 @@ function presetInPrompt(text: string): string | null {
 }
 
 const stopJobs = async () => {
+    batchRef.current = null;
     const ids = Object.keys(jobs);
     if (!ids.length) return;
     for (const jobId of ids) {
@@ -301,6 +728,17 @@ const execute = async () => {
       if (preset && PRESETS_NEEDING_IMG2.has(preset) && images.length < 2) {
         throw new Error(`Il preset "${preset}" richiede 2 immagini (carica anche image2).`);
       }
+      const count = Math.min(500, Math.max(1, Math.floor(batchCount)));
+      if (count > 1) {
+        if (count > 10 && !window.confirm(format(t.batchConfirm, count))) return;
+        batchRef.current = {
+          remaining: count,
+          maxInFlight: 8,
+          params, images, video,
+        };
+        maybeSubmitNext();
+        return;
+      }
       const res = await client.executeWorkflow(workflow.id, params, images, video);
       startPolling(res.prompt_id);
     } catch (e) {
@@ -311,49 +749,75 @@ const execute = async () => {
   return (
     <LangContext.Provider value={{ lang, setLang }}>
     <div className="flex h-full text-text">
+      {appMode === "editor" ? (
+        <VideoEditorView
+          mode={appMode}
+          onModeChange={setAppMode}
+          client={client}
+          endpointId={endpointId}
+          sources={editorSources}
+          setSources={setEditorSources}
+          activeKey={editorActiveKey}
+          setActiveKey={setEditorActiveKey}
+          segments={editorSegments}
+          setSegments={setEditorSegments}
+          audioTrack={editorAudioTrack}
+          setAudioTrack={setEditorAudioTrack}
+          trimDrafts={editorTrimDrafts}
+          setTrimDrafts={setEditorTrimDrafts}
+          exportSettings={editorExportSettings}
+          setExportSettings={setEditorExportSettings}
+          activeProjectId={editorActiveProjectId}
+          setActiveProjectId={setEditorActiveProjectId}
+          activeProjectName={editorActiveProjectName}
+          setActiveProjectName={setEditorActiveProjectName}
+          autosaveSummary={editorAutosaveSummary}
+          missingFilesNotice={editorMissingFilesNotice}
+          onDismissMissingFiles={() => setEditorMissingFilesNotice([])}
+          onRequestRestoreProject={requestRestoreEditorProject}
+          activeJobsCount={Object.keys(jobs).length}
+          onOutputsChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+          canUseImageInWorkflow={!!imageParam}
+          canUseVideoInWorkflow={!!videoParam}
+          onUseFileAsInput={(file) => useAsInput(file)}
+          onNotify={(msg) => showUiToast(msg, false)}
+        />
+      ) : (
+        <>
       <Sidebar
         workflows={workflows}
         selectedId={selectedId}
-        onSelect={setSelectedId}
+        onSelect={(id) => { setSelectedId(id); setAppMode("workflows"); }}
         endpointId={endpointId}
         endpointNames={endpointNames}
+        mode={appMode}
+        onModeChange={setAppMode}
+        editorCount={editorSources.length}
+        onOpenExternal={(url) => bridge?.openExternal?.(url)}
+        hubUpdates={hubUpdates}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="flex items-center justify-between border-b border-border bg-panel/70 px-6 py-3.5 backdrop-blur-md">
+        <header className="relative z-50 flex items-center justify-between border-b border-border bg-panel/70 px-6 py-3.5 backdrop-blur-md">
           <div className="min-w-0">
             <div className="truncate text-[15px] font-bold tracking-tight">
-              {workflow ? workflow.name : "Select a workflow"}
+              {appMode === "wildcards" ? t.wildcardsManager : workflow ? workflow.name : "Select a workflow"}
             </div>
-            {workflow?.description && (
+            {appMode === "workflows" && workflow?.description && (
               <div className="mt-0.5 truncate text-[12px] text-muted">{workflow.description}</div>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            {([
-              { img: "./discord.png", title: "ForgeHub Discord", url: "https://discord.gg/kFJ26Hvazm" },
-              { img: "./kofi.png", title: "Support me on Ko-fi", url: "https://ko-fi.com/huchukato" },
-            ]).map((b) => (
-              <button
-                key={b.url}
-                onClick={() => bridge?.openExternal?.(b.url)}
-                title={b.title}
-                className="rounded-lg border border-border bg-panel p-2.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-text"
-              >
-                <img src={b.img} alt={b.title} className="h-[18px] w-auto" />
-              </button>
-            ))}
-            {([
+          <div className="flex shrink-0 items-center gap-2">
+            {appMode === "workflows" && ([
               { icon: <Images size={17} />, title: t.outputsTitle, active: galleryOpen, onClick: () => setGalleryOpen((o) => !o) },
               { icon: <MessageSquare size={17} />, title: t.promptAssist, active: chatOpen, onClick: () => setChatOpen((o) => !o) },
-              { icon: <Settings size={17} />, title: t.settings, active: settingsOpen, onClick: () => setSettingsOpen(true) },
             ]).map((b) => (
               <button
                 key={b.title}
                 onClick={b.onClick}
                 title={b.title}
-                className={`relative rounded-lg border p-2.5 transition-all duration-150 ${
+                className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
                   b.active
                     ? "border-accent/60 bg-accent/10 text-accent shadow-[0_0_14px_rgb(124_92_255/0.18)]"
                     : "border-border bg-panel text-muted hover:border-border-strong hover:bg-panel-hover hover:text-text"
@@ -362,19 +826,63 @@ const execute = async () => {
                 {b.icon}
               </button>
             ))}
-            {workflow?.price_hint && (
-              <span className="rounded-lg border border-border bg-panel px-2.5 py-1.5 text-[11px] tabular-nums text-muted" title="Per-use price (RunPod Public Endpoint)">
-                {workflow.price_hint}
-              </span>
-            )}
             <button
-              onClick={execute}
-              disabled={!workflow}
-              className="ml-1 flex items-center gap-2 rounded-lg bg-gradient-to-b from-accent-hover to-accent px-5 py-2 text-[13px] font-bold text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_4px_18px_rgb(124_92_255/0.35)] transition-all duration-150 hover:shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_6px_26px_rgb(124_92_255/0.5)] hover:brightness-110 active:scale-[0.98] disabled:cursor-default disabled:opacity-50 disabled:shadow-none"
+              onClick={() => setSettingsOpen(true)}
+              title={t.settings}
+              className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
+                settingsOpen
+                  ? "border-accent/60 bg-accent/10 text-accent shadow-[0_0_14px_rgb(124_92_255/0.18)]"
+                  : "border-border bg-panel text-muted hover:border-border-strong hover:bg-panel-hover hover:text-text"
+              }`}
             >
-              <Play size={14} />
-              {t.execute}
+              <Settings size={17} />
             </button>
+            {appMode === "workflows" && (
+              <>
+                {workflow?.price_hint && (
+                  <span className="rounded-lg border border-border bg-panel px-2.5 py-1.5 text-[11px] tabular-nums text-muted" title="Per-use price (RunPod Public Endpoint)">
+                    {workflow.price_hint}
+                  </span>
+                )}
+                <div className="relative">
+                  <button
+                    onClick={() => setBatchOpen((o) => !o)}
+                    title={format(t.batchHint, batchCount)}
+                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[12px] tabular-nums transition-all duration-150 ${
+                      batchCount > 1
+                        ? "border-accent/50 bg-accent/10 text-accent"
+                        : "border-border bg-panel text-muted hover:border-border-strong hover:text-text"
+                    }`}
+                  >
+                    <Repeat size={13} className="shrink-0" />
+                    <span>×{batchCount}</span>
+                  </button>
+                  {batchOpen && (
+                    <>
+                      <button className="fixed inset-0 z-30 cursor-default" onClick={() => setBatchOpen(false)} />
+                      <div className="absolute right-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-border bg-panel p-3 shadow-[var(--shadow-panel)]">
+                        <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">{t.batchTitle}</div>
+                        <label className="mt-2.5 block text-[11px] text-muted">{t.batchRepeat}</label>
+                        <input
+                          type="number" min={1} max={500} value={batchCount}
+                          onChange={(e) => setBatchCount(Math.min(500, Math.max(1, Number(e.target.value) || 1)))}
+                          className="mt-1 w-full rounded-lg border border-border bg-bg-elev px-2.5 py-1.5 text-[12px] tabular-nums text-text outline-none focus:border-accent/70"
+                        />
+                        <p className="mt-2.5 text-[10px] leading-relaxed text-faint">{format(t.batchHint, batchCount)}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <button
+                  onClick={execute}
+                  disabled={!workflow}
+                  className="ml-1 flex items-center gap-2 rounded-lg bg-gradient-to-b from-accent-hover to-accent px-5 py-2 text-[13px] font-bold text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_4px_18px_rgb(124_92_255/0.35)] transition-all duration-150 hover:shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_6px_26px_rgb(124_92_255/0.5)] hover:brightness-110 active:scale-[0.98] disabled:cursor-default disabled:opacity-50 disabled:shadow-none"
+                >
+                  <Play size={14} />
+                  {t.execute}
+                </button>
+              </>
+            )}
           </div>
         </header>
 
@@ -444,7 +952,7 @@ const execute = async () => {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="mx-auto flex max-w-[1440px] items-start gap-6">
             {/* Latest output hero + recent filmstrip — fills the left gutter */}
-            <aside className="sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]">
+            <aside className={appMode === "wildcards" ? "hidden" : "sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]"}>
               <div className="rounded-xl border border-border bg-panel p-3 shadow-[var(--shadow-panel)]">
                 <div className="mb-2 flex items-center justify-between px-1">
                   <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -542,10 +1050,50 @@ const execute = async () => {
               </div>
             </aside>
 
-            <div className="mx-auto w-full min-w-0 max-w-3xl space-y-5">
+            <div className={`mx-auto w-full min-w-0 space-y-5 ${appMode === "wildcards" ? "" : "max-w-3xl"}`}>
               {error && (
                 <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[13px] text-danger shadow-[var(--shadow-panel)]" style={{ animation: "fh-fade-up .25s ease-out" }}>
                   {error}
+                </div>
+              )}
+              {hubUpdates[workflow?.id ?? ""] && appMode === "workflows" && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-[13px] text-accent shadow-[var(--shadow-panel)]">
+                  <span>
+                    {format(t.hubUpdateAvailable, hubUpdates[workflow!.id].current_version || "—", hubUpdates[workflow!.id].latest_version)}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <button
+                      onClick={async () => {
+                        if (updatingEndpoint) return;
+                        if (!window.confirm(format(t.hubUpdateConfirm, hubUpdates[workflow!.id].latest_version))) return;
+                        setUpdatingEndpoint(true);
+                        setError("");
+                        try {
+                          const res = await client.updateEndpoint(workflow!.id);
+                          setError(res.notice);
+                          setHubUpdates((prev) => {
+                            const { [workflow!.id]: _, ...rest } = prev;
+                            return rest;
+                          });
+                        } catch (e) {
+                          setError(String(e));
+                        } finally {
+                          setUpdatingEndpoint(false);
+                        }
+                      }}
+                      disabled={updatingEndpoint}
+                      className="rounded-lg border border-accent/50 bg-accent/15 px-2.5 py-1.5 text-[11px] font-semibold text-accent hover:bg-accent/25 disabled:opacity-50"
+                    >
+                      {updatingEndpoint ? "…" : t.hubUpdateBtn}
+                    </button>
+                    <button
+                      onClick={() => bridge?.openExternal?.(hubUpdates[workflow!.id].hub_url)}
+                      title={t.hubUpdateBtn}
+                      className="rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted hover:border-border-strong hover:text-text"
+                    >
+                      <ExternalLink size={11} />
+                    </button>
+                  </span>
                 </div>
               )}
               {missingEndpoint && (
@@ -559,12 +1107,25 @@ const execute = async () => {
                   )}
                 </div>
               )}
-              {workflow && workflow.id === "audiobook-tts" && (
+              {appMode === "wildcards" ? (
+                <WildcardManagerModal
+                  client={client}
+                  open
+                  inline
+                  onClose={() => setAppMode("workflows")}
+                  onChanged={() => {}}
+                  onOpenLlmSettings={() => setSettingsOpen(true)}
+                  onInsertInPrompt={(token) => {
+                    setValue("prompt", `${String(values.prompt ?? "").trim()} ${token}`.trim());
+                    setAppMode("workflows");
+                  }}
+                />
+              ) : workflow && workflow.id === "audiobook-tts" ? (
                 <ReaderPanel client={client} onError={setError} />
-              )}
-              {workflow && workflow.id !== "audiobook-tts" && (
+              ) : workflow && (
                 <RecipeForm
                   client={client}
+                  workflowId={workflow.id}
                   parameters={workflow.parameters || []}
                   values={values}
                   setValue={setValue}
@@ -574,15 +1135,18 @@ const execute = async () => {
                   jobTexts={jobTexts}
                   pins={pins}
                   onPinChange={setPin}
+                  onOpenPromptAssist={() => setChatOpen(true)}
                 />
               )}
-              {!workflow && !error && (
+              {appMode === "workflows" && !workflow && !error && (
                 <div className="py-20 text-center text-[13px] text-muted">{t.loadingWorkflows}</div>
               )}
             </div>
           </div>
         </main>
       </div>
+        </>
+      )}
 
       <OutputsGallery
         outputs={outputs}
@@ -593,6 +1157,11 @@ const execute = async () => {
         onUseAsInput={useAsInput}
         onDelete={(o) => client.deleteOutput(o)}
         onChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+        editorSourceKeys={editorSourceKeys}
+        onAddVideosToEditor={(videos) => addVideosToEditor(videos)}
+        onEditVideos={openVideosInEditor}
+        onUseAudioInEditor={(a) => void useAudioInEditor(a)}
+        onRestoreEditorProject={restoreProjectFromOutput}
       />
 
       <OutputLightbox
@@ -605,6 +1174,9 @@ const execute = async () => {
         onUseAsInput={useAsInput}
         onDelete={(o) => client.deleteOutput(o)}
         onChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+        onEditVideo={(o) => openVideosInEditor([o])}
+        onUseAudioInEditor={(a) => void useAudioInEditor(a)}
+        onRestoreEditorProject={restoreProjectFromOutput}
       />
 
       <ChatDrawer
@@ -618,6 +1190,48 @@ const execute = async () => {
             : undefined
         }
       />
+
+      <RestoreProjectConfirmModal
+        pending={pendingRestoreProject}
+        onConfirm={(strategy) => {
+          if (pendingRestoreProject) {
+            applyRestoredEditorProject(pendingRestoreProject, strategy);
+          }
+        }}
+        onCancel={() => setPendingRestoreProject(null)}
+      />
+
+      {uiToast && (
+        <div
+          style={{ animation: "fh-fade-up .15s ease-out" }}
+          className="fixed bottom-5 right-5 z-[80] flex items-center gap-2.5 rounded-xl border border-accent/50 bg-panel/95 px-3.5 py-2 text-[12px] text-text shadow-[var(--shadow-pop)] backdrop-blur-md"
+        >
+          <Check size={14} className="shrink-0 text-emerald-400" />
+          <span>{uiToast.message}</span>
+          {uiToast.showOpenEditor && (
+            <button
+              type="button"
+              onClick={() => {
+                setUiToast(null);
+                setGalleryOpen(false);
+                setHeroLightbox(null);
+                setAppMode("editor");
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-accent/60 bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent-hover transition-colors hover:bg-accent/30"
+            >
+              <Scissors size={11} />
+              <span>{t.editorOpenNow}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setUiToast(null)}
+            className="rounded p-0.5 text-muted hover:text-text"
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
 
       {whatsNew.length > 0 && (
         <div className="fixed bottom-5 left-[305px] z-40 flex max-w-sm items-start gap-2 rounded-xl border border-accent/40 bg-panel/95 px-4 py-3 shadow-[var(--shadow-pop)] backdrop-blur">
@@ -637,7 +1251,9 @@ const execute = async () => {
         client={client}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        onSaved={setEndpointId}
+        onSaved={(id) => {
+          setEndpointId(id);
+        }}
       />
     </div>
     </LangContext.Provider>

@@ -24,6 +24,10 @@ export default function OnboardingWizard({ client, onDone }: Props) {
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   const [liveEndpoints, setLiveEndpoints] = useState<string[] | null>(null);
+  const [s3Id, setS3Id] = useState("");
+  const [s3Secret, setS3Secret] = useState("");
+  const [s3Bucket, setS3Bucket] = useState("");
+  const [s3Dc, setS3Dc] = useState("");
 
   useEffect(() => {
     if (step !== 3) return;
@@ -46,11 +50,31 @@ export default function OnboardingWizard({ client, onDone }: Props) {
     }
   };
 
+  const saveS3 = async () => {
+    if (!s3Id.trim() && !s3Secret.trim() && !s3Bucket.trim()) return setStep(5);
+    setSaving(true);
+    setErr("");
+    try {
+      await client.saveSettings({
+        runpod_s3_access_id: s3Id.trim() || undefined,
+        runpod_s3_access_secret: s3Secret.trim() || undefined,
+        runpod_s3_bucket: s3Bucket.trim() || undefined,
+        runpod_s3_datacenter: s3Dc.trim().toLowerCase() || undefined,
+      });
+      setStep(5);
+    } catch (e) {
+      setErr(String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const steps = [
     { icon: Languages, title: "Language" },
     { icon: Key, title: "RunPod API key" },
     { icon: HardDrive, title: "Network volume" },
     { icon: Rocket, title: "Serverless workers" },
+    { icon: HardDrive, title: "Output storage (S3)" },
     { icon: HardDrive, title: "Attach volume" },
   ];
 
@@ -131,6 +155,54 @@ export default function OnboardingWizard({ client, onDone }: Props) {
         {step === 4 && (
           <div className="space-y-3">
             <p className="text-[13px] text-muted leading-relaxed">
+              Large video outputs are offloaded to the S3-compatible storage on your network volume — without these keys, saving big videos (e.g. MMH3) fails. You can also set them later in Settings → Output storage.
+            </p>
+            <a href="https://console.runpod.io/user/storage" target="_blank" rel="noreferrer"
+              className="flex items-center gap-1 text-[11px] text-accent hover:underline">
+              <ExternalLink size={11} /> Create the credential on console.runpod.io → Storage
+            </a>
+            <input
+              type="password"
+              value={s3Id}
+              onChange={(e) => setS3Id(e.target.value.trim())}
+              placeholder="S3 Access ID (user_…)"
+              className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
+            />
+            <input
+              type="password"
+              value={s3Secret}
+              onChange={(e) => setS3Secret(e.target.value.trim())}
+              placeholder="S3 Access Secret (rps_…)"
+              className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                value={s3Bucket}
+                onChange={(e) => setS3Bucket(e.target.value.trim())}
+                placeholder="Volume ID (tm2zlohk8s)"
+                className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
+              />
+              <input
+                value={s3Dc}
+                onChange={(e) => setS3Dc(e.target.value.trim().toLowerCase())}
+                placeholder="Datacenter (us-ne-1)"
+                className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
+              />
+            </div>
+            {err && <p className="text-[11px] text-danger">{err}</p>}
+            <div className="flex justify-between pt-2">
+              <button onClick={() => setStep(5)} className="text-[11px] text-muted hover:text-text">Skip</button>
+              <button onClick={saveS3} disabled={saving}
+                className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
+                {saving ? "…" : "Next"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 5 && (
+          <div className="space-y-3">
+            <p className="text-[13px] text-muted leading-relaxed">
               One last step — each deployed endpoint needs the volume attached:
             </p>
             <ol className="list-decimal space-y-1.5 pl-4 text-[13px] text-muted leading-relaxed">
@@ -139,8 +211,8 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               <li>Select your volume (mounted to <code className="text-[10px]">/runpod-volume</code>) and save</li>
             </ol>
             <div className="space-y-2">
-              <img src="/wizard/storage-1.png" alt="Manage → Edit endpoint" className="rounded-lg border border-border" />
-              <img src="/wizard/storage-2.png" alt="Advanced → Network volumes" className="rounded-lg border border-border" />
+              <img src="./wizard/storage-1.png" alt="Manage → Edit endpoint" className="rounded-lg border border-border" />
+              <img src="./wizard/storage-2.png" alt="Advanced → Network volumes" className="rounded-lg border border-border" />
             </div>
             <button onClick={onDone}
               className="mt-2 w-full rounded-lg bg-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:brightness-110">

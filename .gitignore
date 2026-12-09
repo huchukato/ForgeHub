@@ -24,3 +24,7 @@ data/
 
 # Stray pyinstaller dist dir (root)
 build/
+
+# Editor/agent local config
+.vscode/
+.kilo/

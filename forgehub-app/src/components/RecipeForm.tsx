@@ -163,9 +163,11 @@ interface Props {
   jobTexts?: Record<string, string>;
   pins: Record<string, string[]>;
   onPinChange: (key: string, pinned: string[]) => void;
+  onOpenPromptAssist?: () => void;
+  workflowId?: string;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -512,7 +514,18 @@ export default function RecipeForm({ client, parameters, values, setValue, image
               </span>
             )}
             {s.title === "Prompt" && (
-              <span className="relative ml-auto">
+              <span className="relative ml-auto flex items-center gap-1.5">
+                {onOpenPromptAssist && parameters.some((p) => p.key === "prompt") && (
+                  <button
+                    type="button"
+                    onClick={onOpenPromptAssist}
+                    title={t.promptAssist}
+                    className="flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[10px] font-medium normal-case tracking-normal text-accent transition-colors hover:bg-accent/20"
+                  >
+                    <Sparkles size={11} />
+                    {t.promptAssistBtn}
+                  </button>
+                )}
                 <button
                   onClick={toggleHistory}
                   title={t.promptTrace}
@@ -559,6 +572,9 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             )}
           </div>
           <div className="space-y-3">{renderRows(s.params)}</div>
+          {s.title.startsWith("Enhancer") && (workflowId === "qwen21-edit" || workflowId === "qwen21-turbo") && (
+            <p className="mt-2 text-[10px] leading-relaxed text-faint">{t.enhancerHint}</p>
+          )}
           {s.title === "Prompt" && (
             <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
               {Object.keys(jobTexts).length === 0 ? (

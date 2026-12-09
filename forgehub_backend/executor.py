@@ -1,13 +1,21 @@
 """Workflow execution against a RunPod serverless endpoint (/run + /status)."""
 
-# Serverless $/hr by GPU display name (Runpod catalog, Oct 2026).
+# Serverless $/hr by RunPod GPU pool label (api.runpod.io catalog, Dec 2026).
 # Only pools we actually deploy on — extend as needed.
 GPU_HOURLY_USD = {
-    "NVIDIA RTX PRO 6000 Blackwell Server Edition": 3.49,
-    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition": 3.49,
-    "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition": 3.49,
-    "NVIDIA RTX 6000 Ada Generation": 1.14,
-    "NVIDIA L40": 1.14,
+    "AMPERE_16": 0.58,
+    "AMPERE_24": 0.75,
+    "AMPERE_48": 1.22,
+    "AMPERE_80": 2.99,
+    "ADA_24": 1.34,
+    "ADA_32_PRO": 1.89,
+    "ADA_48_PRO": 1.89,
+    "ADA_80_PRO": 5.89,
+    "BLACKWELL_32": 1.15,
+    "BLACKWELL_96": 3.69,
+    "BLACKWELL_180": 12.19,
+    "BLACKWELL_288": 13.99,
+    "HOPPER_141": 6.99,
 }
 
 import asyncio
@@ -162,9 +170,9 @@ class RunPodServerlessBackend:
         try:
             from forgehub_backend.runpod_client import list_endpoints
             for ep in await list_endpoints():
-                gpus = ep.get("gpus") or []
+                pools = [g.strip() for g in str(ep.get("gpus") or "").split(",") if g.strip()]
                 self._endpoint_rates[ep["id"]] = next(
-                    (GPU_HOURLY_USD[g] for g in gpus if g in GPU_HOURLY_USD), 0.0) or None
+                    (GPU_HOURLY_USD[g] for g in pools if g in GPU_HOURLY_USD), 0.0) or None
         except Exception:
             self._endpoint_rates[endpoint_id] = None
         return self._endpoint_rates.get(endpoint_id)

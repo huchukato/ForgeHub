@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import { ChevronDown, ChevronRight, Clapperboard, Download, Image as ImageIcon, Package, Search, Video, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { Workflow } from "../api";
+import type { HubUpdate, Workflow } from "../api";
 import { useT } from "../i18n";
+import ModeSwitcher, { type AppMode } from "./ModeSwitcher";
 import pkg from "../../package.json";
 
 const OUTPUT_ICONS: Record<string, React.ReactNode> = {
@@ -38,9 +39,14 @@ interface Props {
   onSelect: (id: string) => void;
   endpointId: string;
   endpointNames: string[] | null; // live RunPod endpoint names; null = unknown (no API key)
+  mode: AppMode;
+  onModeChange: (mode: AppMode) => void;
+  editorCount?: number;
+  onOpenExternal?: (url: string) => void;
+  hubUpdates?: Record<string, HubUpdate>;
 }
 
-export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames }: Props) {
+export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames, mode, onModeChange, editorCount, onOpenExternal, hubUpdates }: Props) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
@@ -119,6 +125,16 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
             NEW
           </span>
         )}
+        {hubUpdates?.[w.id] && (
+          <span
+            className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded border border-accent/60 bg-accent/15 px-1 py-px text-[9px] font-bold tabular-nums text-accent"
+            title={hubUpdates[w.id].current_version
+              ? `Endpoint ${hubUpdates[w.id].current_version} → ${hubUpdates[w.id].latest_version}`
+              : "Worker update available"}
+          >
+            ↑ {hubUpdates[w.id].latest_version}
+          </span>
+        )}
       </div>
       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-faint">
         {w.public_endpoint ? (
@@ -167,20 +183,8 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
   return (
     <aside className="flex w-[290px] shrink-0 flex-col border-r border-border bg-bg-elev/70">
       <div className="border-b border-border px-4 py-4">
-        <div className="flex items-center gap-2.5">
-          <img
-            src="./logo.png"
-            alt="ForgeHub"
-            className="h-9 w-9 rounded-xl object-cover ring-1 ring-border-strong shadow-[0_0_16px_rgb(124_92_255/0.15)]"
-          />
-          <div>
-            <div className="bg-gradient-to-r from-text to-accent-hover bg-clip-text text-[15px] font-bold tracking-tight text-transparent">
-              ForgeHub
-            </div>
-            <div className="text-[11px] tracking-wide text-faint">{t.tagline}</div>
-          </div>
-        </div>
-        <div className="relative mt-4">
+        <ModeSwitcher mode={mode} onChange={onModeChange} editorCount={editorCount} />
+        <div className="relative mt-3">
           <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
           <input
             value={query}
@@ -253,13 +257,33 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
       </div>
 
       <div className="border-t border-border px-4 py-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-[11px]">
-          <span className={clsx(
-            "h-1.5 w-1.5 shrink-0 rounded-full",
-            endpointId ? "bg-success shadow-[0_0_8px_rgb(52_211_153/0.6)]" : "bg-danger shadow-[0_0_8px_rgb(255_92_108/0.6)]",
-          )} />
-          <span className="shrink-0 text-faint">endpoint</span>
-          <span className="truncate font-mono text-muted">{endpointId || "not set"}</span>
+        <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-[11px]">
+            <span className={clsx(
+              "h-1.5 w-1.5 shrink-0 rounded-full",
+              endpointId ? "bg-success shadow-[0_0_8px_rgb(52_211_153/0.6)]" : "bg-danger shadow-[0_0_8px_rgb(255_92_108/0.6)]",
+            )} />
+            <span className="shrink-0 text-faint">endpoint</span>
+            <span className="truncate font-mono text-muted">{endpointId || "not set"}</span>
+          </div>
+          {onOpenExternal && (
+            <>
+              <button
+                onClick={() => onOpenExternal("https://discord.gg/kFJ26Hvazm")}
+                title="ForgeHub Discord"
+                className="shrink-0 rounded-lg border border-border bg-panel p-1.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-text"
+              >
+                <img src="./discord.png" alt="ForgeHub Discord" className="h-[14px] w-[14px] object-contain" />
+              </button>
+              <button
+                onClick={() => onOpenExternal("https://ko-fi.com/huchukato")}
+                title="Support me on Ko-fi"
+                className="shrink-0 rounded-lg border border-border bg-panel p-1.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-text"
+              >
+                <img src="./kofi.png" alt="Support me on Ko-fi" className="h-[14px] w-[14px] object-contain" />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </aside>

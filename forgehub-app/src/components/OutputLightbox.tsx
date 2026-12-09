@@ -1,4 +1,4 @@
-import { Camera, ChevronLeft, ChevronRight, Download, ImageDown, Music, SkipForward, Trash2, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Download, Film, ImageDown, Music, Music2, Scissors, SkipForward, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { OutputFile } from "../api";
@@ -14,6 +14,9 @@ interface Props {
   onUseAsInput?: (file: File, remoteUrl?: string) => Promise<void>;
   onDelete?: (o: OutputFile) => Promise<void>;
   onChanged?: () => void;
+  onEditVideo?: (o: OutputFile) => void;
+  onUseAudioInEditor?: (o: OutputFile) => void;
+  onRestoreEditorProject?: (o: OutputFile) => void | Promise<void>;
 }
 
 function kindOf(name: string): "image" | "video" | "audio" {
@@ -65,7 +68,7 @@ function nextPresentedFrame(v: HTMLVideoElement): Promise<void> {
   return Promise.race([wait, new Promise<void>((r) => setTimeout(r, 250))]).then(() => {});
 }
 
-export default function OutputLightbox({ output, outputs, onClose, onNavigate, canReference, referenceKinds, onUseAsInput, onDelete, onChanged }: Props) {
+export default function OutputLightbox({ output, outputs, onClose, onNavigate, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, onEditVideo, onUseAudioInEditor, onRestoreEditorProject }: Props) {
   const t = useT();
   const [capturing, setCapturing] = useState<"current" | "last" | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -230,6 +233,37 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
             >
               <ImageDown size={15} />
               {t.useAsRef}
+            </button>
+          )}
+          {onEditVideo && isVideo(output.filename) && (
+            <button
+              type="button"
+              onClick={() => onEditVideo(output)}
+              title={t.libraryEditVideo}
+              className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 font-medium text-accent-hover transition-colors hover:bg-accent/25"
+            >
+              <Scissors size={15} />
+            </button>
+          )}
+          {onUseAudioInEditor && isAudio(output.filename) && (
+            <button
+              type="button"
+              onClick={() => onUseAudioInEditor(output)}
+              title={t.ctxUseAudioInEditor}
+              className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 font-medium text-accent-hover transition-colors hover:bg-accent/25"
+            >
+              <Music2 size={15} />
+            </button>
+          )}
+          {onRestoreEditorProject && output.has_editor_project && (
+            <button
+              type="button"
+              onClick={() => void onRestoreEditorProject(output)}
+              title={t.cardEditableProject}
+              className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 font-medium text-accent-hover transition-colors hover:bg-accent/25"
+            >
+              <Film size={15} />
+              {t.editorRestoreFromMeta}
             </button>
           )}
           <a

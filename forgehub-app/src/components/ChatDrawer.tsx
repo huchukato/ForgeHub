@@ -85,7 +85,7 @@ export default function ChatDrawer({ client, workflowId, open, onClose, onInsert
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <div className="rounded-xl border border-dashed border-border-strong bg-panel/40 p-5 text-center text-[12px] leading-relaxed text-faint">
-            Ask for help writing your prompt — the reply can be pasted into the form's Prompt field.
+            {t.chatEmptyHint}
           </div>
         )}
         {messages.map((m, i) => (

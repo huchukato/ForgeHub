@@ -24,27 +24,73 @@ import yaml
 from forgehub_backend.config import SETTINGS
 
 
-def get_wildcard_dirs() -> List[str]:
-    dirs = [p.strip() for p in SETTINGS.wildcard_dirs.split(":") if p.strip()]
-    if not os.getenv("FORGEHUB_WILDCARD_DIRS"):
-        synced = SETTINGS.storage_dir / "wildcards"
+def _split_wildcard_dirs(raw: str) -> List[str]:
+    text = (raw or "").strip()
+    if not text:
+        return []
+    if os.name == "nt":
+        if ";" in text:
+            return [p.strip() for p in text.split(";") if p.strip()]
+        if ":" in text and not re.match(r"^[A-Za-z]:[/\\]", text):
+            return [p.strip() for p in text.split(":") if p.strip()]
+        return [text]
+    return [p.strip() for p in text.split(":") if p.strip()]
+
+
+def _has_explicit_wildcard_override() -> bool:
+    if os.getenv("FORGEHUB_WILDCARD_DIRS"):
+        return True
+    bundled = getattr(SETTINGS, "_bundled_wildcard_dirs", SETTINGS.wildcard_dirs)
+    return SETTINGS.wildcard_dirs != bundled
+
+
+def get_user_wildcards_dir() -> Path:
+    if _has_explicit_wildcard_override():
+        dirs = _split_wildcard_dirs(SETTINGS.wildcard_dirs)
+        if dirs:
+            return Path(dirs[0]).expanduser().resolve()
+    return SETTINGS.user_wildcards_dir.expanduser().resolve()
+
+
+def get_wildcard_sources() -> List[Tuple[str, Path]]:
+    raw_sources: List[Tuple[str, Path]] = []
+    if _has_explicit_wildcard_override():
+        for directory in _split_wildcard_dirs(SETTINGS.wildcard_dirs):
+            raw_sources.append(("user", Path(directory)))
+    else:
+        user_dir = SETTINGS.user_wildcards_dir
+        if user_dir.is_dir():
+            raw_sources.append(("user", user_dir))
+        synced = SETTINGS.synced_wildcards_dir
         if (synced / ".garage-manifest").exists() and any(
             f.is_file() and f.name != ".garage-manifest" for f in synced.rglob("*")
         ):
-            dirs = [str(synced)]
-    result = []
+            raw_sources.append(("garage", synced))
+        else:
+            for directory in _split_wildcard_dirs(SETTINGS.wildcard_dirs):
+                raw_sources.append(("bundled", Path(directory)))
+
+    result: List[Tuple[str, Path]] = []
     seen = set()
-    for directory in dirs:
-        resolved = str(Path(directory).expanduser().resolve())
-        if resolved not in seen and Path(resolved).is_dir():
-            seen.add(resolved)
-            result.append(resolved)
+    for source, directory in raw_sources:
+        resolved = directory.expanduser().resolve()
+        key = str(resolved)
+        if key not in seen and resolved.is_dir():
+            seen.add(key)
+            result.append((source, resolved))
     return result
+
+
+def get_wildcard_dirs() -> List[str]:
+    return [str(path) for _, path in get_wildcard_sources()]
 
 
 class WildcardLoader:
     _wildcards: Dict[str, List[str]] = {}
     _available: Dict[str, Path] = {}
+    _meta: Dict[str, Dict[str, Any]] = {}
+    _base_values: Dict[str, List[str]] = {}
+    _base_files: Dict[str, Path] = {}
     _loaded: set = set()
     _dirs: List[str] = []
     _on_demand = False
@@ -61,29 +107,31 @@ class WildcardLoader:
     @classmethod
     def load(cls, force: bool = False):
         with cls._lock:
+            sources = get_wildcard_sources()
+            current_dirs = [str(path) for _, path in sources]
             if not force and (cls._available or cls._wildcards):
                 # Re-check file mtimes at most every 2s so new/edited wildcard
                 # files in the watched dirs are picked up without a restart.
                 now = time.monotonic()
                 if now - cls._last_check > 2.0:
                     cls._last_check = now
-                    force = cls._dirs_stamp() > cls._stamp
+                    force = current_dirs != cls._dirs or cls._dirs_stamp(sources) > cls._stamp
                 if not force:
                     return
             cls.unload()
-            cls._dirs = get_wildcard_dirs()
+            cls._dirs = current_dirs
             cls._on_demand = cls._calculate_size(cls._dirs, cls.CACHE_LIMIT_BYTES) >= cls.CACHE_LIMIT_BYTES
-            for directory in cls._dirs:
-                cls._scan_directory(Path(directory))
-            cls._stamp = cls._dirs_stamp()
+            for source, directory in sources:
+                cls._scan_directory(directory, source=source)
+            cls._stamp = cls._dirs_stamp(sources)
             if not cls._on_demand:
                 for key in list(cls._available):
                     cls._load_key(key)
 
     @classmethod
-    def _dirs_stamp(cls) -> float:
+    def _dirs_stamp(cls, sources: Optional[List[Tuple[str, Path]]] = None) -> float:
         stamp = 0.0
-        for directory in cls._dirs or get_wildcard_dirs():
+        for _, directory in (sources if sources is not None else get_wildcard_sources()):
             for root, _, filenames in os.walk(directory, followlinks=True):
                 for filename in filenames:
                     try:
@@ -101,15 +149,65 @@ class WildcardLoader:
         with cls._lock:
             cls._wildcards = {}
             cls._available = {}
+            cls._meta = {}
+            cls._base_values = {}
+            cls._base_files = {}
             cls._loaded = set()
             cls._dirs = []
             cls._on_demand = False
+            cls._stamp = -1.0
+            cls._last_check = 0.0
 
     @classmethod
     def get_wildcards_list(cls) -> List[str]:
         cls.load()
         with cls._lock:
             return [f"__{key}__" for key in sorted(set(cls._available) | set(cls._wildcards))]
+
+    @classmethod
+    def get_entry_meta(cls, keyword: str) -> Optional[Dict[str, Any]]:
+        cls.load()
+        key = cls._key_normalize(keyword)
+        with cls._lock:
+            meta = cls._meta.get(key)
+            if meta is None:
+                return None
+            out = dict(meta)
+            values = cls._load_key(key)
+            out["count"] = len(values) if values is not None else 0
+            if out.get("overridden") and out.get("base_count") is None:
+                base_vals = cls.get_base_values(key)
+                out["base_count"] = len(base_vals) if base_vals is not None else 0
+            return out
+
+    @classmethod
+    def get_all_entries_meta(cls) -> Dict[str, Dict[str, Any]]:
+        cls.load()
+        with cls._lock:
+            out: Dict[str, Dict[str, Any]] = {}
+            for key in sorted(set(cls._available) | set(cls._wildcards)):
+                meta = dict(cls._meta.get(key) or {})
+                values = cls._load_key(key)
+                meta["count"] = len(values) if values is not None else 0
+                if meta.get("overridden") and meta.get("base_count") is None:
+                    base_vals = cls.get_base_values(key)
+                    meta["base_count"] = len(base_vals) if base_vals is not None else 0
+                out[key] = meta
+            return out
+
+    @classmethod
+    def get_base_values(cls, keyword: str) -> Optional[List[str]]:
+        cls.load()
+        key = cls._key_normalize(keyword)
+        with cls._lock:
+            if key in cls._base_values:
+                return list(cls._base_values[key])
+            base_file = cls._base_files.get(key)
+            if base_file is not None and base_file.is_file():
+                vals = cls._read_text_file(base_file)
+                cls._base_values[key] = vals
+                return list(vals)
+            return None
 
     @classmethod
     def get_wildcard_value(cls, keyword: str) -> Optional[List[str]]:
@@ -154,7 +252,7 @@ class WildcardLoader:
         return text.replace(r"\{", "{").replace(r"\}", "}")
 
     @classmethod
-    def _scan_directory(cls, directory: Path):
+    def _scan_directory(cls, directory: Path, source: str = "bundled"):
         for root, dirnames, filenames in os.walk(directory, followlinks=True):
             dirnames.sort()
             for filename in sorted(filenames):
@@ -162,11 +260,47 @@ class WildcardLoader:
                 suffix = file_path.suffix.lower()
                 if suffix not in {".txt", ".yaml", ".yml"}:
                     continue
+                rel_file = file_path.relative_to(directory).as_posix()
                 key = cls._key_normalize(str(file_path.relative_to(directory).with_suffix("")))
                 if suffix == ".txt":
-                    cls._available.setdefault(key, file_path)
+                    if key not in cls._available and key not in cls._wildcards:
+                        cls._available[key] = file_path
+                        cls._meta[key] = {
+                            "source": source,
+                            "file": str(file_path),
+                            "rel_file": rel_file,
+                            "format": "txt",
+                            "readonly": source != "user",
+                            "overridden": False,
+                            "base_source": None,
+                            "base_file": None,
+                            "base_count": None,
+                        }
+                    else:
+                        cls._record_override_base(key, source=source, file_path=file_path, base_file=file_path)
                 else:
-                    cls._load_yaml_file(file_path)
+                    cls._load_yaml_file(file_path, source=source, rel_file=rel_file)
+
+    @classmethod
+    def _record_override_base(
+        cls,
+        key: str,
+        *,
+        source: str,
+        file_path: Path,
+        base_values: Optional[List[str]] = None,
+        base_file: Optional[Path] = None,
+    ):
+        existing_meta = cls._meta.get(key)
+        if existing_meta and existing_meta.get("source") == "user" and source != "user" and not existing_meta.get("overridden"):
+            existing_meta["overridden"] = True
+            existing_meta["base_source"] = source
+            existing_meta["base_file"] = str(file_path)
+            if base_values is not None:
+                cls._base_values[key] = list(base_values)
+                existing_meta["base_count"] = len(base_values)
+            elif base_file is not None:
+                cls._base_files[key] = base_file
 
     @classmethod
     def _load_key(cls, key: str) -> Optional[List[str]]:
@@ -181,26 +315,61 @@ class WildcardLoader:
         return values
 
     @classmethod
-    def _load_yaml_file(cls, file_path: Path):
+    def _load_yaml_file(cls, file_path: Path, source: str = "bundled", rel_file: str = ""):
         data = cls._read_yaml_file(file_path)
         if data is not None:
-            cls._parse_yaml_data(data)
+            cls._parse_yaml_data(data, source=source, file_path=file_path, rel_file=rel_file or file_path.name)
 
     @classmethod
-    def _parse_yaml_data(cls, data: Any, prefix: str = ""):
+    def _parse_yaml_data(cls, data: Any, prefix: str = "", source: str = "bundled",
+                         file_path: Optional[Path] = None, rel_file: str = ""):
         if isinstance(data, dict):
             for key, value in data.items():
-                cls._parse_yaml_data(value, f"{prefix}/{key}" if prefix else str(key))
+                cls._parse_yaml_data(
+                    value,
+                    f"{prefix}/{key}" if prefix else str(key),
+                    source=source,
+                    file_path=file_path,
+                    rel_file=rel_file,
+                )
         elif isinstance(data, list) and prefix:
             key = cls._key_normalize(prefix)
+            values = [str(item) for item in data]
             if key not in cls._wildcards and key not in cls._available:
-                cls._wildcards[key] = [str(item) for item in data]
+                cls._wildcards[key] = values
                 cls._loaded.add(key)
+                cls._meta[key] = {
+                    "source": source,
+                    "file": str(file_path) if file_path else "",
+                    "rel_file": rel_file,
+                    "format": "yaml",
+                    "readonly": source != "user",
+                    "overridden": False,
+                    "base_source": None,
+                    "base_file": None,
+                    "base_count": None,
+                }
+            elif file_path is not None:
+                cls._record_override_base(key, source=source, file_path=file_path, base_values=values)
         elif isinstance(data, (str, int, float)) and prefix:
             key = cls._key_normalize(prefix)
+            values = [str(data)]
             if key not in cls._wildcards and key not in cls._available:
-                cls._wildcards[key] = [str(data)]
+                cls._wildcards[key] = values
                 cls._loaded.add(key)
+                cls._meta[key] = {
+                    "source": source,
+                    "file": str(file_path) if file_path else "",
+                    "rel_file": rel_file,
+                    "format": "yaml",
+                    "readonly": source != "user",
+                    "overridden": False,
+                    "base_source": None,
+                    "base_file": None,
+                    "base_count": None,
+                }
+            elif file_path is not None:
+                cls._record_override_base(key, source=source, file_path=file_path, base_values=values)
 
     @staticmethod
     def _read_text_file(file_path: Path) -> List[str]:
@@ -247,7 +416,7 @@ class WildcardLoader:
         if "/" not in pattern:
             return [key for key in keys if key == pattern or key.endswith(f"/{pattern}") or
                     key.startswith(f"{pattern}/") or f"/{pattern}/" in key]
-        return []
+        return [key for key in keys if key.startswith(f"{pattern}/")]
 
     @classmethod
     def _replace_wildcards(cls, text: str, random_gen: np.random.Generator,

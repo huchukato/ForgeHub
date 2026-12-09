@@ -1,4 +1,4 @@
-import { Check, Download, Film, ImageDown, Images, ListChecks, Music, Play, Trash2, X } from "lucide-react";
+import { Check, Download, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { OutputFile } from "../api";
 import { useT } from "../i18n";
@@ -13,6 +13,11 @@ interface Props {
   onUseAsInput?: (file: File, remoteUrl?: string) => Promise<void>;
   onDelete?: (o: OutputFile) => Promise<void>;
   onChanged?: () => void;
+  editorSourceKeys?: Set<string>;
+  onAddVideosToEditor?: (videos: OutputFile[]) => void;
+  onEditVideos?: (videos: OutputFile[]) => void;
+  onUseAudioInEditor?: (audio: OutputFile) => void;
+  onRestoreEditorProject?: (o: OutputFile) => void;
 }
 
 function isVideo(name: string) {
@@ -36,7 +41,7 @@ function keyOf(o: OutputFile) {
   return `${o.subfolder}/${o.filename}`;
 }
 
-export default function OutputsGallery({ outputs, open, onClose, canReference, referenceKinds, onUseAsInput, onDelete, onChanged }: Props) {
+export default function OutputsGallery({ outputs, open, onClose, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, editorSourceKeys, onAddVideosToEditor, onEditVideos, onUseAudioInEditor, onRestoreEditorProject }: Props) {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "image" | "video" | "audio">("all");
   const [lightbox, setLightbox] = useState<OutputFile | null>(null);
@@ -177,6 +182,9 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
       <div className="grid grid-cols-2 gap-2">
         {visible.map((o, i) => {
           const isSel = selected.has(keyOf(o));
+          const isVid = isVideo(o.filename);
+          const isAud = isAudio(o.filename);
+          const inEditor = isVid && Boolean(editorSourceKeys?.has(keyOf(o)));
           return (
           <div
             key={`${o.filename}-${i}`}
@@ -221,12 +229,62 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
                 {isSel && <Check size={10} />}
               </span>
             )}
+            {!selecting && inEditor && (
+              <span
+                title={t.cardAlreadyInEditor}
+                className="pointer-events-none absolute bottom-1.5 left-1.5 z-10 inline-flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[8px] font-semibold text-accent-hover backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-0"
+              >
+                <Scissors size={8} />
+                <span>{t.cardInEditor}</span>
+              </span>
+            )}
             {!selecting && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-1.5 pb-1 pt-5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
               <span className="truncate text-[9px] text-white/80">
                 {fmtSize(o.size)}
               </span>
               <span className="flex gap-1">
+                {isVid && (onAddVideosToEditor || onEditVideos) && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onAddVideosToEditor) onAddVideosToEditor([o]);
+                      else onEditVideos?.([o]);
+                    }}
+                    className={`pointer-events-auto rounded-md p-1 backdrop-blur-sm transition-colors ${
+                      inEditor
+                        ? "bg-accent/80 text-white hover:bg-accent"
+                        : "bg-black/60 text-white/80 hover:text-accent"
+                    }`}
+                    title={inEditor ? t.cardAlreadyInEditor : t.cardAddToEditor}
+                  >
+                    {inEditor ? <Check size={11} /> : <Scissors size={11} />}
+                  </button>
+                )}
+                {isVid && o.has_editor_project && onRestoreEditorProject && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void onRestoreEditorProject(o);
+                    }}
+                    className="pointer-events-auto rounded-md bg-black/60 p-1 text-white/80 backdrop-blur-sm transition-colors hover:text-accent"
+                    title={t.editorRestoreFromMeta}
+                  >
+                    <Film size={11} />
+                  </button>
+                )}
+                {isAud && onUseAudioInEditor && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onUseAudioInEditor(o);
+                    }}
+                    className="pointer-events-auto rounded-md bg-black/60 p-1 text-white/80 backdrop-blur-sm transition-colors hover:text-accent"
+                    title={t.ctxUseAudioInEditor}
+                  >
+                    <Music2 size={11} />
+                  </button>
+                )}
                 {canReference && (referenceKinds ? !!referenceKinds[kindOf(o)] : !isVideo(o.filename)) && (
                   <button
                     onClick={(e) => useAsInput(e, o)}
@@ -272,6 +330,16 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
           </button>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium tabular-nums text-muted">{selected.size}</span>
+            {onAddVideosToEditor && outputs.some((o) => selected.has(keyOf(o)) && isVideo(o.filename)) && (
+              <button
+                onClick={() => onAddVideosToEditor(outputs.filter((o) => selected.has(keyOf(o)) && isVideo(o.filename)))}
+                className="flex items-center gap-1 rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/25"
+                title={t.cardAddToEditor}
+              >
+                <Scissors size={11} />
+                {t.cardAddToEditor}
+              </button>
+            )}
             <button
               onClick={downloadSelected}
               disabled={selected.size === 0 || batchDownloading}
@@ -307,6 +375,9 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
         onUseAsInput={onUseAsInput}
         onDelete={onDelete}
         onChanged={onChanged}
+        onEditVideo={onEditVideos ? (o) => onEditVideos([o]) : undefined}
+        onUseAudioInEditor={onUseAudioInEditor}
+        onRestoreEditorProject={onRestoreEditorProject}
       />
     </div>
   );

@@ -7,6 +7,10 @@ import path from "path";
 const isDev = process.env.NODE_ENV === "development";
 const BACKEND_URL = "http://127.0.0.1:8484";
 
+// Pin the userData dir to the historical name: the productName (menu label)
+// must not move the storage and orphan existing users' data.
+app.setPath("userData", path.join(app.getPath("appData"), "forgehub-app"));
+
 let backendProc: ChildProcess | null = null;
 let win: BrowserWindow | null = null;
 
@@ -123,6 +127,13 @@ function createWindow() {
   });
   win.on("closed", () => {
     win = null;
+  });
+  // Every target=_blank / window.open goes to the system browser — the in-app
+  // window has no RunPod session, so console links (Hub deploy, console) would
+  // land on a login wall.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://") || url.startsWith("http://")) shell.openExternal(url);
+    return { action: "deny" };
   });
 
   if (isDev) {

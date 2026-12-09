@@ -14,7 +14,7 @@ from typing import Any
 
 import copy
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -23,7 +23,11 @@ from forgehub_backend.chat_proxy import CHAT_PROXY
 from forgehub_backend.config import SETTINGS
 from forgehub_backend.executor import get_backend
 from forgehub_backend.files import (
+    cleanup_stale_temps,
     delete_output_file,
+    find_project_path_for,
+    is_sidecar_filename,
+    output_path,
     read_output_file,
     save_uploaded_b64,
     save_uploaded_image,
@@ -32,16 +36,59 @@ from forgehub_backend.files import (
 from forgehub_backend.models import (
     ChatRequest,
     ChatResponse,
+    EditorCapabilitiesResponse,
+    EditorProjectImportRequest,
+    EditorProjectListResponse,
+    EditorProjectLoadResponse,
+    EditorProjectPayload,
+    EditorProjectSaveRequest,
+    EditorProjectSummary,
     ExecuteRequest,
     ExecuteResponse,
     ExecutionStatus,
     M4BRequest,
+    VideoExtractFrameRequest,
+    VideoExtractFrameResponse,
+    VideoProbeItem,
+    VideoProbeRequest,
+    VideoProbeResponse,
+    VideoRenderRequest,
+    VideoRenderStatus,
+    WildcardAiGenerateRequest,
+    WildcardEntrySaveRequest,
+    WildcardFileSaveRequest,
+    WildcardForkRequest,
+    WildcardImportRequest,
+    WildcardPreviewRequest,
+    WildcardRenameRequest,
+    WildcardValidateRequest,
     WorkflowListResponse,
     WorkflowMeta,
+)
+from forgehub_backend.editor_projects import EDITOR_PROJECTS
+from forgehub_backend.video_editor import (
+    VIDEO_RENDER_MANAGER,
+    detect_hw_encoders,
+    extract_project_stats,
+    extract_video_frame,
+    generate_filmstrip_sprite,
+    list_output_file_projects,
+    load_project_from_output,
+    probe_video,
+    resolve_editor_project,
 )
 from forgehub_backend.workflow_catalog import WorkflowCatalog
 from forgehub_backend.wildcard_sync import start_wildcard_sync
 from forgehub_backend.workflow_sync import start_workflow_sync
+
+
+def _workflow_names_map(catalog: WorkflowCatalog | None) -> dict[str, str]:
+    if catalog is None:
+        return {}
+    try:
+        return {w.id: w.name for w in catalog.list_workflows()}
+    except Exception:
+        return {}
 
 
 @asynccontextmanager
@@ -51,9 +98,12 @@ async def lifespan(app: FastAPI):
     catalog = WorkflowCatalog()
     app.state.catalog = catalog
     app.state.backend = get_backend()
+    await asyncio.to_thread(cleanup_stale_temps)
+    await asyncio.to_thread(VIDEO_RENDER_MANAGER.cleanup_expired_renders)
     try:
         yield
     finally:
+        VIDEO_RENDER_MANAGER.close()
         await CHAT_PROXY.close()
         backend = getattr(app.state, "backend", None)
         client = getattr(backend, "client", None)
@@ -259,6 +309,82 @@ async def runpod_endpoints(api_key: str = ""):
         raise HTTPException(status_code=502, detail=str(exc))
 
 
+def _version_in(name: str) -> str:
+    m = re.search(r"v(\d+(?:\.\d+)*)", name or "")
+    return f"v{m.group(1)}" if m else ""
+
+
+@app.get("/runpod/hub-updates")
+async def runpod_hub_updates():
+    """Deployed endpoints whose image is older than the Hub's listed release."""
+    from forgehub_backend.runpod_client import hub_latest_release, list_endpoints
+
+    catalog = _get_catalog()
+    try:
+        eps = await list_endpoints()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    updates = []
+    for meta in catalog.list_workflows():
+        if not meta.hub_url or not meta.endpoint_name:
+            continue
+        repo = meta.hub_url.rstrip("/").split("/hub/")[-1]
+        if "/" not in repo:
+            continue
+        matches = [e for e in eps if meta.endpoint_name.lower() in e.get("name", "").lower()]
+        if not matches:
+            continue
+        matches.sort(key=lambda e: e.get("createdAt", ""), reverse=True)
+        ep = matches[0]
+        try:
+            rel = await hub_latest_release(repo)
+        except RuntimeError:
+            continue
+        if not rel or not rel.get("imageName"):
+            continue
+        if ep.get("image") == rel["imageName"]:
+            continue
+        updates.append({
+            "workflow_id": meta.id,
+            "workflow_name": meta.name,
+            "endpoint_id": ep["id"],
+            "endpoint_name": ep.get("name", ""),
+            "current_version": _version_in(ep.get("name", "")),
+            "latest_version": rel.get("tagName", ""),
+            "repo": repo,
+            "hub_url": meta.hub_url,
+        })
+    return {"updates": updates}
+
+
+@app.post("/runpod/update-endpoint")
+async def runpod_update_endpoint(body: dict[str, Any]):
+    """Point a deployed endpoint at the Hub's currently listed release image."""
+    from forgehub_backend.runpod_client import hub_latest_release, update_endpoint_image
+
+    catalog = _get_catalog()
+    result = catalog.get_workflow(str(body.get("workflow_id", "")))
+    if result is None:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    meta = result[1]
+    if not meta.hub_url:
+        raise HTTPException(status_code=400, detail="Workflow has no hub_url")
+    repo = meta.hub_url.rstrip("/").split("/hub/")[-1]
+    if "/" not in repo:
+        raise HTTPException(status_code=400, detail=f"Cannot derive Hub repo from {meta.hub_url}")
+    rel = await hub_latest_release(repo)
+    if not rel or not rel.get("imageName"):
+        raise HTTPException(status_code=404, detail=f"No listed release for Hub repo {repo}")
+    endpoint_id = await _resolve_endpoint_id(meta)
+    await update_endpoint_image(endpoint_id, rel["imageName"])
+    return {
+        "endpoint_id": endpoint_id,
+        "image": rel["imageName"],
+        "version": rel.get("tagName", ""),
+        "notice": "Update rolling out — workers cycle to the new image; in-flight jobs keep the old one.",
+    }
+
+
 @app.get("/workflows")
 async def list_workflows() -> WorkflowListResponse:
     catalog = _get_catalog()
@@ -326,16 +452,18 @@ async def chat(request: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=503, detail="Chat is disabled (set FORGEHUB_CHAT_LLM_URL or FORGEHUB_CHAT_BASE_URL)")
     catalog = _get_catalog()
     graph = None
+    wf_hint = None
     if request.workflow_id:
         result = catalog.get_workflow(request.workflow_id)
         if result is None:
             raise HTTPException(status_code=404, detail="Workflow not found")
         workflow, meta = result
         graph = _build_chat_graph(workflow)
+        wf_hint = f"{meta.name} — {meta.description}"
     if request.images:
         request = request.model_copy(update={"images": _resolve_chat_images(request.images)})
     try:
-        return await CHAT_PROXY.chat(request, graph)
+        return await CHAT_PROXY.chat(request, graph, wf_hint)
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Chat request failed: {exc}")
 
@@ -491,23 +619,132 @@ def _expand_wildcards(parameters: dict[str, Any]) -> dict[str, Any]:
     return expanded
 
 
+def _wildcard_op(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except (FileNotFoundError, KeyError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @app.get("/wildcards")
 async def list_wildcards():
-    if not SETTINGS.wildcard_dirs:
+    from forgehub_backend.wildcards import WildcardLoader, get_wildcard_sources
+    if not get_wildcard_sources():
         return {"wildcards": []}
-    from forgehub_backend.wildcards import WildcardLoader
     return {"wildcards": WildcardLoader.get_wildcards_list()}
 
 
 @app.get("/wildcards/values")
 async def wildcard_values(key: str = ""):
-    if not SETTINGS.wildcard_dirs:
+    from forgehub_backend.wildcards import WildcardLoader, get_wildcard_sources
+    if not get_wildcard_sources():
         return {"values": []}
-    from forgehub_backend.wildcards import WildcardLoader
     key = key.strip().strip("_")
     if not key:
         return {"values": []}
     return {"values": WildcardLoader.get_wildcard_value(key) or []}
+
+
+@app.get("/wildcards/tree")
+async def wildcard_tree(q: str = "", search_content: bool = False, source: str = "all", prefix: str = ""):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.get_tree, query=q, search_content=search_content, source=source, prefix=prefix)
+
+
+@app.get("/wildcards/entry")
+async def wildcard_entry(key: str = ""):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.get_entry, key)
+
+
+@app.put("/wildcards/entry")
+async def save_wildcard_entry(request: WildcardEntrySaveRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.save_entry, request.key, [it.model_dump() for it in request.items], target_file=request.target_file)
+
+
+@app.delete("/wildcards/entry")
+async def delete_wildcard_entry(key: str = ""):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.delete_entry, key)
+
+
+@app.post("/wildcards/entry/fork")
+async def fork_wildcard_entry(request: WildcardForkRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.fork_entry, request.source_key, target_key=request.target_key)
+
+
+@app.post("/wildcards/entry/rename")
+async def rename_wildcard_entry(request: WildcardRenameRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.rename_entry, request.old_key, request.new_key)
+
+
+@app.get("/wildcards/file")
+async def read_wildcard_file(key: str = "", rel_path: str = ""):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.read_raw_file, key=key, rel_path=rel_path)
+
+
+@app.put("/wildcards/file")
+async def write_wildcard_file(request: WildcardFileSaveRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.write_raw_file, request.rel_path, request.content)
+
+
+@app.post("/wildcards/validate")
+async def validate_wildcards(request: WildcardValidateRequest):
+    from forgehub_backend import wildcard_store
+    items = [it.model_dump() for it in request.items] if request.items is not None else None
+    return _wildcard_op(wildcard_store.validate_content, request.mode, content=request.content, items=items, key=request.key)
+
+
+@app.post("/wildcards/preview")
+async def preview_wildcards(request: WildcardPreviewRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(wildcard_store.preview_expansion, request.template, count=request.count, seed=request.seed)
+
+
+@app.post("/wildcards/import")
+async def import_wildcards_route(request: WildcardImportRequest):
+    from forgehub_backend import wildcard_store
+    return _wildcard_op(
+        wildcard_store.import_wildcards, request.filename, request.content,
+        target_namespace=request.target_namespace, conflict=request.conflict,
+        apply_namespace_to_yaml=request.apply_namespace_to_yaml,
+    )
+
+
+@app.get("/wildcards/export")
+async def export_wildcards_route(scope: str = "user_all", key: str = "", fmt: str = "yaml"):
+    from forgehub_backend import wildcard_store
+    if scope not in ("key", "namespace", "user_all"):
+        raise HTTPException(status_code=400, detail="Invalid export scope")
+    if fmt not in ("yaml", "txt"):
+        raise HTTPException(status_code=400, detail="Invalid export format")
+    return _wildcard_op(wildcard_store.export_wildcards, scope=scope, key=key, fmt=fmt)
+
+
+@app.post("/wildcards/ai-generate")
+async def ai_generate_wildcards_route(request: WildcardAiGenerateRequest):
+    from forgehub_backend import wildcard_store
+    if _chat_unavailable():
+        raise HTTPException(status_code=503, detail="Prompt Assist is disabled (configure an LLM in Settings → Prompt Assist)")
+    try:
+        return await wildcard_store.ai_generate_items(
+            CHAT_PROXY, request.instruction, key=request.key,
+            existing_items=request.existing_items, count=request.count,
+            use_syntax=request.use_syntax, model=request.model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"AI generation failed: {exc}")
 
 
 @app.post("/execute")
@@ -609,9 +846,10 @@ async def list_outputs():
         return {"outputs": []}
     items = []
     for p in sorted(base.rglob("*"), key=lambda x: x.stat().st_mtime, reverse=True):
-        if not p.is_file() or p.name.startswith(".") or p.name.endswith(".meta.json"):
+        if not p.is_file() or p.name.startswith(".") or is_sidecar_filename(p.name):
             continue
         rel = p.relative_to(base)
+        is_vid = p.suffix.lower() in (".mp4", ".webm", ".mov")
         item = {
             "filename": p.name,
             "subfolder": str(rel.parent) if str(rel.parent) != "." else "",
@@ -619,6 +857,7 @@ async def list_outputs():
             "url": f"/outputs/{quote(p.name)}" + (f"?subfolder={rel.parent}" if str(rel.parent) != "." else ""),
             "size": p.stat().st_size,
             "mtime": p.stat().st_mtime,
+            "has_editor_project": is_vid and find_project_path_for(p) is not None,
         }
         if p.suffix.lower() in (".mp4", ".webm", ".mov", ".png", ".jpg", ".jpeg", ".webp", ".gif"):
             item["thumb"] = f"/outputs/{quote(p.name)}/thumb" + (
@@ -788,6 +1027,314 @@ async def apply_chat_actions(payload: dict[str, Any]):
         "prompt_id": job_id,
         "parameters": parameters,
     }
+
+
+def _media_mime_type(filename: str) -> str:
+    ext = Path(filename).suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".mov": "video/quicktime",
+        ".mkv": "video/x-matroska",
+        ".mp3": "audio/mpeg",
+        ".wav": "audio/wav",
+        ".ogg": "audio/ogg",
+        ".flac": "audio/flac",
+        ".m4a": "audio/mp4",
+    }
+    return mime_map.get(ext, "application/octet-stream")
+
+
+@app.get("/video-editor/capabilities")
+async def video_editor_capabilities() -> EditorCapabilitiesResponse:
+    hw = await asyncio.to_thread(detect_hw_encoders)
+    return EditorCapabilitiesResponse(
+        hw_encoders=hw,
+        default_hw=hw[0] if hw else "cpu",
+        formats=["mp4", "webm", "gif", "webp"],
+    )
+
+
+@app.post("/video-editor/probe")
+async def video_editor_probe(body: VideoProbeRequest) -> VideoProbeResponse:
+    def _probe_all() -> list[VideoProbeItem]:
+        results: list[VideoProbeItem] = []
+        for item in body.items:
+            sub = (item.subfolder or "").replace("\\", "/").strip("/")
+            ftype = item.file_type or "output"
+            try:
+                path = output_path(item.filename, sub, ftype)
+            except (FileNotFoundError, ValueError) as exc:
+                results.append(
+                    VideoProbeItem(
+                        filename=item.filename,
+                        subfolder=sub,
+                        file_type=ftype,
+                        error=str(exc),
+                    )
+                )
+                continue
+            info = probe_video(path, filename=item.filename, subfolder=sub, file_type=ftype)
+            results.append(VideoProbeItem(**info))
+        return results
+
+    probed = await asyncio.to_thread(_probe_all)
+    return VideoProbeResponse(items=probed)
+
+
+@app.post("/video-editor/render")
+async def video_editor_render(body: VideoRenderRequest) -> VideoRenderStatus:
+    wf_names = _workflow_names_map(getattr(app.state, "catalog", None))
+    try:
+        return await asyncio.to_thread(
+            VIDEO_RENDER_MANAGER.start_render,
+            body,
+            store=None,
+            workflow_names=wf_names,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/video-editor/jobs/{render_id}")
+async def video_editor_status(render_id: str) -> VideoRenderStatus:
+    status = VIDEO_RENDER_MANAGER.get_status(render_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="Render job not found")
+    return status
+
+
+@app.post("/video-editor/jobs/{render_id}/cancel")
+async def video_editor_cancel(render_id: str) -> VideoRenderStatus:
+    status = VIDEO_RENDER_MANAGER.cancel(render_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="Render job not found")
+    return status
+
+
+@app.get("/video-editor/jobs/{render_id}/download")
+async def video_editor_download(render_id: str):
+    res = VIDEO_RENDER_MANAGER.get_download_path(render_id)
+    if res is None:
+        raise HTTPException(status_code=404, detail="Rendered file not available")
+    path, fname = res
+    return FileResponse(
+        path=path,
+        media_type=_media_mime_type(fname),
+        filename=fname,
+        content_disposition_type="attachment",
+    )
+
+
+@app.get("/video-editor/jobs/{render_id}/project")
+async def video_editor_job_project_download(render_id: str):
+    res = VIDEO_RENDER_MANAGER.get_project_download_path(render_id)
+    if res is None:
+        raise HTTPException(status_code=404, detail="Project file not available")
+    path, fname = res
+    return FileResponse(
+        path=path,
+        media_type="application/json",
+        filename=fname,
+        content_disposition_type="attachment",
+    )
+
+
+@app.get("/video-editor/filmstrip")
+async def video_editor_filmstrip(
+    filename: str,
+    subfolder: str = "",
+    frames: int = Query(10, ge=4, le=20),
+):
+    try:
+        sprite = await asyncio.to_thread(
+            generate_filmstrip_sprite,
+            filename,
+            subfolder,
+            frames,
+        )
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Output not found")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    return FileResponse(
+        path=sprite,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public", "max-age": "86400"},
+    )
+
+
+@app.post("/video-editor/extract-frame")
+async def video_editor_extract_frame(body: VideoExtractFrameRequest) -> VideoExtractFrameResponse:
+    wf_names = _workflow_names_map(getattr(app.state, "catalog", None))
+    try:
+        return await asyncio.to_thread(
+            extract_video_frame,
+            body,
+            store=None,
+            workflow_names=wf_names,
+            manager=VIDEO_RENDER_MANAGER,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.get("/video-editor/frames/{frame_id}")
+async def video_editor_get_temp_frame(frame_id: str, download: bool = False):
+    res = VIDEO_RENDER_MANAGER.get_temp_frame(frame_id)
+    if res is None:
+        raise HTTPException(status_code=404, detail="Frame not available")
+    path, fname = res
+    return FileResponse(
+        path=path,
+        media_type="image/png",
+        filename=fname,
+        content_disposition_type="attachment" if download else "inline",
+    )
+
+
+@app.get("/video-editor/projects")
+async def video_editor_list_projects() -> EditorProjectListResponse:
+    autosave_raw, drafts_raw = await asyncio.to_thread(EDITOR_PROJECTS.list_editor_projects)
+    output_projects = await asyncio.to_thread(list_output_file_projects)
+    return EditorProjectListResponse(
+        autosave=EditorProjectSummary(**autosave_raw) if autosave_raw else None,
+        drafts=[EditorProjectSummary(**d) for d in drafts_raw],
+        output_projects=output_projects,
+    )
+
+
+@app.post("/video-editor/projects")
+async def video_editor_save_project(body: EditorProjectSaveRequest) -> EditorProjectSummary:
+    seg_count, total_dur, thumb_fn, thumb_sub = extract_project_stats(body.project)
+    payload = body.project.model_dump()
+    payload["project_name"] = body.name.strip()
+    payload["saved_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        saved = await asyncio.to_thread(
+            EDITOR_PROJECTS.save_editor_project,
+            name=body.name,
+            project=payload,
+            project_id=body.project_id,
+            is_autosave=False,
+            thumbnail_filename=thumb_fn,
+            thumbnail_subfolder=thumb_sub,
+            segment_count=seg_count,
+            total_duration_s=total_dur,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return EditorProjectSummary(**saved)
+
+
+@app.put("/video-editor/autosave")
+async def video_editor_save_autosave(body: EditorProjectPayload) -> EditorProjectSummary:
+    seg_count, total_dur, thumb_fn, thumb_sub = extract_project_stats(body)
+    payload = body.model_dump()
+    payload["saved_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    saved = await asyncio.to_thread(
+        EDITOR_PROJECTS.save_editor_project,
+        name=body.project_name or "Autosave",
+        project=payload,
+        is_autosave=True,
+        thumbnail_filename=thumb_fn,
+        thumbnail_subfolder=thumb_sub,
+        segment_count=seg_count,
+        total_duration_s=total_dur,
+    )
+    return EditorProjectSummary(**saved)
+
+
+@app.delete("/video-editor/autosave")
+async def video_editor_clear_autosave():
+    await asyncio.to_thread(EDITOR_PROJECTS.delete_editor_project, EDITOR_PROJECTS.AUTOSAVE_PROJECT_ID)
+    return {"ok": True}
+
+
+@app.get("/video-editor/projects/from-output")
+async def video_editor_load_from_output(
+    filename: str,
+    subfolder: str = "",
+) -> EditorProjectLoadResponse:
+    try:
+        return await asyncio.to_thread(load_project_from_output, filename, subfolder)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/video-editor/projects/from-output/download")
+async def video_editor_download_from_output(filename: str, subfolder: str = ""):
+    sub = (subfolder or "").replace("\\", "/").strip("/")
+    try:
+        video_path = output_path(filename, sub, "output")
+    except (FileNotFoundError, ValueError):
+        raise HTTPException(status_code=404, detail="Output not found")
+    if not video_path.is_file():
+        raise HTTPException(status_code=404, detail="Output not found")
+    proj_path = find_project_path_for(video_path)
+    if proj_path is None or not proj_path.is_file():
+        raise HTTPException(status_code=404, detail="No project file found for this video")
+    return FileResponse(
+        path=proj_path,
+        media_type="application/json",
+        filename=proj_path.name,
+        content_disposition_type="attachment",
+    )
+
+
+@app.post("/video-editor/projects/import")
+async def video_editor_import_project(
+    body: EditorProjectImportRequest,
+) -> EditorProjectLoadResponse:
+    try:
+        return await asyncio.to_thread(
+            resolve_editor_project,
+            body.project,
+            source_kind="imported",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/video-editor/projects/{project_id}")
+async def video_editor_get_project(project_id: str) -> EditorProjectLoadResponse:
+    rec = await asyncio.to_thread(EDITOR_PROJECTS.get_editor_project, project_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    kind = "autosave" if rec.get("source_kind") == "autosave" else "draft"
+    try:
+        return await asyncio.to_thread(
+            resolve_editor_project,
+            rec.get("project") or {},
+            project_id=str(rec["project_id"]),
+            name=str(rec["name"]),
+            source_kind=kind,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/video-editor/projects/{project_id}")
+async def video_editor_delete_project(project_id: str):
+    deleted = await asyncio.to_thread(EDITOR_PROJECTS.delete_editor_project, project_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"ok": True}
 
 
 # Serve the built ForgeHub frontend last, so API routes keep precedence.
