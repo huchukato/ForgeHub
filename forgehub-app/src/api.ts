@@ -198,6 +198,7 @@ export interface OutputFile {
   type: string;
   url: string;
   remote_url?: string; // original PE URL — reusable as chained input (~7d expiry)
+  cost_usd?: number; // billed cost of the job that produced this file, when known
   thumb?: string;
   size?: number;
   mtime?: number;

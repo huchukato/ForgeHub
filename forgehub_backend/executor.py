@@ -21,6 +21,8 @@ GPU_HOURLY_USD = {
 import asyncio
 import base64
 import copy
+import datetime
+import re
 import urllib.parse
 from typing import Any
 
@@ -189,7 +191,8 @@ class RunPodServerlessBackend:
         result = await self._client_for(self._job_endpoints.get(job_id)).status(job_id)
         state = result.get("status", "")
         if state in ("IN_QUEUE", "IN_PROGRESS"):
-            elapsed = int(result.get("delayTime") or 0) + int(result.get("executionTime") or 0)
+            # delayTime goes negative on warm workers (a job that skips the queue), and would eat the execution time.
+            elapsed = max(int(result.get("delayTime") or 0), 0) + int(result.get("executionTime") or 0)
             return ExecutionStatus(
                 prompt_id=job_id,
                 status="running",
@@ -241,12 +244,21 @@ class RunPodServerlessBackend:
         expanded_job = (job_meta.get("parameters_expanded") or {}).get("prompt")
         if isinstance(expanded_job, str) and expanded_job.strip():
             meta["prompt_expanded"] = expanded_job
+        cost = job_out.get("cost") if isinstance(job_out.get("cost"), (int, float)) else self._cost(
+            job_id, max(int(result.get("delayTime") or 0), 0) + int(result.get("executionTime") or 0))
+        if cost is not None:
+            meta["cost_usd"] = cost
         outputs: list[OutputFile] = []
         saved_paths = []
         download_errors = []
         seg_mode = job_meta.get("workflow") == "audiobook-tts"
-        for item in job_out.get("outputs", []):
+        stamp = datetime.datetime.now().strftime("%m%d-%H%M%S")
+        for index, item in enumerate(job_out.get("outputs", [])):
             filename = item.get("filename", "output.bin")
+            if re.fullmatch(r"(?:result|output)[_-]?\d*\.\w+", filename):
+                # Public Endpoints ship generic result_N URLs; name files like our handlers do.
+                filename = "%s-%s_%d.%s" % (job_meta.get("workflow") or "cloud", stamp, index,
+                                            filename.rsplit(".", 1)[-1])
             try:
                 if item.get("url"):
                     saved = await asyncio.to_thread(save_output_url, filename, item["url"])
@@ -267,6 +279,7 @@ class RunPodServerlessBackend:
                 type="output",
                 url=f"/{'segments' if seg_mode else 'outputs'}/{urllib.parse.quote(saved.name)}",
                 remote_url=item.get("url"),
+                cost_usd=cost,
             ))
         if download_errors and not outputs:
             return ExecutionStatus(
@@ -279,10 +292,7 @@ class RunPodServerlessBackend:
                 texts.setdefault("Expanded prompt", expanded)
                 break
         return ExecutionStatus(
-                prompt_id=job_id, status="success", outputs=outputs, texts=texts,
-                cost_usd=job_out.get("cost") if isinstance(job_out.get("cost"), (int, float))
-                else self._cost(
-                    job_id, int(result.get("delayTime") or 0) + int(result.get("executionTime") or 0)))
+                prompt_id=job_id, status="success", outputs=outputs, texts=texts, cost_usd=cost)
 
     async def cancel(self, job_id: str) -> None:
         await self._client_for(self._job_endpoints.get(job_id)).cancel(job_id)

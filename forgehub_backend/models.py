@@ -87,6 +87,7 @@ class OutputFile(BaseModel):
     type: str
     url: str
     remote_url: str | None = None  # original Public Endpoint URL (chaining inputs; expires ~7d)
+    cost_usd: float | None = None  # billed cost of the job that produced this file, when known
     thumb: str | None = None
     size: int | None = None
     mtime: float | None = None

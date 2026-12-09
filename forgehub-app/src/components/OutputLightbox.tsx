@@ -73,9 +73,21 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
   const [capturing, setCapturing] = useState<"current" | "last" | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
+  const [cost, setCost] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => setDims(null), [output]);
+
+  // Fresh job outputs carry cost_usd; older files lazily read the metadata embedded at completion.
+  useEffect(() => {
+    setCost(output?.cost_usd ?? null);
+    if (!output || output.cost_usd != null) return;
+    let live = true;
+    fetch(`${output.url}/meta`).then((r) => (r.ok ? r.json() : null))
+      .then((m) => { if (live && m && typeof m.cost_usd === "number") setCost(m.cost_usd); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [output]);
 
   const lbIdx = output ? outputs.findIndex((o) => keyOf(o) === keyOf(output)) : -1;
 
@@ -205,6 +217,9 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
           <span className="max-w-64 truncate font-mono text-[11px]">{output.filename}</span>
           {dims && (
             <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">{dims.w}×{dims.h}</span>
+          )}
+          {cost != null && (
+            <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">~${cost.toFixed(3)}</span>
           )}
           {canReference && isVideo(output.filename) && (
             <>
