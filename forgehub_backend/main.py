@@ -17,6 +17,7 @@ import copy
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
+from starlette.background import BackgroundTask
 from fastapi.staticfiles import StaticFiles
 
 from forgehub_backend.chat_proxy import CHAT_PROXY
@@ -871,6 +872,59 @@ async def list_outputs():
         if len(items) >= 200:
             break
     return {"outputs": items}
+
+
+@app.post("/outputs/zip")
+async def outputs_zip(request: Request):
+    """Bundle selected outputs into a single zip — built on disk so large
+    videos stream through without loading in memory."""
+    body = await request.json()
+    files = body.get("files") or []
+    base = (SETTINGS.storage_dir / "outputs").resolve()
+
+    def _build() -> str | None:
+        tmp = tempfile.NamedTemporaryFile(prefix="fh-outputs-", suffix=".zip", delete=False)
+        tmp.close()
+        used: set[str] = set()
+        try:
+            with zipfile.ZipFile(tmp.name, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
+                for f in files[:1000]:
+                    fn = str((f or {}).get("filename") or "")
+                    sub = str((f or {}).get("subfolder") or "").replace("\\", "/").strip("/")
+                    if not fn:
+                        continue
+                    try:
+                        path = output_path(fn, sub, "output")
+                    except FileNotFoundError:
+                        continue
+                    if not path.is_file():
+                        continue
+                    arc = str(path.relative_to(base)) if base in path.parents else path.name
+                    if arc in used:
+                        stem, dot, ext = arc.rpartition(".")
+                        i = 2
+                        while f"{stem}_{i}{dot}{ext}" in used:
+                            i += 1
+                        arc = f"{stem}_{i}{dot}{ext}"
+                    used.add(arc)
+                    zf.write(path, arc)
+        except Exception:
+            Path(tmp.name).unlink(missing_ok=True)
+            raise
+        if not used:
+            Path(tmp.name).unlink(missing_ok=True)
+            return None
+        return tmp.name
+
+    zip_path = await asyncio.to_thread(_build)
+    if zip_path is None:
+        raise HTTPException(status_code=404, detail="No matching outputs")
+    return FileResponse(
+        zip_path,
+        media_type="application/zip",
+        filename=f"forgehub-outputs-{time.strftime('%Y%m%d-%H%M%S')}.zip",
+        background=BackgroundTask(lambda: Path(zip_path).unlink(missing_ok=True)),
+    )
 
 
 @app.get("/outputs/meta")

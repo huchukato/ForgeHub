@@ -3,7 +3,19 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.3.1] — Unreleased
+## [0.3.2] — 2026-12-09
+
+### Added
+- **In-app auto-update** — the update banner now downloads and installs the new version directly: electron-updater on Windows and Linux (AppImage), signed zip + self-replace on macOS. Shows progress, then a "Restart to update" action; falls back to the release page when auto-update isn't possible. Releases now ship the update manifests (`latest*.yml`, blockmaps, mac zip).
+- **PNG/JPEG output choice** — image workflows with the Pixaroma save node (Qwen Image 2.1 T2I + both Edits, MiniMax H3 Image Txt2Img/Edit, PimpMyPony) get an "Output format" select; the value is patched into the node's `SaveImageState` so the worker saves in the chosen format.
+- **Image zoom in the lightbox** — click to zoom to native pixels (anchored at the click point), mouse wheel to zoom in/out, drag to pan; click again resets to fit. Applies both to the gallery viewer and the Outputs hero preview.
+- **Video opens the lightbox from Outputs** — the hero preview video gets an ↗ enlarge button (the native controls keep working); the lightbox already played videos.
+- **Batch download as zip** — selecting multiple outputs and hitting Download now returns a single `forgehub-outputs-*.zip` (built server-side on disk, streams large videos without loading them in memory); a single selection still downloads the file directly.
+
+### Changed
+- **App icons** — refreshed artwork; Windows `icon.ico` added, legacy `icon.iconset` dropped.
+
+## [0.3.1] — 2026-12-09
 
 ### Added
 - **Random/Fixed seed** — every workflow gets a Seed control in the Generation section: Random (default) omits the seed so workers roll a fresh one per job, Fixed pins every seed consumer so runs are reproducible.

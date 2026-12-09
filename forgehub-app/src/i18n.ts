@@ -251,6 +251,7 @@ export interface Translations {
   selectAll: string;
   deselectAll: string;
   download: string;
+  downloadZip: string;
   cancel: string;
   close: string;
   modeWorkflows: string;
@@ -296,6 +297,8 @@ export interface Translations {
   // Updates
   updateAvailable: string;
   updateDownload: string;
+  updateDownloading: string;
+  updateRestart: string;
   updateDetails: string;
   updateCheck: string;
   updateUpToDate: string;
@@ -667,6 +670,7 @@ export const translations: Record<Language, Translations> = {
     selectAll: "Select all",
     deselectAll: "Deselect all",
     download: "Download",
+    downloadZip: "Download as .zip",
     cancel: "Cancel",
     close: "Close",
     modeWorkflows: "Workflows",
@@ -709,6 +713,8 @@ export const translations: Record<Language, Translations> = {
     saving: "Saving…",
     updateAvailable: "ForgeHub v{0} is available",
     updateDownload: "Download",
+    updateDownloading: "Downloading update… {0}%",
+    updateRestart: "Restart to update",
     updateDetails: "Changelog",
     updateCheck: "Check for updates",
     updateUpToDate: "v{0} — up to date",
@@ -1079,6 +1085,7 @@ export const translations: Record<Language, Translations> = {
     selectAll: "Seleziona tutto",
     deselectAll: "Deseleziona tutto",
     download: "Scarica",
+    downloadZip: "Scarica come .zip",
     cancel: "Annulla",
     close: "Chiudi",
     modeWorkflows: "Workflow",
@@ -1120,7 +1127,9 @@ export const translations: Record<Language, Translations> = {
     save: "Salva",
     saving: "Salvataggio…",
     updateAvailable: "ForgeHub v{0} disponibile",
-    updateDownload: "Scarica",
+    updateDownload: "Aggiorna",
+    updateDownloading: "Scaricamento aggiornamento… {0}%",
+    updateRestart: "Riavvia per aggiornare",
     updateDetails: "Novità",
     updateCheck: "Controlla aggiornamenti",
     updateUpToDate: "v{0} — aggiornato",
@@ -1491,6 +1500,7 @@ export const translations: Record<Language, Translations> = {
     selectAll: "Seleccionar todo",
     deselectAll: "Deseleccionar todo",
     download: "Descargar",
+    downloadZip: "Descargar como .zip",
     cancel: "Cancelar",
     close: "Cerrar",
     modeWorkflows: "Flujos",
@@ -1532,7 +1542,9 @@ export const translations: Record<Language, Translations> = {
     save: "Guardar",
     saving: "Guardando…",
     updateAvailable: "ForgeHub v{0} disponible",
-    updateDownload: "Descargar",
+    updateDownload: "Actualizar",
+    updateDownloading: "Descargando actualización… {0}%",
+    updateRestart: "Reiniciar para actualizar",
     updateDetails: "Novedades",
     updateCheck: "Buscar actualizaciones",
     updateUpToDate: "v{0} — actualizado",

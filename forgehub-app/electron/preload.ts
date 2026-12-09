@@ -6,6 +6,13 @@ contextBridge.exposeInMainWorld("forgehub", {
   onBackendStatus: (cb: (msg: string) => void) =>
     ipcRenderer.on("backend-status", (_e, msg: string) => cb(msg)),
   checkForUpdates: () => ipcRenderer.invoke("update:check"),
+  downloadUpdate: (zipUrl?: string) => ipcRenderer.invoke("update:download", { zipUrl }),
+  installUpdate: (newApp?: string) => ipcRenderer.invoke("update:install", { newApp }),
+  onUpdateEvent: (cb: (e: { type: string; percent?: number; error?: string }) => void) => {
+    const listener = (_e: unknown, e: { type: string; percent?: number; error?: string }) => cb(e);
+    ipcRenderer.on("update:event", listener);
+    return () => ipcRenderer.removeListener("update:event", listener);
+  },
   openExternal: (url: string) => ipcRenderer.send("update:open", url),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   pickBook: () => ipcRenderer.invoke("pick-book"),

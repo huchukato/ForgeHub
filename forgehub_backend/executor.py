@@ -22,6 +22,7 @@ import asyncio
 import base64
 import copy
 import datetime
+import json
 import re
 import urllib.parse
 from typing import Any
@@ -46,6 +47,17 @@ def _apply_parameters(workflow: dict[str, Any], parameters: dict[str, Any]) -> d
         if not isinstance(node, dict):
             continue
         inputs = node.setdefault("inputs", {})
+        if "." in widget:
+            state_key, inner = widget.split(".", 1)
+            raw = inputs.get(state_key)
+            try:
+                state = json.loads(raw) if isinstance(raw, str) else None
+            except (ValueError, TypeError):
+                state = None
+            if isinstance(state, dict):
+                state[inner] = value
+                inputs[state_key] = json.dumps(state, separators=(",", ":"))
+            continue
         inputs[widget] = value
     return workflow
 

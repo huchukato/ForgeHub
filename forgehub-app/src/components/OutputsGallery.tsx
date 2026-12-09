@@ -105,15 +105,32 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
     if (!targets.length) return;
     setBatchDownloading(true);
     try {
-      for (const o of targets) {
+      if (targets.length === 1) {
+        const o = targets[0];
         const a = document.createElement("a");
         a.href = o.url;
         a.download = o.filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        // Browsers throttle/ignore back-to-back programmatic downloads.
-        await new Promise((r) => setTimeout(r, 250));
+      } else {
+        const res = await fetch("/outputs/zip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            files: targets.map((o) => ({ filename: o.filename, subfolder: o.subfolder })),
+          }),
+        });
+        if (!res.ok) throw new Error(`zip failed: ${res.status}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `forgehub-outputs-${new Date().toISOString().slice(0, 10)}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
       }
     } finally {
       setBatchDownloading(false);
@@ -346,7 +363,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
               className="flex items-center gap-1 rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/25 disabled:opacity-40"
             >
               <Download size={11} />
-              {batchDownloading ? "…" : t.download}
+              {batchDownloading ? "…" : selected.size > 1 ? t.downloadZip : t.download}
             </button>
             <button
               onClick={exitSelect}

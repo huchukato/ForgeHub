@@ -1,7 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, shell } from "electron";
-import { ChildProcess, spawn } from "child_process";
+import { ChildProcess, spawn, spawnSync } from "child_process";
+import { autoUpdater } from "electron-updater";
 import fs from "fs";
 import http from "http";
+import os from "os";
 import path from "path";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -173,12 +175,14 @@ async function checkForUpdates() {
       process.platform === "darwin" ? pick(/\.dmg$/)
       : process.platform === "win32" ? pick(/\.exe$/)
       : pick(/\.AppImage$/) ?? pick(/\.deb$/);
+    const zipUrl = process.platform === "darwin" ? (pick(/arm64-mac\.zip$/) ?? pick(/\.zip$/)) : undefined;
     return {
       upToDate: false,
       current,
       latest,
       releaseUrl: rel.html_url,
       downloadUrl,
+      zipUrl,
       notes: String(rel.body ?? "").slice(0, 600),
     };
   } catch (e) {
@@ -186,7 +190,79 @@ async function checkForUpdates() {
   }
 }
 
-ipcMain.handle("update:check", checkForUpdates);
+autoUpdater.autoDownload = false;
+const updLog = (m: string) => { try { fs.appendFileSync(path.join(app.getPath("userData"), "updater.log"), `${new Date().toISOString()} ${m}\n`); } catch {} };
+autoUpdater.on("download-progress", (p) => win?.webContents.send("update:event", { type: "progress", percent: Math.round(p.percent) }));
+autoUpdater.on("update-downloaded", (i) => { updLog(`downloaded ${i?.version}`); win?.webContents.send("update:event", { type: "downloaded" }); });
+autoUpdater.on("error", (e) => { updLog(`error: ${e?.stack ?? e}`); win?.webContents.send("update:event", { type: "error", error: String(e?.message ?? e) }); });
+
+ipcMain.handle("update:check", async () => {
+  const manual = await checkForUpdates();
+  if (!app.isPackaged || manual.upToDate || manual.error) return manual;
+  if (process.platform === "darwin") return manual.zipUrl ? { ...manual, auto: true } : manual;
+  const canAuto = process.platform !== "linux" || !!process.env.APPIMAGE;
+  if (!canAuto) return manual;
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    return r ? { ...manual, auto: true } : manual;
+  } catch {
+    return manual;
+  }
+});
+
+ipcMain.handle("update:download", async (_e, args?: { zipUrl?: string }) => {
+  if (process.platform === "darwin") {
+    try {
+      if (!args?.zipUrl) return { ok: false, error: "no update archive" };
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "forgehub-update-"));
+      const zipPath = path.join(dir, "update.zip");
+      const res = await fetch(args.zipUrl, { redirect: "follow" });
+      if (!res.ok || !res.body) return { ok: false, error: `HTTP ${res.status}` };
+      const total = Number(res.headers.get("content-length")) || 0;
+      const fd = fs.openSync(zipPath, "w");
+      let got = 0;
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        fs.writeSync(fd, value);
+        got += value.length;
+        if (total) win?.webContents.send("update:event", { type: "progress", percent: Math.round((got / total) * 100) });
+      }
+      fs.closeSync(fd);
+      const ex = spawnSync("ditto", ["-x", "-k", zipPath, dir], { encoding: "utf8" });
+      fs.unlinkSync(zipPath);
+      const entries = fs.readdirSync(dir).filter((n) => n.endsWith(".app"));
+      if (ex.status !== 0 || entries.length !== 1) return { ok: false, error: ex.stderr || "extract failed" };
+      const newApp = path.join(dir, entries[0]);
+      if (spawnSync("codesign", ["-v", newApp], { encoding: "utf8" }).status !== 0) return { ok: false, error: "update signature invalid" };
+      return { ok: true, newApp };
+    } catch (e) { return { ok: false, error: String(e) }; }
+  }
+  try { await autoUpdater.downloadUpdate(); return { ok: true }; }
+  catch (e) { return { ok: false, error: String(e) }; }
+});
+
+ipcMain.handle("update:install", (_e, args?: { newApp?: string }) => {
+  if (process.platform === "darwin" && args?.newApp) {
+    const target = path.resolve(path.dirname(process.execPath), "..", "..");
+    const tmp = path.dirname(args.newApp);
+    const sh = path.join(os.tmpdir(), `forgehub-update-${process.pid}.sh`);
+    fs.writeFileSync(sh, [
+      "#!/bin/bash",
+      `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.2; done`,
+      "while lsof -ti:8484 >/dev/null 2>&1; do sleep 0.2; done",
+      `rm -rf "${target}"`,
+      `ditto "${args.newApp}" "${target}" && open "${target}"`,
+      `rm -rf "${tmp}" "${sh}"`,
+    ].join("\n"), { mode: 0o755 });
+    spawn("/bin/bash", [sh], { detached: true, stdio: "ignore" }).unref();
+    killBackend();
+    app.quit();
+    return;
+  }
+  autoUpdater.quitAndInstall();
+});
 ipcMain.on("update:open", (_e, url) => {
   if (typeof url === "string" && url.startsWith("https://")) shell.openExternal(url);
 });
@@ -200,7 +276,7 @@ ipcMain.handle("pick-book", async () => {
 
 app.whenReady().then(createWindow);
 
-app.on("will-quit", () => {
+function killBackend() {
   if (!backendProc) return;
   // The onefile binary forks a child that actually runs the server — kill the
   // whole group (or tree on Windows) or the backend stays orphaned on :8484.
@@ -214,7 +290,9 @@ app.on("will-quit", () => {
     backendProc.kill();
   }
   backendProc = null;
-});
+}
+
+app.on("will-quit", killBackend);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

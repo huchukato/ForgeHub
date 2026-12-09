@@ -86,7 +86,7 @@ jobs:
           |---|---|
           | macOS (Apple Silicon) | [\`ForgeHub-${VERSION}-arm64.dmg\`](${BASE}/ForgeHub-${VERSION}-arm64.dmg) |
           | Windows | [\`ForgeHub.Setup.${VERSION}.exe\`](${BASE}/ForgeHub.Setup.${VERSION}.exe) |
-          | Linux | [\`ForgeHub-${VERSION}.AppImage\`](${BASE}/ForgeHub-${VERSION}.AppImage) · [\`.deb\`](${BASE}/forgehub-app_${VERSION}_amd64.deb) |
+          | Linux | [\`ForgeHub-${VERSION}.AppImage\`](${BASE}/ForgeHub-${VERSION}.AppImage) · [\`.deb\`](${BASE}/ForgeHub-${VERSION}-amd64.deb) |
           EOF
 
       - name: Create release

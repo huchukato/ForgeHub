@@ -119,6 +119,17 @@
       "type": "int",
       "target": "job",
       "default": -1
+    },
+    {
+      "key": "526:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "jpg",
+      "options": [
+        "jpg",
+        "png"
+      ]
     }
   ],
   "endpoint_name": "Qwen Image 2.1",

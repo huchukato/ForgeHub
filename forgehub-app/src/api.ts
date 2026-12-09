@@ -45,6 +45,9 @@ export interface UpdateInfo {
   latest?: string;
   releaseUrl?: string;
   downloadUrl?: string;
+  zipUrl?: string;
+  newApp?: string;
+  auto?: boolean;
   notes?: string;
 }
 
@@ -52,6 +55,9 @@ export interface ForgehubBridge {
   backendUrl?: string;
   platform?: string;
   checkForUpdates?: () => Promise<UpdateInfo>;
+  downloadUpdate?: (zipUrl?: string) => Promise<{ ok: boolean; newApp?: string; error?: string }>;
+  installUpdate?: (newApp?: string) => Promise<void>;
+  onUpdateEvent?: (cb: (e: { type: string; percent?: number; error?: string }) => void) => () => void;
   openExternal?: (url: string) => void;
   getPathForFile?: (file: File) => string;
   pickBook?: () => Promise<string>;

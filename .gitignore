@@ -24,6 +24,10 @@ data/
 
 # Stray pyinstaller dist dir (root)
 build/
+!forgehub-app/build/
+forgehub-app/build/*
+!forgehub-app/build/afterPack.js
+!forgehub-app/build/icon.icns
 
 # Editor/agent local config
 .vscode/

@@ -75,8 +75,14 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
   const [cost, setCost] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const imgWrapRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
 
   useEffect(() => setDims(null), [output]);
+  useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); }, [output]);
 
   // Fresh job outputs carry cost_usd; older files lazily read the metadata embedded at completion.
   useEffect(() => {
@@ -108,6 +114,79 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [output, outputs]);
+
+  // transform-origin is 0 0: the scaled image spans [pan, pan + size*zoom], so
+  // valid pan keeps it covering the container.
+  function clampPan(z: number, p: { x: number; y: number }) {
+    const el = imgWrapRef.current;
+    if (!el) return { x: 0, y: 0 };
+    const r = el.getBoundingClientRect();
+    return {
+      x: Math.min(0, Math.max(r.width - r.width * z, p.x)),
+      y: Math.min(0, Math.max(r.height - r.height * z, p.y)),
+    };
+  }
+
+  function zoomAt(clientX: number, clientY: number, target: number) {
+    const el = imgWrapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const cx = clientX - r.left, cy = clientY - r.top;
+    const z2 = Math.min(10, Math.max(1, target));
+    const p = {
+      x: cx - ((cx - pan.x) / zoom) * z2,
+      y: cy - ((cy - pan.y) / zoom) * z2,
+    };
+    setZoom(z2);
+    setPan(z2 === 1 ? { x: 0, y: 0 } : clampPan(z2, p));
+  }
+
+  function onImgClick(e: React.MouseEvent<HTMLImageElement>) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (zoom > 1) {
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+      return;
+    }
+    const img = e.currentTarget;
+    const ratio = img.naturalWidth && img.clientWidth ? img.naturalWidth / img.clientWidth : 2;
+    zoomAt(e.clientX, e.clientY, Math.min(6, Math.max(1.5, ratio)));
+  }
+
+  const isImg = output !== null && !isVideo(output.filename) && !isAudio(output.filename);
+
+  useEffect(() => {
+    const el = imgWrapRef.current;
+    if (!el || !isImg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [isImg, zoom, pan]);
+
+  function onImgPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (zoom <= 1) return;
+    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onImgPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+    if (d.moved) setPan(clampPan(zoom, { x: d.px + dx, y: d.py + dy }));
+  }
+
+  function onImgPointerUp() {
+    if (dragRef.current?.moved) suppressClickRef.current = true;
+    dragRef.current = null;
+  }
 
   async function useAsInput(e: React.MouseEvent | null, o: OutputFile) {
     e?.stopPropagation();
@@ -208,7 +287,29 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
             <audio src={output.url} controls autoPlay className="w-full" />
           </div>
         ) : (
-          <img src={output.url} alt={output.filename} onLoad={(e) => setDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} className="max-h-[80vh] rounded-xl ring-1 ring-border-strong shadow-[var(--shadow-pop)]" />
+          <div
+            ref={imgWrapRef}
+            className="w-fit max-w-full overflow-hidden rounded-xl ring-1 ring-border-strong shadow-[var(--shadow-pop)]"
+            style={{ touchAction: "none" }}
+            onPointerDown={onImgPointerDown}
+            onPointerMove={onImgPointerMove}
+            onPointerUp={onImgPointerUp}
+            onPointerCancel={onImgPointerUp}
+          >
+            <img
+              src={output.url}
+              alt={output.filename}
+              onLoad={(e) => setDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+              onClick={onImgClick}
+              draggable={false}
+              className="block max-h-[80vh]"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transformOrigin: "0 0",
+                cursor: zoom > 1 ? "grab" : "zoom-in",
+              }}
+            />
+          </div>
         )}
         <div className="mx-auto mt-3 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-panel/90 px-3 py-2 text-[12px] text-muted shadow-[var(--shadow-pop)] backdrop-blur-md">
           {lbIdx >= 0 && outputs.length > 1 && (

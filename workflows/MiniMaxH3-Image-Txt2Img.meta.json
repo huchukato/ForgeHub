@@ -90,6 +90,17 @@
       "type": "int",
       "target": "job",
       "default": -1
+    },
+    {
+      "key": "33:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "png",
+      "options": [
+        "jpg",
+        "png"
+      ]
     }
   ],
   "endpoint_name": "MiniMax H3",

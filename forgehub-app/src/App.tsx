@@ -1,4 +1,4 @@
-import { Check, Download, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
+import { Check, Download, Expand, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
 import { withReferral } from "./utils/hubUrl";
@@ -113,7 +113,7 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [heroLightbox, setHeroLightbox] = useState<OutputFile | null>(null);
-  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [update, setUpdate] = useState<(UpdateInfo & { phase?: "ready" | "downloading" | "done"; percent?: number; err?: string }) | null>(null);
   const [endpointNames, setEndpointNames] = useState<string[] | null>(null);
   const [whatsNew, setWhatsNew] = useState<string[]>([]);
 
@@ -133,8 +133,13 @@ export default function App() {
   const bridge = (window as { forgehub?: ForgehubBridge }).forgehub;
   useEffect(() => {
     bridge?.checkForUpdates?.()
-      .then((i) => { if (!i.upToDate && !i.error) setUpdate(i); })
+      .then((i) => { if (!i.upToDate && !i.error) setUpdate({ ...i, phase: "ready" }); })
       .catch(() => {});
+    bridge?.onUpdateEvent?.((e) => {
+      if (e.type === "progress") setUpdate((u) => u && { ...u, phase: "downloading", percent: e.percent });
+      else if (e.type === "downloaded") setUpdate((u) => u && { ...u, phase: "done" });
+      else if (e.type === "error") setUpdate((u) => u && { ...u, phase: u.phase === "done" ? "done" : "ready", err: e.error });
+    });
   }, []);
 
   // Two-note completion chime — Web Audio, no asset needed.
@@ -895,12 +900,37 @@ const execute = async () => {
               {format(t.updateAvailable, update.latest)}
             </span>
             <span className="flex items-center gap-2">
-              <button
-                onClick={() => bridge?.openExternal?.(update.downloadUrl ?? update.releaseUrl ?? "")}
-                className="rounded-md border border-accent/50 bg-accent/15 px-2.5 py-1 text-[10px] font-semibold text-accent-hover transition-colors hover:bg-accent/25"
-              >
-                {t.updateDownload}
-              </button>
+              {update.phase === "done" ? (
+                <button
+                  onClick={() => bridge?.installUpdate?.(update.newApp)}
+                  className="rounded-md border border-accent/50 bg-accent/15 px-2.5 py-1 text-[10px] font-semibold text-accent-hover transition-colors hover:bg-accent/25"
+                >
+                  {t.updateRestart}
+                </button>
+              ) : update.auto ? (
+                update.phase === "downloading" ? (
+                  <span className="px-2.5 py-1 text-[10px] font-semibold text-accent-hover">{format(t.updateDownloading, update.percent ?? 0)}</span>
+                ) : (
+                  <button
+                    onClick={async () => {
+                      setUpdate({ ...update, phase: "downloading", percent: 0 });
+                      const r = await bridge?.downloadUpdate?.(update.zipUrl);
+                      setUpdate((u) => u && { ...u, phase: r?.ok ? "done" : "ready", newApp: r?.newApp, err: r?.ok ? undefined : r?.error });
+                    }}
+                    className="rounded-md border border-accent/50 bg-accent/15 px-2.5 py-1 text-[10px] font-semibold text-accent-hover transition-colors hover:bg-accent/25"
+                  >
+                    {t.updateDownload}
+                  </button>
+                )
+              ) : (
+                <button
+                  onClick={() => bridge?.openExternal?.(update.downloadUrl ?? update.releaseUrl ?? "")}
+                  className="rounded-md border border-accent/50 bg-accent/15 px-2.5 py-1 text-[10px] font-semibold text-accent-hover transition-colors hover:bg-accent/25"
+                >
+                  {t.updateDownload}
+                </button>
+              )}
+              {update.err && <span className="text-danger max-w-64 truncate" title={update.err}>{update.err}</span>}
               <button
                 onClick={() => bridge?.openExternal?.(update.releaseUrl ?? "")}
                 className="rounded-md border border-border px-2.5 py-1 text-[10px] font-medium text-muted transition-colors hover:text-text"
@@ -981,7 +1011,16 @@ const execute = async () => {
                       return (
                         <div className="overflow-hidden rounded-lg border border-border bg-bg">
                           {heroVideo ? (
-                            <video src={hero.url} controls onLoadedMetadata={(e) => setHeroDims({ w: e.currentTarget.videoWidth, h: e.currentTarget.videoHeight })} className="max-h-[68vh] w-full object-contain" />
+                            <div className="relative">
+                              <video src={hero.url} controls onLoadedMetadata={(e) => setHeroDims({ w: e.currentTarget.videoWidth, h: e.currentTarget.videoHeight })} className="max-h-[68vh] w-full object-contain" />
+                              <button
+                                onClick={() => setHeroLightbox(hero)}
+                                title={hero.filename}
+                                className="absolute right-2 top-2 rounded-md bg-black/60 p-1.5 text-white/70 backdrop-blur-sm transition-colors hover:text-white"
+                              >
+                                <Expand size={13} />
+                              </button>
+                            </div>
                           ) : heroAudio ? (
                             <span className="flex h-40 w-full flex-col items-center justify-center gap-2 text-muted">
                               <Music size={22} />
