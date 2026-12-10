@@ -1,10 +1,10 @@
 {
-  "id": "qwen21-turbo",
-  "name": "Qwen Image 2.1 Turbo Edit",
+  "id": "qwen21-t2i-turbo",
+  "name": "Qwen Image 2.1 Turbo Text to Image",
   "category": "Qwen Image 2.1",
-  "description": "Image edit / character sheet (Qwen Image 2.1 Turbo 8-step, serverless)",
+  "description": "Text→image with Pony wildcards + QwenVL enhancer (Qwen Image 2.1 Turbo 8-step, serverless)",
   "handler": "qwen21",
-  "remote_file": "QwenImageEdit21-Turbo-Wildcards.json",
+  "remote_file": "QwenImage21-Turbo-T2I-Wildcards.json",
   "endpoint_id": "",
   "outputs": [
     "image"
@@ -12,17 +12,9 @@
   "parameters": [
     {
       "key": "prompt",
-      "label": "Edit instruction",
+      "label": "Prompt (wildcard __name__ o tag Pony)",
       "type": "text",
-      "target": "job",
-      "wildcard_prefix": "qwen21/"
-    },
-    {
-      "key": "images",
-      "label": "Images (base + reference)",
-      "type": "images",
-      "target": "job",
-      "max": 2
+      "target": "job"
     },
     {
       "key": "512:mode",
@@ -41,19 +33,46 @@
       "label": "Enhancer QwenVL",
       "type": "bool",
       "target": "job",
-      "default": false
+      "default": true
     },
     {
       "key": "vl_preset",
       "label": "Enhancer preset",
       "type": "select",
       "target": "job",
-      "default": "QWEN › Edit",
+      "default": "QWEN › Txt2img",
       "options": [
-        "QWEN › Edit",
-        "QWEN › Storyboard"
+        "QWEN › Txt2img",
+        "PONY › Natural Language",
+        "Enhance",
+        "Detailed Visual",
+        "Creative Rewrite",
+        "Artistic Style"
       ],
       "parent": "enhance"
+    },
+    {
+      "key": "544:549:style_tag",
+      "label": "Style tag",
+      "type": "select",
+      "target": "node",
+      "default": "None",
+      "options": [
+        "None",
+        "[ANIME]",
+        "[PHOTOREALISTIC]",
+        "[SEMIREALANIME]",
+        "[3DCG]",
+        "[CARTOON]",
+        "[CLAYMATION]",
+        "[WATERCOLOR]",
+        "[VINTAGE]",
+        "[NOIR]",
+        "[CYBERPUNK]",
+        "[FANTASY]",
+        "[SOFTFOCUS]",
+        "[HENTAI]"
+      ]
     },
     {
       "key": "image_size",
@@ -107,18 +126,18 @@
       ]
     },
     {
-      "key": "515:546:strength_model",
-      "label": "Detailer LoRA strength (0 = off)",
-      "type": "float",
-      "target": "node",
-      "default": 0.7
-    },
-    {
       "key": "seed",
       "label": "Seed",
       "type": "int",
       "target": "job",
       "default": -1
+    },
+    {
+      "key": "544:552:strength_model",
+      "label": "Detailer LoRA strength (0 = off)",
+      "type": "float",
+      "target": "node",
+      "default": 0.7
     },
     {
       "key": "526:SaveImageState.format",

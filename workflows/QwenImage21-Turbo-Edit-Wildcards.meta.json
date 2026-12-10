@@ -1,10 +1,10 @@
 {
-  "id": "qwen21-t2i",
-  "name": "Qwen Image 2.1 Text to Image",
+  "id": "qwen21-turbo",
+  "name": "Qwen Image 2.1 Turbo Edit",
   "category": "Qwen Image 2.1",
-  "description": "Text→image with Pony wildcards + QwenVL enhancer (Qwen Image 2.1 UC INT8, serverless)",
+  "description": "Image edit / character sheet (Qwen Image 2.1 Turbo 8-step, serverless)",
   "handler": "qwen21",
-  "remote_file": "QwenImage21-T2I-Wildcards.json",
+  "remote_file": "QwenImage21-Turbo-Edit-Wildcards.json",
   "endpoint_id": "",
   "outputs": [
     "image"
@@ -12,20 +12,17 @@
   "parameters": [
     {
       "key": "prompt",
-      "label": "Prompt (wildcard __name__ o tag Pony)",
+      "label": "Edit instruction",
       "type": "text",
-      "target": "job"
+      "target": "job",
+      "wildcard_prefix": "qwen21/"
     },
     {
-      "key": "model",
-      "label": "Diffusion model",
-      "type": "select",
+      "key": "images",
+      "label": "Images (base + reference)",
+      "type": "images",
       "target": "job",
-      "default": "standard",
-      "options": [
-        "standard",
-        "uncensored"
-      ]
+      "max": 2
     },
     {
       "key": "512:mode",
@@ -44,46 +41,19 @@
       "label": "Enhancer QwenVL",
       "type": "bool",
       "target": "job",
-      "default": true
+      "default": false
     },
     {
       "key": "vl_preset",
       "label": "Enhancer preset",
       "type": "select",
       "target": "job",
-      "default": "QWEN › Txt2img",
+      "default": "QWEN › Edit",
       "options": [
-        "QWEN › Txt2img",
-        "PONY › Natural Language",
-        "Enhance",
-        "Detailed Visual",
-        "Creative Rewrite",
-        "Artistic Style"
+        "QWEN › Edit",
+        "QWEN › Storyboard"
       ],
       "parent": "enhance"
-    },
-    {
-      "key": "544:549:style_tag",
-      "label": "Style tag",
-      "type": "select",
-      "target": "node",
-      "default": "None",
-      "options": [
-        "None",
-        "[ANIME]",
-        "[PHOTOREALISTIC]",
-        "[SEMIREALANIME]",
-        "[3DCG]",
-        "[CARTOON]",
-        "[CLAYMATION]",
-        "[WATERCOLOR]",
-        "[VINTAGE]",
-        "[NOIR]",
-        "[CYBERPUNK]",
-        "[FANTASY]",
-        "[SOFTFOCUS]",
-        "[HENTAI]"
-      ]
     },
     {
       "key": "image_size",
@@ -135,6 +105,13 @@
         "1536",
         "2048"
       ]
+    },
+    {
+      "key": "515:546:strength_model",
+      "label": "Detailer LoRA strength (0 = off)",
+      "type": "float",
+      "target": "node",
+      "default": 0.7
     },
     {
       "key": "seed",

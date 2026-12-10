@@ -732,6 +732,8 @@ const execute = async () => {
       }
       const loras = values.loras;
       if (Array.isArray(loras) && loras.length) params.loras = loras;
+      const ckpt = values.checkpoint;
+      if (typeof ckpt === "string" && ckpt) params.checkpoint = ckpt;
       const preset = presetInPrompt(String(params.prompt ?? ""));
       if (preset && PRESETS_NEEDING_IMG2.has(preset) && images.length < 2) {
         throw new Error(`Il preset "${preset}" richiede 2 immagini (carica anche image2).`);
@@ -1179,6 +1181,7 @@ const execute = async () => {
                   onPinChange={setPin}
                   onOpenPromptAssist={() => setChatOpen(true)}
                   lorasEnabled={!!workflow.loras}
+                  ckptEnabled={!!workflow.checkpoints}
                 />
               )}
               {appMode === "workflows" && !workflow && !error && (

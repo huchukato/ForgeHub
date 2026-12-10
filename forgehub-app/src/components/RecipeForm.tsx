@@ -2,6 +2,7 @@ import { ChevronRight, Film, History, ImagePlus, Music, Sparkles, X } from "luci
 import { useEffect, useRef, useState } from "react";
 import type { ForgeHubClient, OutputMetaEntry, WorkflowParam } from "../api";
 import LoraPanel, { type LoraPick } from "./LoraPanel";
+import CheckpointPanel from "./CheckpointPanel";
 import { Card, Label, Select, TextArea, TextInput, Toggle } from "./ui";
 import WildcardTextArea from "./WildcardTextArea";
 import { Translations, useT } from "../i18n";
@@ -167,9 +168,10 @@ interface Props {
   onOpenPromptAssist?: () => void;
   workflowId?: string;
   lorasEnabled?: boolean;
+  ckptEnabled?: boolean;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -644,6 +646,21 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             {t.secParameters}
           </div>
           <div className="space-y-3">{renderRows(rest)}</div>
+        </Card>
+      )}
+      {ckptEnabled && workflowId && (
+        <Card>
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
+            Checkpoint
+          </div>
+          <CheckpointPanel
+            client={client}
+            workflowId={workflowId}
+            value={(values.checkpoint as string) ?? ""}
+            onChange={(v) => setValue("checkpoint", v)}
+            onError={onError}
+          />
         </Card>
       )}
       {lorasEnabled && workflowId && (

@@ -387,9 +387,10 @@ async def runpod_update_endpoint(body: dict[str, Any]):
 
 
 @app.post("/runpod/loras")
+@app.post("/runpod/checkpoints")
 async def runpod_loras(body: dict[str, Any]):
-    """Run a lora op (lora_list/lora_repo/lora_download/lora_delete) as a job
-    on the workflow's endpoint and wait for the result."""
+    """Run a volume op (lora_*/ckpt_*) as a job on the workflow's endpoint and
+    wait for the result."""
     catalog = _get_catalog()
     result = catalog.get_workflow(str(body.get("workflow_id", "")))
     if result is None:
@@ -399,22 +400,23 @@ async def runpod_loras(body: dict[str, Any]):
     if not endpoint_id:
         raise HTTPException(status_code=400, detail="Workflow has no RunPod endpoint")
     op = str(body.get("op") or "")
-    if op not in {"lora_list", "lora_repo", "lora_download", "lora_delete"}:
+    if op not in {"lora_list", "lora_repo", "lora_download", "lora_delete",
+                  "ckpt_list", "ckpt_repo", "ckpt_download", "ckpt_delete"}:
         raise HTTPException(status_code=400, detail=f"Unsupported op '{op}'")
     payload = {k: v for k, v in body.items() if k not in ("workflow_id", "endpoint_id")}
     from forgehub_backend.runpod_client import RunPodClient
     client = RunPodClient(endpoint_id=endpoint_id)
     try:
         job_id = await client.run(payload)
-        status = await client.wait_for_completion(job_id, timeout=560 if op == "lora_download" else 240)
+        status = await client.wait_for_completion(job_id, timeout=560 if op.endswith("_download") else 240)
     finally:
         await client.close()
     state = status.get("status")
     if state != "COMPLETED":
-        err = status.get("error") or f"LoRA op {state.lower()}"
+        err = status.get("error") or f"volume op {state.lower()}"
         raise HTTPException(
             status_code=502,
-            detail=f"{err} — if the worker image predates LoRA support, update it from the hub-updates badge",
+            detail=f"{err} — if the worker image predates this feature, update it from the hub-updates badge",
         )
     return status.get("output") or {}
 

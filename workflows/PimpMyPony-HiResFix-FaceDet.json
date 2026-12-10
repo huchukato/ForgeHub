@@ -29,7 +29,7 @@
   },
   "92:131": {
     "inputs": {
-      "ckpt_name": "pimpmypony_pmpSemiRealAnime.safetensors",
+      "ckpt_name": "pimpmypony_pmpIncaseStyle.safetensors",
       "config_name": "Default",
       "vae_name": "Baked VAE",
       "clip_skip": -2,

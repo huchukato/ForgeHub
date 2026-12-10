@@ -26,6 +26,7 @@ export interface Workflow {
   added_in?: string;
   hub_url?: string;
   loras?: boolean;
+  checkpoints?: boolean;
 }
 
 export interface HubUpdate {
@@ -338,6 +339,16 @@ export class ForgeHubClient {
     payload: { op: string } & Record<string, unknown>
   ): Promise<T> {
     return this.request<T>("/runpod/loras", {
+      method: "POST",
+      body: JSON.stringify({ workflow_id: workflowId, ...payload }),
+    });
+  }
+
+  async ckptOp<T = Record<string, unknown>>(
+    workflowId: string,
+    payload: { op: string } & Record<string, unknown>
+  ): Promise<T> {
+    return this.request<T>("/runpod/checkpoints", {
       method: "POST",
       body: JSON.stringify({ workflow_id: workflowId, ...payload }),
     });

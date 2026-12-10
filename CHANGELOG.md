@@ -3,6 +3,14 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.4] — 2026-12-10
+
+### Added
+- **Checkpoint picker** — the Pony workflow gets a Checkpoint card: select the base model from the network volume (single pick, overrides the workflow default), delete files, add from a HuggingFace URL, or browse `huchukato/garage/checkpoints` (pmp/pony/illustrious folders) with one-click download. Needs the updated runpod-qwen21 worker (v1.0.23).
+
+### Changed
+- **Qwen workflows are turbo-only** — "Qwen Image 2.1 Turbo Text to Image" and "Qwen Image 2.1 Turbo Edit" replace the non-turbo T2I/Edit recipes; the non-turbo DiT no longer downloads, slimmer volume provisioning for new users.
+
 ## [0.3.3] — 2026-12-10
 
 ### Added

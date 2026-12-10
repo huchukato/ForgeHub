@@ -1,7 +1,7 @@
 {
   "512": {
     "inputs": {
-      "text": "__pmp/prmpt/lctns/rndmlctns__, __pmp/prmpt/light/rndmlight__, __pmp/prmpt/char/rndmcharlb__, __pmp/prmpt/clths/rndmclth__, __pmp/prmpt/pose/poses_basic__, __pmp/prmpt/clths/nudty_brsts__, __pmp/actsolo/brstplng__",
+      "text": "__pmp/rndm/scene/solo/base__",
       "seed": 278589132133602,
       "populated_text": "lakeside, dusk, bloom, backlighting, shadow, 1girl, dark brown hair, absurdly long hair, jheri curl, ringlets, pink eyes, average body, large breasts, tall, babydoll, on stomach, extended downblouse, solo, both hands on breasts, breast squeeze, eyes closed, mouth open",
       "mode": "populate",
@@ -56,10 +56,10 @@
   "526": {
     "inputs": {
       "images": [
-        "544:457",
+        "544:557",
         0
       ],
-      "SaveImageState": "{\"version\":1,\"folder\":\"\",\"pattern\":\"Qwen21_%date:yyyy-MM-dd%_%counter%%\",\"format\":\"jpg\",\"quality\":100,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"webpLossless\":false,\"inputSubfolders\":false,\"showOpen\":true,\"showCopy\":true,\"showFolder\":true,\"showPng\":true,\"showJpg\":true,\"showWebp\":true}"
+      "SaveImageState": "{\"version\":1,\"folder\":\"\",\"pattern\":\"Qwen21_%date:yyyy-MM-dd%_%counter%%\",\"format\":\"jpg\",\"quality\":100,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"webpLossless\":false,\"print300\":false,\"inputSubfolders\":false,\"showOpen\":true,\"showCopy\":true,\"showFolder\":true,\"showPng\":true,\"showJpg\":true,\"showWebp\":true}"
     },
     "class_type": "PixaromaSaveImage",
     "_meta": {
@@ -71,7 +71,7 @@
   },
   "528": {
     "inputs": {
-      "label_json": "{\"text\":\"QwenImage21\",\"fontSize\":54,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ff8c42\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+      "label_json": "{\"text\":\"QwenImage21 // Turbo\",\"fontSize\":54,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ff8c42\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
     },
     "class_type": "PixaromaLabel",
     "_meta": {
@@ -117,8 +117,8 @@
   },
   "548": {
     "inputs": {
-      "SeedState": "{\"runSeed\":7777894738917384}",
-      "seed": 7777894738917384
+      "SeedState": "{\"runSeed\":7460733854779319}",
+      "seed": 7460733854779319
     },
     "class_type": "PixaromaSeed",
     "_meta": {
@@ -129,7 +129,7 @@
   },
   "544:451": {
     "inputs": {
-      "unet_name": "qwen-image-2.1-step90000-INT8-ConvRot-comfy.safetensors",
+      "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
@@ -212,75 +212,6 @@
       "ver": "0.38.2"
     }
   },
-  "544:457": {
-    "inputs": {
-      "samples": [
-        "544:458",
-        0
-      ],
-      "vae": [
-        "544:454",
-        0
-      ]
-    },
-    "class_type": "VAEDecode",
-    "_meta": {
-      "title": "Decodifica VAE",
-      "cnr_id": "comfy-core",
-      "ver": "0.38.2"
-    }
-  },
-  "544:458": {
-    "inputs": {
-      "seed": [
-        "548",
-        0
-      ],
-      "steps": 25,
-      "cfg": 1,
-      "sampler_name": "euler",
-      "scheduler": "simple",
-      "denoise": 1,
-      "model": [
-        "544:550",
-        0
-      ],
-      "positive": [
-        "544:452",
-        0
-      ],
-      "negative": [
-        "544:452",
-        1
-      ],
-      "latent_image": [
-        "544:456",
-        0
-      ]
-    },
-    "class_type": "KSampler",
-    "_meta": {
-      "title": "KSampler",
-      "cnr_id": "comfy-core",
-      "ver": "0.38.2"
-    }
-  },
-  "544:480": {
-    "inputs": {
-      "device": "auto",
-      "dtype": "default",
-      "model": [
-        "544:552",
-        0
-      ]
-    },
-    "class_type": "QwenImage21Cache",
-    "_meta": {
-      "title": "Cache Qwen Image 2.1",
-      "cnr_id": "comfy-core",
-      "ver": "0.38.2"
-    }
-  },
   "544:549": {
     "inputs": {
       "model_name": "GGUF: Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-Q6_K.gguf",
@@ -314,19 +245,6 @@
       "ver": "15e910cf87e90be5161077c53b1cbd3adfd6e511"
     }
   },
-  "544:550": {
-    "inputs": {
-      "attention": "comfy kitchen attention",
-      "model": [
-        "544:480",
-        0
-      ]
-    },
-    "class_type": "ModelAttentionBackend",
-    "_meta": {
-      "title": "Backend di attenzione del modello"
-    }
-  },
   "544:552": {
     "inputs": {
       "lora_name": "elusarcas-qwen2-1-detailer-v1.safetensors",
@@ -338,7 +256,147 @@
     },
     "class_type": "LoraLoaderModelOnly",
     "_meta": {
-      "title": "Carica LoRA"
+      "title": "Carica LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:553": {
+    "inputs": {
+      "device": "auto",
+      "dtype": "default",
+      "model": [
+        "544:552",
+        0
+      ]
+    },
+    "class_type": "QwenImage21Cache",
+    "_meta": {
+      "title": "Cache Qwen Image 2.1",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:554": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "544:553",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.37.2"
+    }
+  },
+  "544:555": {
+    "inputs": {
+      "noise_seed": [
+        "548",
+        0
+      ]
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Random Noise",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:556": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "544:554",
+        0
+      ],
+      "positive": [
+        "544:452",
+        0
+      ],
+      "negative": [
+        "544:452",
+        1
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:557": {
+    "inputs": {
+      "samples": [
+        "544:558",
+        0
+      ],
+      "vae": [
+        "544:454",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodifica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:558": {
+    "inputs": {
+      "noise": [
+        "544:555",
+        0
+      ],
+      "guider": [
+        "544:556",
+        0
+      ],
+      "sampler": [
+        "544:559",
+        0
+      ],
+      "sigmas": [
+        "544:560",
+        0
+      ],
+      "latent_image": [
+        "544:456",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Sampler Custom Advanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:559": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSampler Select (euler)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
+    }
+  },
+  "544:560": {
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Manual Sigmas (Qwen-Image-2.1-Turbo 8-step schedule)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.3"
     }
   }
 }
