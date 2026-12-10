@@ -35,6 +35,7 @@ class WorkflowMeta(BaseModel):
     hub_url: str = ""  # RunPod Hub page to deploy the required worker from
     order: int | None = None  # sort weight inside the sidebar group (lower first)
     bypass_groups: dict[str, list[str]] = Field(default_factory=dict)  # group name → node ids removed when enable_<name>="off"
+    loras: bool = False  # workflow supports the LoRA panel (worker exposes lora_* ops)
 
 
 class WorkflowListResponse(BaseModel):

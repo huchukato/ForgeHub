@@ -25,6 +25,7 @@ export interface Workflow {
   price_hint?: string;
   added_in?: string;
   hub_url?: string;
+  loras?: boolean;
 }
 
 export interface HubUpdate {
@@ -329,6 +330,16 @@ export class ForgeHubClient {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+    });
+  }
+
+  async loraOp<T = Record<string, unknown>>(
+    workflowId: string,
+    payload: { op: string } & Record<string, unknown>
+  ): Promise<T> {
+    return this.request<T>("/runpod/loras", {
+      method: "POST",
+      body: JSON.stringify({ workflow_id: workflowId, ...payload }),
     });
   }
 

@@ -1,6 +1,7 @@
 import { ChevronRight, Film, History, ImagePlus, Music, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ForgeHubClient, OutputMetaEntry, WorkflowParam } from "../api";
+import LoraPanel, { type LoraPick } from "./LoraPanel";
 import { Card, Label, Select, TextArea, TextInput, Toggle } from "./ui";
 import WildcardTextArea from "./WildcardTextArea";
 import { Translations, useT } from "../i18n";
@@ -165,9 +166,10 @@ interface Props {
   onPinChange: (key: string, pinned: string[]) => void;
   onOpenPromptAssist?: () => void;
   workflowId?: string;
+  lorasEnabled?: boolean;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -642,6 +644,21 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             {t.secParameters}
           </div>
           <div className="space-y-3">{renderRows(rest)}</div>
+        </Card>
+      )}
+      {lorasEnabled && workflowId && (
+        <Card>
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
+            LoRA
+          </div>
+          <LoraPanel
+            client={client}
+            workflowId={workflowId}
+            value={(values.loras as LoraPick[]) ?? []}
+            onChange={(v) => setValue("loras", v)}
+            onError={onError}
+          />
         </Card>
       )}
       {parameters.length === 0 && (

@@ -3,6 +3,15 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.3] — 2026-12-10
+
+### Added
+- **LoRA panel** — workflows on the Qwen Image 2.1, MiniMax H3 and LTX 2.5 workers get a LoRA card: list the `.safetensors` on the network volume, toggle them per run with a per-LoRA weight, delete files, add from a HuggingFace URL, or browse `huchukato/garage/loras` and download with one click. Selected LoRAs are injected by the worker into the graph as a LoraLoader chain — no loader nodes needed in the workflow.
+- Backend `POST /runpod/loras` proxies the workers' `lora_list`/`lora_repo`/`lora_download`/`lora_delete` ops; failures hint to update the worker image when it predates LoRA support.
+
+### Removed
+- `bot/` directory — the Discord bot now lives locally and in the ComfyUI-Garage repo.
+
 ## [0.3.2] — 2026-12-09
 
 ### Added
