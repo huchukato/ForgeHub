@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.5] — 2026-12-11
+
+### Fixed
+- **Pony checkpoint dropdown removed** — the old meta-defined Checkpoint select (static options, pointed at a checkpoint no longer shipped) is gone; the Checkpoint panel is now the single source and lists what's actually on the volume.
+
+
 ## [0.3.4] — 2026-12-10
 
 ### Added

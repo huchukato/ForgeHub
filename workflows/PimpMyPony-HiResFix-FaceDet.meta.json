@@ -70,20 +70,6 @@
       ]
     },
     {
-      "key": "92:131:ckpt_name",
-      "label": "Checkpoint",
-      "type": "select",
-      "target": "node",
-      "default": "pimpmypony_pmpSemiRealAnime.safetensors",
-      "options": [
-        "pimpmypony_pmpSemiRealAnime.safetensors",
-        "pimpmypony_pmpRealAnime.safetensors",
-        "pimpmypony_pmpIncaseStyle.safetensors",
-        "ilustmix_v111.safetensors",
-        "pony_realism_stable_yogi_illustrious_v55.safetensors"
-      ]
-    },
-    {
       "key": "92:132:steps",
       "label": "Steps",
       "type": "int",
