@@ -132,22 +132,10 @@
     },
     {
       "key": "edit_lora",
-      "label": "Edit LoRA",
+      "label": "Edit LoRA (identity edit)",
       "type": "bool",
       "target": "job",
       "default": true
-    },
-    {
-      "key": "edit_lora_file",
-      "label": "Edit LoRA type",
-      "type": "select",
-      "target": "job",
-      "default": "krea2_identity_edit_v2.safetensors",
-      "options": [
-        "krea2_identity_edit_v2.safetensors",
-        "krea2_general_edit_v2.safetensors"
-      ],
-      "parent": "edit_lora"
     },
     {
       "key": "edit_lora_strength",
