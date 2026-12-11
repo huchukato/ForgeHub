@@ -1,0 +1,417 @@
+{
+  "162": {
+    "inputs": {
+      "width": [
+        "235",
+        0
+      ],
+      "height": [
+        "235",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "Immagine Latent Vuota SD3",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.32"
+    }
+  },
+  "163": {
+    "inputs": {
+      "seed": 919908894216700,
+      "steps": 10,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "232",
+        0
+      ],
+      "positive": [
+        "224",
+        0
+      ],
+      "negative": [
+        "228",
+        0
+      ],
+      "latent_image": [
+        "162",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.27"
+    }
+  },
+  "164": {
+    "inputs": {
+      "samples": [
+        "163",
+        0
+      ],
+      "vae": [
+        "196",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodifica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.32"
+    }
+  },
+  "194": {
+    "inputs": {
+      "unet_name": "krea2_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Carica modello di diffusione",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.76"
+    }
+  },
+  "195": {
+    "inputs": {
+      "clip_name": "qwen3-vl-4b-heretic_int8.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Carica CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.76"
+    }
+  },
+  "196": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.76"
+    }
+  },
+  "198": {
+    "inputs": {
+      "label_json": "{\"text\":\"Krea 2 + Edit Lora - Custom Ratio\",\"fontSize\":31,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#f66744\",\"padding\":10,\"borderRadius\":0,\"opacity\":1,\"fontWeight\":\"normal\",\"lineHeight\":1}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "80b307e8d1882fd933959cb0ea94a26d143557b5"
+    }
+  },
+  "199": {
+    "inputs": {
+      "filename_prefix": "img",
+      "save_mode": "save",
+      "pixaroma_buttons": null,
+      "pixaroma_strip": null,
+      "image": [
+        "164",
+        0
+      ],
+      "CivitaiMeta": "0"
+    },
+    "class_type": "PixaromaPreview",
+    "_meta": {
+      "title": "Preview Image Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "bc54fc907b91358a3b7f1e214dc46ed2ef2be53c"
+    }
+  },
+  "207": {
+    "inputs": {
+      "enabled": true,
+      "strength": 0.1,
+      "model": [
+        "194",
+        0
+      ]
+    },
+    "class_type": "Krea2EnhancerPixaroma",
+    "_meta": {
+      "title": "Krea2 Enhancer Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "1.4.230"
+    }
+  },
+  "221": {
+    "inputs": {
+      "text_in": [
+        "237",
+        0
+      ],
+      "PromptState": "{\"text\":\"\",\"order\":\"wired\",\"sep\":\", \"}"
+    },
+    "class_type": "PixaromaPrompt",
+    "_meta": {
+      "title": "Prompt Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "fc17bd2b58ef0089cc62a40502669cf71ae86db7"
+    }
+  },
+  "223": {
+    "inputs": {
+      "note_json": "{\"version\":1,\"content\":\"<h1>MODELS AND NODES USED IN THIS WORKFLOW</h1>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"model-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load Diffusion Model</h2>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download krea2_turbo_int8_convrot.safetensors<span class=\\\"pix-note-btnsize\\\">12.2 GB</span></a></span>&nbsp;\\n<br>OR<br>\\n<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download krea2_turbo_fp8_scaled.safetensors<span class=\\\"pix-note-btnsize\\\">12.2 GB</span></a></span>&nbsp;\\n</p>\\n\\n<div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/diffusion_models/krea2</div>\\n\\n<p>Create the <code>krea2</code> folder if it does not exist.</p>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\">\\n<a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/Krea-2/tree/main/diffusion_models\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">More versions</a>\\n</span>&nbsp;\\n</p>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"CLIP\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load CLIP</h2>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/DreamFast/Qwen3-VL-4b-Heretic-ComfyUI/resolve/main/qwen3-vl-4b-heretic_int8.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download qwen3-vl-4b-heretic_int8<span class=\\\"pix-note-btnsize\\\">4.5 GB</span></a></span>&nbsp;\\n</p>\\n\\n<div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/text_encoders</div>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-vp\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/DreamFast/Qwen3-VL-4b-Heretic-ComfyUI/tree/main\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">More Versions</a></span>&nbsp;\\n</p>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"LORA\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;LoRA Loader</h2>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\">\\n<a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v1_2.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download krea2_identity_edit_v1_2.safetensors<span class=\\\"pix-note-btnsize\\\">1.7 GB</span></a>\\n</span>&nbsp;\\n</p>\\n\\n<div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/loras/krea2</div>\\n\\n<p>Create the <code>krea2</code> folder if it does not exist.</p>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\">\\n<a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/conradlocke/krea2-identity-edit/tree/main\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">More LoRAs</a>\\n</span>&nbsp;\\n</p>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"VAE\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load VAE</h2>\\n\\n<p>\\n<span class=\\\"pix-note-btnblock\\\">\\n<a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download qwen_image_vae.safetensors<span class=\\\"pix-note-btnsize\\\">242 MB</span></a>\\n</span>&nbsp;\\n</p>\\n\\n<div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/vae</div>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<p><span data-ic=\\\"warning-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;After placing the files, restart ComfyUI or refresh model lists using the <b>R</b> shortcut.</p>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"nodes-installed\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Nodes Installed from Manager</h2>\\n\\n<ul>\\n<li>Pixaroma</li>\\n<li>Krea 2 Identity Edit</li>\\n</ul>\\n\\n<hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\">\\n\\n<h2><span data-ic=\\\"pixaroma\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Resources</h2>\\n\\n<p>\\n<a class=\\\"pix-note-discord\\\" href=\\\"https://discord.com/invite/gggpkVgBf3\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Join Discord</a>&nbsp;\\n<a class=\\\"pix-note-yt\\\" href=\\\"https://www.youtube.com/@pixaroma\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Pixaroma YouTube Channel</a>&nbsp;\\n</p>\",\"buttonColor\":\"#f66744\",\"lineColor\":\"#f66744\",\"width\":510.9698562411088,\"height\":790.0640443733356,\"backgroundColor\":\"#2a2a2a\"}"
+    },
+    "class_type": "PixaromaNote",
+    "_meta": {
+      "title": "Note Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "1227d9898f9d5137533df750611ca97e8c738f3d"
+    }
+  },
+  "224": {
+    "inputs": {
+      "prompt": [
+        "236",
+        0
+      ],
+      "grounding_px": 768,
+      "system_prompt": "",
+      "clip": [
+        "195",
+        0
+      ],
+      "image": [
+        "226",
+        0
+      ],
+      "image_b": [
+        "241",
+        0
+      ]
+    },
+    "class_type": "Krea2EditGroundedEncode",
+    "_meta": {
+      "title": "Krea2 Edit (grounded encode)",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "1.2.3"
+    }
+  },
+  "226": {
+    "inputs": {
+      "image": "FD_2026-10-24_005.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"max_mp\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":16,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"FD_2026-10-24_005.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Load Image Mini Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  },
+  "228": {
+    "inputs": {
+      "prompt": "",
+      "grounding_px": 768,
+      "system_prompt": "",
+      "clip": [
+        "195",
+        0
+      ],
+      "image": [
+        "226",
+        0
+      ],
+      "image_b": [
+        "241",
+        0
+      ]
+    },
+    "class_type": "Krea2EditGroundedEncode",
+    "_meta": {
+      "title": "Krea2 Edit - Negative - Empty",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "1.2.3"
+    }
+  },
+  "230": {
+    "inputs": {
+      "image1": [
+        "226",
+        0
+      ],
+      "image2": [
+        "164",
+        0
+      ]
+    },
+    "class_type": "PixaromaCompare",
+    "_meta": {
+      "title": "Image Compare Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  },
+  "231": {
+    "inputs": {
+      "model": [
+        "207",
+        0
+      ],
+      "LoraLoaderState": "{\"version\": 1, \"sep\": \", \", \"cacheMode\": \"last\", \"loras\": [{\"name\": \"krea2_identity_edit_v2.safetensors\", \"on\": true, \"sm\": 1, \"sc\": 1, \"triggers\": []}]}"
+    },
+    "class_type": "PixaromaLoraLoader",
+    "_meta": {
+      "title": "LoRA Loader Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  },
+  "232": {
+    "inputs": {
+      "ref_boost": [
+        "234",
+        0
+      ],
+      "ref_boost_a": 1,
+      "fit_mode": "fit",
+      "model": [
+        "231",
+        0
+      ],
+      "source_latent": [
+        "233",
+        0
+      ],
+      "vae": [
+        "196",
+        0
+      ],
+      "source_image": [
+        "226",
+        0
+      ],
+      "source_image_b": [
+        "241",
+        0
+      ],
+      "ref_position": "aligned (trained)",
+      "ref_position_a": "aligned (trained)"
+    },
+    "class_type": "Krea2EditModelPatch",
+    "_meta": {
+      "title": "Krea2 Edit (source patch)",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "1.2.3"
+    }
+  },
+  "233": {
+    "inputs": {
+      "pixels": [
+        "226",
+        0
+      ],
+      "vae": [
+        "196",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Codifica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.3"
+    }
+  },
+  "234": {
+    "inputs": {
+      "SlidersState": "{\"version\":1,\"sliders\":[{\"type\":\"float\",\"value\":4}]}"
+    },
+    "class_type": "PixaromaSliders",
+    "_meta": {
+      "title": "Reference Boost (0 Creative, 4 Default, 10 More Similar)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  },
+  "235": {
+    "inputs": {
+      "ResolutionState": "{\"mode\":\"preset\",\"ratio\":\"16:9\",\"w\":1344,\"h\":768,\"custom_w\":1024,\"custom_h\":1024,\"custom_ratio_w\":4,\"custom_ratio_h\":3,\"snap\":16}"
+    },
+    "class_type": "PixaromaResolution",
+    "_meta": {
+      "title": "Resolution Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  },
+  "236": {
+    "inputs": {
+      "model_name": "GGUF: Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-Q6_K.gguf",
+      "preset_prompt": "QWEN \u203a Edit",
+      "camera_tag": "None",
+      "prompt": [
+        "221",
+        0
+      ],
+      "max_tokens": 8192,
+      "keep_model_loaded": false,
+      "seed": 1355284471,
+      "keep_last_prompt": false,
+      "passthrough": true,
+      "frame_count": 16,
+      "duration": "5s",
+      "image": [
+        "226",
+        0
+      ],
+      "image2": [
+        "241",
+        0
+      ]
+    },
+    "class_type": "QwenVL_Unified",
+    "_meta": {
+      "title": "\ud83e\udde0 QwenVL Unified (HF / GGUF)",
+      "cnr_id": "ComfyUI-QwenVL-Mod",
+      "ver": "9593e8836062e863dd69974e6f4247aadbe3ace4"
+    }
+  },
+  "237": {
+    "inputs": {
+      "text": "__krea2/edit/sheet__",
+      "seed": 171450165542824,
+      "populated_text": "Full turnaround model sheet of the character in <image1>. Display four distinct full-body and bust views lined up against a neutral light-gray background: (1) full-body front view in neutral A-pose, (2) full-body 90-degree side profile, (3) full-body back view, and (4) close-up headshot/portrait with a neutral expression. Maintain 100% fidelity to the character's facial structure, bone proportions, skin tone, hair color/texture, and costume details from <image1>. Clean studio lighting, high consistency, concept art turnaround, 8k resolution.",
+      "mode": "populate",
+      "deduplicate": true,
+      "downvote_factor": 0.5,
+      "base_model": "None"
+    },
+    "class_type": "WildcardProcessor",
+    "_meta": {
+      "title": "\ud83c\udccf Wildcard Processor",
+      "cnr_id": "ComfyUI-TagForge",
+      "ver": "46a310aee6f565961d468e4bb7f5946c00e1b62a"
+    }
+  },
+  "241": {
+    "inputs": {
+      "image": "subject_ref.png",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"max_mp\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":16,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"FD_2026-10-24_005.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Load Image Mini Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "147bdacb76af7d30ce60d6269dc93f5bbc0ebe4b"
+    }
+  }
+}

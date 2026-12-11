@@ -3,6 +3,16 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.7] — 2026-12-13
+
+### Added
+- **Krea 2 recipes** (requires runpod-qwen21 v1.1.0) — `Krea 2 Turbo T2I` (QwenVL enhancer with `KREA › Txt2img` preset + refine pass) and `Krea 2 Turbo Edit` (instruction edit with 1–2 references: scene + subject; baked v2 edit LoRA toggle + strength, `KREA › Edit` enhancer preset, encoder resolution, ref-position controls, `__krea2/edit/*__` wildcards).
+- **Prompt Assist for Krea recipes** — dedicated system prompt (natural language, no `<image1>` tags, scene/subject dual-ref convention).
+
+### Changed
+- **CFG joins the Sampling section** — `cfg`/`cfg_scale` params now group with steps/sampler/scheduler instead of staying in Parameters.
+- **Runpod links carry `skip_onboarding=1`** — new users signing up from the app skip the console setup survey (referral tracking unchanged).
+
 ## [0.3.6] — 2026-12-11
 
 ### Added

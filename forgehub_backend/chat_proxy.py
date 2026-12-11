@@ -262,7 +262,26 @@ _PE_IMAGE_SYSTEM_PROMPT = (
 )
 
 
+_KREA_SYSTEM_PROMPT = (
+    "You are a prompt assistant for Krea 2 image generation and editing "
+    "workflows. Help the user write prompts in plain natural language — "
+    "no synthetic tags like <image1>, no danbooru-style tag lists. "
+    "For text-to-image requests output a single vivid paragraph: subject, "
+    "action, setting, lighting, mood, camera. For edit requests output an "
+    "imperative edit instruction starting with the edit verb, stating what "
+    "changes and what must stay unchanged (identity, pose, lighting, "
+    "grading), ending with a consistency clause matching the photo's "
+    "light. For two-image edits refer to the images in words: the first "
+    "image is the scene/base being edited, the second reference photo is "
+    "the subject to borrow from. Reply with the prompt text only when the "
+    "user asks for a prompt; otherwise discuss the idea concisely. Write "
+    "prompts in English."
+)
+
+
 def _system_prompt(workflow_id: str | None) -> str:
+    if workflow_id and workflow_id.lower().startswith("krea2"):
+        return _KREA_SYSTEM_PROMPT
     if workflow_id and workflow_id.lower().startswith("mmh3"):
         return _MM3_SPEC_PROMPT
     if workflow_id:
