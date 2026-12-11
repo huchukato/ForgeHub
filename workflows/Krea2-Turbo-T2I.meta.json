@@ -1,155 +1,166 @@
 {
- "id": "krea2-t2i",
- "name": "Krea 2 Turbo T2I",
- "category": "Krea 2",
- "description": "Text to image (Krea 2 Turbo, uncensored 4B VL encoder, serverless)",
- "handler": "qwen21",
- "remote_file": "Krea2-Turbo-T2I.json",
- "endpoint_id": "",
- "outputs": [
-  "image"
- ],
- "parameters": [
-  {
-   "key": "prompt",
-   "label": "Prompt (danbooru tags ok — enhancer rewrites to natural language)",
-   "type": "text",
-   "target": "job",
-   "wildcard_prefix": "pmp/"
-  },
-  {
-   "key": "enhance",
-   "label": "Enhancer QwenVL",
-   "type": "bool",
-   "target": "job",
-   "default": true
-  },
-  {
-   "key": "vl_preset",
-   "label": "Enhancer preset",
-   "type": "select",
-   "target": "job",
-   "default": "KREA › Txt2img",
-   "options": [
-    "KREA › Txt2img",
-    "QWEN › Txt2img",
-    "Enhance",
-    "Detailed Visual",
-    "Creative Rewrite",
-    "Artistic Style"
-   ],
-   "parent": "enhance"
-  },
-  {
-   "key": "image_size",
-   "label": "Image size",
-   "type": "select",
-   "target": "job",
-   "default": "1024x1024",
-   "options": [
-    "1024x1024",
-    "1152x1152",
-    "1344x1344",
-    "2048x2048",
-    "1344x768",
-    "1536x864",
-    "1920x1088",
-    "2048x1152",
-    "1152x864",
-    "1440x1088",
-    "2048x1536",
-    "768x1344",
-    "864x1536",
-    "1088x1920",
-    "1152x2048",
-    "864x1152",
-    "1088x1440",
-    "1536x2048",
-    "768x1152",
-    "832x1248",
-    "1344x2016",
-    "1152x768",
-    "1248x832",
-    "2016x1344",
-    "1536x640",
-    "2016x864",
-    "2528x1088",
-    "640x1536",
-    "1280x720",
-    "720x1280"
-   ]
-  },
-  {
-   "key": "163:steps",
-   "label": "Steps",
-   "type": "int",
-   "target": "node",
-   "default": 8,
-   "min": 1,
-   "max": 60
-  },
-  {
-   "key": "163:sampler_name",
-   "label": "Sampler",
-   "type": "select",
-   "target": "node",
-   "default": "euler",
-   "options": [
-    "euler",
-    "euler_ancestral",
-    "lcm",
-    "res_multistep",
-    "res_multistep_ancestral",
-    "dpmpp_2m",
-    "dpmpp_2m_sde",
-    "dpmpp_sde",
-    "uni_pc",
-    "uni_pc_bh2"
-   ]
-  },
-  {
-   "key": "163:scheduler",
-   "label": "Scheduler",
-   "type": "select",
-   "target": "node",
-   "default": "simple",
-   "options": [
-    "simple",
-    "normal",
-    "karras",
-    "exponential",
-    "sgm_uniform",
-    "beta",
-    "ddim_uniform"
-   ]
-  },
-  {
-   "key": "201:steps",
-   "label": "Refine steps",
-   "type": "int",
-   "target": "node",
-   "default": 4,
-   "min": 0,
-   "max": 30
-  },
-  {
-   "key": "201:denoise",
-   "label": "Refine strength",
-   "type": "float",
-   "target": "node",
-   "default": 0.4,
-   "min": 0.0,
-   "max": 1.0,
-   "step": 0.05
-  },
-  {
-   "key": "seed",
-   "label": "Seed",
-   "type": "int",
-   "target": "job",
-   "default": -1
-  }
- ],
- "endpoint_name": "Qwen Image 2.1",
- "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21"
+  "id": "krea2-t2i",
+  "name": "Krea 2 Turbo T2I",
+  "category": "Krea 2",
+  "description": "Text to image (Krea 2 Turbo, uncensored 4B VL encoder, serverless)",
+  "handler": "qwen21",
+  "remote_file": "Krea2-Turbo-T2I.json",
+  "endpoint_id": "",
+  "outputs": [
+    "image"
+  ],
+  "parameters": [
+    {
+      "key": "prompt",
+      "label": "Prompt (danbooru tags ok — enhancer rewrites to natural language)",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "pmp/"
+    },
+    {
+      "key": "enhance",
+      "label": "Enhancer QwenVL",
+      "type": "bool",
+      "target": "job",
+      "default": true
+    },
+    {
+      "key": "vl_preset",
+      "label": "Enhancer preset",
+      "type": "select",
+      "target": "job",
+      "default": "KREA › Txt2img",
+      "options": [
+        "KREA › Txt2img",
+        "QWEN › Txt2img",
+        "Enhance",
+        "Detailed Visual",
+        "Creative Rewrite",
+        "Artistic Style"
+      ],
+      "parent": "enhance"
+    },
+    {
+      "key": "image_size",
+      "label": "Image size",
+      "type": "select",
+      "target": "job",
+      "default": "1024x1024",
+      "options": [
+        "1024x1024",
+        "1152x1152",
+        "1344x1344",
+        "2048x2048",
+        "1344x768",
+        "1536x864",
+        "1920x1088",
+        "2048x1152",
+        "1152x864",
+        "1440x1088",
+        "2048x1536",
+        "768x1344",
+        "864x1536",
+        "1088x1920",
+        "1152x2048",
+        "864x1152",
+        "1088x1440",
+        "1536x2048",
+        "768x1152",
+        "832x1248",
+        "1344x2016",
+        "1152x768",
+        "1248x832",
+        "2016x1344",
+        "1536x640",
+        "2016x864",
+        "2528x1088",
+        "640x1536",
+        "1280x720",
+        "720x1280"
+      ]
+    },
+    {
+      "key": "163:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 8,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "163:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "euler",
+      "options": [
+        "euler",
+        "euler_ancestral",
+        "lcm",
+        "res_multistep",
+        "res_multistep_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "dpmpp_sde",
+        "uni_pc",
+        "uni_pc_bh2"
+      ]
+    },
+    {
+      "key": "163:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "simple",
+      "options": [
+        "simple",
+        "normal",
+        "karras",
+        "exponential",
+        "sgm_uniform",
+        "beta",
+        "ddim_uniform"
+      ]
+    },
+    {
+      "key": "201:steps",
+      "label": "Refine steps",
+      "type": "int",
+      "target": "node",
+      "default": 4,
+      "min": 0,
+      "max": 30
+    },
+    {
+      "key": "201:denoise",
+      "label": "Refine strength",
+      "type": "float",
+      "target": "node",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "199:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "jpg",
+      "options": [
+        "jpg",
+        "png"
+      ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    }
+  ],
+  "endpoint_name": "Qwen Image 2.1",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21"
 }

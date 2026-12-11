@@ -1,182 +1,193 @@
 {
- "id": "krea2-edit",
- "name": "Krea 2 Turbo Edit",
- "category": "Krea 2",
- "description": "Identity-preserving instruction edit (Krea 2 + Edit LoRA v2, serverless)",
- "handler": "qwen21",
- "remote_file": "Krea2-Turbo-Edit.json",
- "endpoint_id": "",
- "outputs": [
-  "image"
- ],
- "parameters": [
-  {
-   "key": "prompt",
-   "label": "Edit instruction",
-   "type": "text",
-   "target": "job",
-   "wildcard_prefix": "krea2/"
-  },
-  {
-   "key": "images",
-   "label": "Images (scene + subject ref)",
-   "type": "images",
-   "target": "job",
-   "max": 2
-  },
-  {
-   "key": "enhance",
-   "label": "Enhancer QwenVL (off when using wildcards)",
-   "type": "bool",
-   "target": "job",
-   "default": false
-  },
-  {
-   "key": "vl_preset",
-   "label": "Enhancer preset",
-   "type": "select",
-   "target": "job",
-   "default": "KREA › Edit",
-   "options": [
-    "KREA › Edit"
-   ],
-   "parent": "enhance"
-  },
-  {
-   "key": "image_size",
-   "label": "Image size",
-   "type": "select",
-   "target": "job",
-   "default": "1344x768",
-   "options": [
-    "1024x1024",
-    "1152x1152",
-    "1344x1344",
-    "2048x2048",
-    "1344x768",
-    "1536x864",
-    "1920x1088",
-    "2048x1152",
-    "1152x864",
-    "1440x1088",
-    "2048x1536",
-    "768x1344",
-    "864x1536",
-    "1088x1920",
-    "1152x2048",
-    "864x1152",
-    "1088x1440",
-    "1536x2048",
-    "768x1152",
-    "832x1248",
-    "1344x2016",
-    "1152x768",
-    "1248x832",
-    "2016x1344",
-    "1536x640",
-    "2016x864",
-    "2528x1088",
-    "640x1536",
-    "1280x720",
-    "720x1280"
-   ]
-  },
-  {
-   "key": "grounding_px",
-   "label": "Encoder resolution",
-   "type": "select",
-   "target": "job",
-   "default": "768",
-   "options": [
-    "512",
-    "768",
-    "1024",
-    "1536"
-   ]
-  },
-  {
-   "key": "163:steps",
-   "label": "Steps",
-   "type": "int",
-   "target": "node",
-   "default": 10,
-   "min": 1,
-   "max": 60
-  },
-  {
-   "key": "163:sampler_name",
-   "label": "Sampler",
-   "type": "select",
-   "target": "node",
-   "default": "euler",
-   "options": [
-    "euler",
-    "euler_ancestral",
-    "lcm",
-    "res_multistep",
-    "res_multistep_ancestral",
-    "dpmpp_2m",
-    "dpmpp_2m_sde",
-    "dpmpp_sde",
-    "uni_pc",
-    "uni_pc_bh2"
-   ]
-  },
-  {
-   "key": "163:scheduler",
-   "label": "Scheduler",
-   "type": "select",
-   "target": "node",
-   "default": "simple",
-   "options": [
-    "simple",
-    "normal",
-    "karras",
-    "exponential",
-    "sgm_uniform",
-    "beta",
-    "ddim_uniform"
-   ]
-  },
-  {
-   "key": "232:ref_position_a",
-   "label": "Scene ref position",
-   "type": "select",
-   "target": "node",
-   "default": "aligned (trained)",
-   "options": [
-    "aligned (trained)",
-    "beside (right of target)",
-    "bag of features"
-   ]
-  },
-  {
-   "key": "232:ref_position",
-   "label": "Subject ref position",
-   "type": "select",
-   "target": "node",
-   "default": "aligned (trained)",
-   "options": [
-    "aligned (trained)",
-    "beside (right of target)",
-    "bag of features"
-   ]
-  },
-  {
-   "key": "seed",
-   "label": "Seed",
-   "type": "int",
-   "target": "job",
-   "default": -1
-  },
-  {
-   "key": "edit_lora",
-   "label": "Edit LoRA (identity edit)",
-   "type": "bool",
-   "target": "job",
-   "default": true
-  }
- ],
- "endpoint_name": "Qwen Image 2.1",
- "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21"
+  "id": "krea2-edit",
+  "name": "Krea 2 Turbo Edit",
+  "category": "Krea 2",
+  "description": "Identity-preserving instruction edit (Krea 2 + Edit LoRA v2, serverless)",
+  "handler": "qwen21",
+  "remote_file": "Krea2-Turbo-Edit.json",
+  "endpoint_id": "",
+  "outputs": [
+    "image"
+  ],
+  "parameters": [
+    {
+      "key": "prompt",
+      "label": "Edit instruction",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "krea2/"
+    },
+    {
+      "key": "images",
+      "label": "Images (scene + subject ref)",
+      "type": "images",
+      "target": "job",
+      "max": 2
+    },
+    {
+      "key": "enhance",
+      "label": "Enhancer QwenVL (off when using wildcards)",
+      "type": "bool",
+      "target": "job",
+      "default": false
+    },
+    {
+      "key": "vl_preset",
+      "label": "Enhancer preset",
+      "type": "select",
+      "target": "job",
+      "default": "KREA › Edit",
+      "options": [
+        "KREA › Edit"
+      ],
+      "parent": "enhance"
+    },
+    {
+      "key": "image_size",
+      "label": "Image size",
+      "type": "select",
+      "target": "job",
+      "default": "1344x768",
+      "options": [
+        "1024x1024",
+        "1152x1152",
+        "1344x1344",
+        "2048x2048",
+        "1344x768",
+        "1536x864",
+        "1920x1088",
+        "2048x1152",
+        "1152x864",
+        "1440x1088",
+        "2048x1536",
+        "768x1344",
+        "864x1536",
+        "1088x1920",
+        "1152x2048",
+        "864x1152",
+        "1088x1440",
+        "1536x2048",
+        "768x1152",
+        "832x1248",
+        "1344x2016",
+        "1152x768",
+        "1248x832",
+        "2016x1344",
+        "1536x640",
+        "2016x864",
+        "2528x1088",
+        "640x1536",
+        "1280x720",
+        "720x1280"
+      ]
+    },
+    {
+      "key": "grounding_px",
+      "label": "Encoder resolution",
+      "type": "select",
+      "target": "job",
+      "default": "768",
+      "options": [
+        "512",
+        "768",
+        "1024",
+        "1536"
+      ]
+    },
+    {
+      "key": "163:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 10,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "163:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "euler",
+      "options": [
+        "euler",
+        "euler_ancestral",
+        "lcm",
+        "res_multistep",
+        "res_multistep_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "dpmpp_sde",
+        "uni_pc",
+        "uni_pc_bh2"
+      ]
+    },
+    {
+      "key": "163:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "simple",
+      "options": [
+        "simple",
+        "normal",
+        "karras",
+        "exponential",
+        "sgm_uniform",
+        "beta",
+        "ddim_uniform"
+      ]
+    },
+    {
+      "key": "232:ref_position_a",
+      "label": "Scene ref position",
+      "type": "select",
+      "target": "node",
+      "default": "aligned (trained)",
+      "options": [
+        "aligned (trained)",
+        "beside (right of target)",
+        "bag of features"
+      ]
+    },
+    {
+      "key": "232:ref_position",
+      "label": "Subject ref position",
+      "type": "select",
+      "target": "node",
+      "default": "aligned (trained)",
+      "options": [
+        "aligned (trained)",
+        "beside (right of target)",
+        "bag of features"
+      ]
+    },
+    {
+      "key": "199:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "jpg",
+      "options": [
+        "jpg",
+        "png"
+      ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
+      "key": "edit_lora",
+      "label": "Edit LoRA (identity edit)",
+      "type": "bool",
+      "target": "job",
+      "default": true
+    }
+  ],
+  "endpoint_name": "Qwen Image 2.1",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21"
 }
