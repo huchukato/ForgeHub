@@ -50,7 +50,7 @@ function ratioOf(size: string): string | null {
   return null;
 }
 
-function SizePicker({ value, onChange, options }: { value: string; onChange: (v: string) => void; options?: string[] }) {
+function SizePicker({ value, onChange, options, maxPixels }: { value: string; onChange: (v: string) => void; options?: string[]; maxPixels?: number }) {
   // Meta-driven when the options carry "WxH (ratio)" tags: the grid tiles and the
   // size chips come from the meta, and an "auto…" option renders as the first tile
   // (the model derives the canvas — no size chips for it). Untagged option lists
@@ -66,10 +66,24 @@ function SizePicker({ value, onChange, options }: { value: string; onChange: (v:
     }
   }
   const presets = useMeta ? groups : SIZE_PRESETS;
+  if (maxPixels) {
+    for (const r of Object.keys(presets)) {
+      presets[r] = presets[r].filter((s) => {
+        const m = /^(\d+)x(\d+)/.exec(s);
+        return !m || +m[1] * +m[2] <= maxPixels;
+      });
+      if (!presets[r].length) delete presets[r];
+    }
+  }
   const isAuto = !!autoOpt && value.trim().toLowerCase().startsWith("auto");
   const active = isAuto ? "__auto__" : (useMeta
     ? (tagged.find((o) => o === value)?.match(/\((.+)\)/)?.[1] ?? Object.keys(groups)[0])
     : (ratioOf(value) ?? "1:1"));
+  useEffect(() => {
+    if (!maxPixels) return;
+    const allowed = Object.values(presets).flat();
+    if (allowed.length && !allowed.includes(value)) onChange(allowed[0]);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div>
       <div className="flex flex-wrap gap-1.5">
@@ -134,7 +148,7 @@ function SizePicker({ value, onChange, options }: { value: string; onChange: (v:
 
 // Param keys grouped into sections — everything else falls to "Parameters".
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
-  { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description"] },
+  { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
   { title: "Generation", keys: ["seconds", "config", "seed"] },
   { title: "Sampling", keys: [] },
@@ -302,7 +316,12 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       return <Toggle checked={v !== false} onChange={(nv) => setValue(p.key, nv)} />;
     }
     if (p.key === "image_size") {
-      return <SizePicker value={String(v ?? "1024x1024")} options={p.options} onChange={(nv) => setValue(p.key, nv)} />;
+      const mp = (() => {
+        const fb = p.filtered_by ? String(values[p.filtered_by] ?? "") : "";
+        const m = /([\d.]+)\s*MP/i.exec(fb);
+        return m ? parseFloat(m[1]) * 1.3e6 : undefined;
+      })();
+      return <SizePicker value={String(v ?? "1024x1024")} options={p.options} maxPixels={mp} onChange={(nv) => setValue(p.key, nv)} />;
     }
     if (p.key.endsWith(":resolution") && resRows) {
       const opts = resRows.map(videoLabel);
@@ -316,14 +335,44 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     if (isOnOffSelect(p)) {
       return <Toggle checked={v === "on"} onChange={(nv) => setValue(p.key, nv ? "on" : "off")} />;
     }
-    if (p.type === "select") {
+    if (p.type === "select" && p.segmented) {
       return (
+        <div className="flex overflow-hidden rounded-full border border-border">
+          {(p.options || []).map((o, i) => {
+            const sel = String(v ?? "") === o;
+            return (
+              <button
+                key={o}
+                type="button"
+                onClick={() => setValue(p.key, o)}
+                className={`flex-1 px-3 py-2 text-[12px] font-semibold uppercase tracking-wide transition-colors ${
+                  sel ? "bg-accent text-white" : "bg-bg-elev text-muted hover:text-text"
+                } ${i > 0 ? "border-l border-border" : ""}`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+    if (p.type === "select") {
+      const scaleHint = (() => {
+        if (!p.key.endsWith(":scale_by")) return null;
+        const s = parseFloat(String(v ?? ""));
+        const m = /^(\d+)x(\d+)/.exec(String(values["image_size"] ?? ""));
+        return Number.isFinite(s) && m ? `→ ${Math.round(+m[1] * s)}×${Math.round(+m[2] * s)} final` : null;
+      })();
+      return (
+        <>
         <Select value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)}>
           {(p.options || []).map((o) => {
             const tag = /^\[[^\]]*\]\s*-\s*/.test(o) ? o.replace(/\s*-.*$/, "") : o;
             return <option key={o} value={o} title={o}>{tag}</option>;
           })}
         </Select>
+        {scaleHint && <div className="mt-1 text-[11px] text-muted">{scaleHint}</div>}
+        </>
       );
     }
     if (p.type === "int" || p.type === "float") {
@@ -357,13 +406,30 @@ export default function RecipeForm({ client, parameters, values, setValue, image
           </div>
         );
       }
-      return (
+      const num = (
         <TextInput
           type="number"
           value={v === undefined || v === null ? "" : String(v)}
           onChange={(e) => setValue(p.key, p.type === "int" ? parseInt(e.target.value || "0", 10) : parseFloat(e.target.value || "0"))}
         />
       );
+      if (p.type === "float" && p.min !== undefined && p.max !== undefined) {
+        return (
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min={p.min}
+              max={p.max}
+              step={p.step ?? 0.05}
+              value={Number(v ?? p.min)}
+              onChange={(e) => setValue(p.key, parseFloat(e.target.value))}
+              className="w-full accent-accent"
+            />
+            <div className="w-16 shrink-0">{num}</div>
+          </div>
+        );
+      }
+      return num;
     }
     if (p.type === "video") {
       const fname = String(v ?? "");
@@ -462,7 +528,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       s.keys.includes(p.key) ||
       (s.title === "Prompt" && p.key.endsWith(":mode")) ||
       (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag")) ||
-      (s.title === "Sampling" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg"].some((w) => p.key.endsWith(w)))),
+      (s.title === "Sampling" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w)))),
   })).filter((s) => s.params.length > 0);
   const sectioned = new Set(sections.flatMap((s) => s.params.map((p) => p.key)));
   const rest = parameters.filter((p) => !sectioned.has(p.key));

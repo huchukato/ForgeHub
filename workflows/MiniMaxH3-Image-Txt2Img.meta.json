@@ -100,7 +100,8 @@
       "options": [
         "jpg",
         "png"
-      ]
+      ],
+      "segmented": true
     },
     {
       "key": "23:7:steps",

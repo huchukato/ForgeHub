@@ -111,18 +111,20 @@
         "640x1536",
         "1280x720",
         "720x1280"
-      ]
+      ],
+      "filtered_by": "size_tier"
     },
     {
-      "key": "resolution",
-      "label": "Encoder resolution",
+      "key": "size_tier",
+      "label": "Size tier",
       "type": "select",
-      "target": "job",
-      "default": "1024",
+      "target": "ui",
+      "default": "2MP",
       "options": [
-        "1024",
-        "1536",
-        "2048"
+        "1MP",
+        "1.5MP",
+        "2MP",
+        "4MP"
       ]
     },
     {
@@ -137,7 +139,10 @@
       "label": "Detailer LoRA strength (0 = off)",
       "type": "float",
       "target": "node",
-      "default": 0.7
+      "default": 0.7,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     {
       "key": "526:SaveImageState.format",
@@ -148,7 +153,8 @@
       "options": [
         "jpg",
         "png"
-      ]
+      ],
+      "segmented": true
     }
   ],
   "endpoint_name": "Qwen Image 2.1",

@@ -59,7 +59,8 @@
       "options": [
         "png",
         "jpeg"
-      ]
+      ],
+      "segmented": true
     }
   ],
   "price_hint": "$0.0875 / $0.13 / $0.175 (1k/2k/4k)",

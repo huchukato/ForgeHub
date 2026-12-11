@@ -608,6 +608,8 @@ def _split_parameters(request: ExecuteRequest, meta: WorkflowMeta) -> tuple[dict
     prepends = {p.get("key") for p in meta.parameters if isinstance(p, dict) and p.get("prepend")}
     for key, value in request.parameters.items():
         target = targets.get(key)
+        if target == "ui":
+            continue
         if target == "job":
             job_params[key] = value
         elif target == "prompt":
@@ -810,8 +812,11 @@ async def execute(request: ExecuteRequest) -> ExecuteResponse:
             m = re.match(r"^(\d+)x(\d+)", str(job_params.pop(p["key"])))
             if m:
                 job_params.update(dict(zip(p["splits"], (int(g) for g in m.groups()))))
-        if p.get("cast") == "int" and job_params.get(p.get("key")) is not None:
-            job_params[p["key"]] = int(job_params[p["key"]])
+        if p.get("cast") in ("int", "float"):
+            caster = {"int": int, "float": float}[p["cast"]]
+            for bucket in (job_params, node_params):
+                if bucket.get(p.get("key")) is not None:
+                    bucket[p["key"]] = caster(bucket[p["key"]])
     bypass = [
         nid for group, ids in meta.bypass_groups.items()
         if str(job_params.pop(f"enable_{group}", "on")).lower() in ("off", "false", "0")

@@ -67,7 +67,8 @@
       "options": [
         "png",
         "jpeg"
-      ]
+      ],
+      "segmented": true
     }
   ],
   "price_hint": "$0.02/megapixel",

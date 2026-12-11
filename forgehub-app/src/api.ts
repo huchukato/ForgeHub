@@ -4,10 +4,14 @@ export interface WorkflowParam {
   type?: string; // text | int | float | select | images | video
   target?: string; // "job" | "node:<id>:<widget>"
   options?: string[];
+  min?: number;
   max?: number;
+  step?: number;
   default?: unknown;
   wildcard_prefix?: string;
   parent?: string;
+  filtered_by?: string;
+  segmented?: boolean;
 }
 
 export interface Workflow {

@@ -46,18 +46,6 @@
       "wildcard_prefix": "pmp/"
     },
     {
-      "key": "82:mode",
-      "label": "Wildcard mode",
-      "type": "select",
-      "target": "node",
-      "default": "populate",
-      "options": [
-        "populate",
-        "fixed",
-        "reproduce"
-      ]
-    },
-    {
       "key": "82:base_model",
       "label": "Wildcard preset",
       "type": "select",
@@ -147,28 +135,15 @@
       ]
     },
     {
-      "key": "92:152:percent",
-      "label": "Hires rescale % (50 = 2x netto)",
-      "type": "int",
-      "parent": "enable_hires",
-      "target": "node",
-      "default": 50
-    },
-    {
       "key": "92:153:denoise",
       "label": "Hires refine denoise",
       "type": "float",
       "parent": "enable_hires",
       "target": "node",
-      "default": 0.4
-    },
-    {
-      "key": "92:153:steps",
-      "label": "Hires refine steps",
-      "type": "int",
-      "parent": "enable_hires",
-      "target": "node",
-      "default": 12
+      "default": 0.4,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     {
       "key": "92:135:denoise",
@@ -176,23 +151,10 @@
       "type": "float",
       "parent": "enable_facedet",
       "target": "node",
-      "default": 0.35
-    },
-    {
-      "key": "92:135:steps",
-      "label": "Detailer steps",
-      "type": "int",
-      "parent": "enable_facedet",
-      "target": "node",
-      "default": 20
-    },
-    {
-      "key": "92:133:bbox_threshold",
-      "label": "Face detect threshold",
-      "type": "float",
-      "parent": "enable_facedet",
-      "target": "node",
-      "default": 0.5
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     {
       "key": "seed",
@@ -210,7 +172,8 @@
       "options": [
         "jpg",
         "png"
-      ]
+      ],
+      "segmented": true
     }
   ],
   "endpoint_name": "Qwen Image 2.1",
