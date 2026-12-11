@@ -175,35 +175,6 @@
    "type": "bool",
    "target": "job",
    "default": true
-  },
-  {
-   "key": "edit_lora_strength",
-   "label": "Edit LoRA strength",
-   "type": "float",
-   "target": "job",
-   "default": 1.0,
-   "min": 0.0,
-   "max": 2.0,
-   "step": 0.05,
-   "parent": "edit_lora"
-  },
-  {
-   "key": "207:enabled",
-   "label": "Krea enhancer",
-   "type": "bool",
-   "target": "node",
-   "default": true
-  },
-  {
-   "key": "207:strength",
-   "label": "Krea enhancer strength",
-   "type": "float",
-   "target": "node",
-   "default": 0.1,
-   "min": 0.0,
-   "max": 1.0,
-   "step": 0.05,
-   "parent": "207:enabled"
   }
  ],
  "endpoint_name": "Qwen Image 2.1",
