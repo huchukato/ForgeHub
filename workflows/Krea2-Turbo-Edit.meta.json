@@ -139,41 +139,6 @@
       ]
     },
     {
-      "key": "232:ref_position_a",
-      "label": "Scene ref position",
-      "type": "select",
-      "target": "node",
-      "default": "aligned (trained)",
-      "options": [
-        "aligned (trained)",
-        "beside (right of target)",
-        "bag of features"
-      ]
-    },
-    {
-      "key": "232:ref_position",
-      "label": "Subject ref position",
-      "type": "select",
-      "target": "node",
-      "default": "aligned (trained)",
-      "options": [
-        "aligned (trained)",
-        "beside (right of target)",
-        "bag of features"
-      ]
-    },
-    {
-      "key": "199:SaveImageState.format",
-      "label": "Output format",
-      "type": "select",
-      "target": "node",
-      "default": "jpg",
-      "options": [
-        "jpg",
-        "png"
-      ]
-    },
-    {
       "key": "seed",
       "label": "Seed",
       "type": "int",
@@ -186,6 +151,28 @@
       "type": "bool",
       "target": "job",
       "default": true
+    },
+    {
+      "key": "edit_lora_strength",
+      "label": "Edit LoRA strength",
+      "type": "float",
+      "target": "job",
+      "default": 1.0,
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "parent": "edit_lora"
+    },
+    {
+      "key": "199:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "jpg",
+      "options": [
+        "jpg",
+        "png"
+      ]
     }
   ],
   "endpoint_name": "Qwen Image 2.1",
