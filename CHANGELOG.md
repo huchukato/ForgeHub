@@ -3,6 +3,23 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.8] — 2026-12-17
+
+### Added
+- **Output format pill selector** — jpg/png now a segmented JPG|PNG control on every image recipe (was a dropdown).
+- **Float sliders** — params with min/max ranges (denoise, LoRA strengths, bbox threshold) render as slider + numeric input.
+- **Size tier picker on Qwen recipes** — 1MP/1.5MP/2MP/4MP selector filters the resolution chips to supported buckets; auto-snaps the current size if out of tier.
+- **Krea scale control** — T2I exposes the hires `scale_by` (1/1.25/1.5/2) with a live "→ WxH final" hint; image size chips trimmed to ~1MP training buckets.
+- **Krea style tag** — `style_tag` dropdown exposed on Krea 2 T2I (QwenVL enhancer directive, shown when the enhancer is on).
+
+### Changed
+- **Denoise joins Sampling** — `:denoise` params (Krea refine, Pony hires/detailer) group with the sampling controls.
+- **Wildcard preset moves to Prompt section** on PimpMyPony.
+- **Pony form trimmed** — 19 → 13 params (detailer/hires steps, bbox threshold, rescale %, wildcard mode stay at workflow defaults).
+
+### Fixed
+- Recipe form card could cut off the last parameters (output format unreachable without scroll on long forms).
+
 ## [0.3.7] — 2026-12-13
 
 ### Added
