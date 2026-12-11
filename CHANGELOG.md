@@ -3,6 +3,18 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.6] — 2026-12-11
+
+### Added
+- **Diffusion-model picker on MiniMax H3 recipes** — same panel UX as checkpoints: pick any unet on the volume, download via HF URL, delete. The selection is written on every `unet_name` input after the worker's config preset, so it always wins (requires runpod-minimax-h3 v1.1.20).
+- **Sampling section on MiniMax H3 recipes** — steps / sampler / scheduler editable per recipe; defaults match each recipe's effective preset (euler/beta/8 on video, euler/simple/6 on image).
+
+### Changed
+- **Node params now beat worker presets** — `params` are re-sent raw to the worker and re-applied after its config preset pass (previously a preset silently overwrote user choices on KSamplerSelect/BasicScheduler nodes).
+- **Model panels moved up** — Checkpoint / Diffusion model / LoRA cards now sit right after Generation, before parameters.
+- **LoRA panel** — radio-dot row selection matching the checkpoint panel; garage browse removed (garage stays a Discord-members link).
+- **Delete robustness** — the checkpoint trash is guarded while a delete is in flight, and workers now treat deleting an absent file as `already_gone` instead of an error (requires qwen21 v1.0.24 / mmh3 v1.1.20 / ltx v1.0.14).
+
 ## [0.3.5] — 2026-12-11
 
 ### Fixed

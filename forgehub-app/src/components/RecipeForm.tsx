@@ -1,5 +1,5 @@
 import { ChevronRight, Film, History, ImagePlus, Music, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { ForgeHubClient, OutputMetaEntry, WorkflowParam } from "../api";
 import LoraPanel, { type LoraPick } from "./LoraPanel";
 import CheckpointPanel from "./CheckpointPanel";
@@ -137,6 +137,7 @@ const SECTIONS: Array<{ title: string; keys: string[] }> = [
   { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
   { title: "Generation", keys: ["seconds", "config", "seed"] },
+  { title: "Sampling", keys: [] },
   { title: "Post-processing", keys: ["upscale", "upscale_model", "upscale_target", "rife"] },
 ];
 
@@ -169,9 +170,10 @@ interface Props {
   workflowId?: string;
   lorasEnabled?: boolean;
   ckptEnabled?: boolean;
+  dmEnabled?: boolean;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -459,10 +461,68 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     params: parameters.filter((p) =>
       s.keys.includes(p.key) ||
       (s.title === "Prompt" && p.key.endsWith(":mode")) ||
-      (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag"))),
+      (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag")) ||
+      (s.title === "Sampling" && [":steps", ":sampler_name", ":scheduler"].some((w) => p.key.endsWith(w)))),
   })).filter((s) => s.params.length > 0);
   const sectioned = new Set(sections.flatMap((s) => s.params.map((p) => p.key)));
   const rest = parameters.filter((p) => !sectioned.has(p.key));
+  const hasGeneration = sections.some((s) => s.title === "Generation");
+
+  // Model pickers sit right after Generation — the base model is chosen
+  // before tweaking parameters, not at the bottom of the form.
+  const modelPanels = workflowId ? (
+    <>
+      {ckptEnabled && (
+        <Card>
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
+            Checkpoint
+          </div>
+          <CheckpointPanel
+            client={client}
+            workflowId={workflowId}
+            value={(values.checkpoint as string) ?? ""}
+            onChange={(v) => setValue("checkpoint", v)}
+            onError={onError}
+          />
+        </Card>
+      )}
+      {dmEnabled && (
+        <Card>
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
+            Diffusion model
+          </div>
+          <CheckpointPanel
+            client={client}
+            workflowId={workflowId}
+            value={(values.diffusion_model as string) ?? ""}
+            onChange={(v) => setValue("diffusion_model", v)}
+            onError={onError}
+            title="Diffusion model"
+            opPrefix="dm"
+            listKey="diffusion_models"
+            emptyLabel="No diffusion models on the volume yet — add one below."
+          />
+        </Card>
+      )}
+      {lorasEnabled && (
+        <Card>
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
+            LoRA
+          </div>
+          <LoraPanel
+            client={client}
+            workflowId={workflowId}
+            value={(values.loras as LoraPick[]) ?? []}
+            onChange={(v) => setValue("loras", v)}
+            onError={onError}
+          />
+        </Card>
+      )}
+    </>
+  ) : null;
 
   // Tuning params declared with "parent": "<toggleKey>" appear only while that
   // toggle is "on", in a compact two-column panel under the toggle row.
@@ -538,7 +598,8 @@ export default function RecipeForm({ client, parameters, values, setValue, image
   return (
     <div className="space-y-4">
       {sections.map((s) => (
-        <Card key={s.title}>
+        <Fragment key={s.title}>
+        <Card>
           <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
             {SEC_TITLES[s.title] ? String(t[SEC_TITLES[s.title]]) : s.title}
@@ -638,6 +699,8 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             </div>
           )}
         </Card>
+        {s.title === "Generation" && modelPanels}
+        </Fragment>
       ))}
       {rest.length > 0 && (
         <Card>
@@ -648,36 +711,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
           <div className="space-y-3">{renderRows(rest)}</div>
         </Card>
       )}
-      {ckptEnabled && workflowId && (
-        <Card>
-          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
-            Checkpoint
-          </div>
-          <CheckpointPanel
-            client={client}
-            workflowId={workflowId}
-            value={(values.checkpoint as string) ?? ""}
-            onChange={(v) => setValue("checkpoint", v)}
-            onError={onError}
-          />
-        </Card>
-      )}
-      {lorasEnabled && workflowId && (
-        <Card>
-          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            <span className="h-3 w-[3px] rounded-full bg-gradient-to-b from-accent to-magenta" />
-            LoRA
-          </div>
-          <LoraPanel
-            client={client}
-            workflowId={workflowId}
-            value={(values.loras as LoraPick[]) ?? []}
-            onChange={(v) => setValue("loras", v)}
-            onError={onError}
-          />
-        </Card>
-      )}
+      {!hasGeneration && modelPanels}
       {parameters.length === 0 && (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-[12px] text-muted">
           {t.noParams}

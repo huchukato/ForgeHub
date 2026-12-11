@@ -101,9 +101,52 @@
         "jpg",
         "png"
       ]
+    },
+    {
+      "key": "23:7:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 6
+    },
+    {
+      "key": "23:7:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "euler",
+      "options": [
+        "euler",
+        "euler_ancestral",
+        "lcm",
+        "res_multistep",
+        "res_multistep_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "dpmpp_sde",
+        "uni_pc",
+        "uni_pc_bh2"
+      ]
+    },
+    {
+      "key": "23:7:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "simple",
+      "options": [
+        "simple",
+        "normal",
+        "karras",
+        "exponential",
+        "sgm_uniform",
+        "beta",
+        "ddim_uniform"
+      ]
     }
   ],
   "endpoint_name": "MiniMax H3",
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
-  "loras": true
+  "loras": true,
+  "diffusion_models": true
 }

@@ -302,7 +302,7 @@
   },
   "105:9": {
     "inputs": {
-      "scheduler": "simple",
+      "scheduler": "beta",
       "steps": 8,
       "denoise": 1,
       "model": [

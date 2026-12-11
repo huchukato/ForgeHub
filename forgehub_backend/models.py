@@ -37,6 +37,7 @@ class WorkflowMeta(BaseModel):
     bypass_groups: dict[str, list[str]] = Field(default_factory=dict)  # group name → node ids removed when enable_<name>="off"
     loras: bool = False  # workflow supports the LoRA panel (worker exposes lora_* ops)
     checkpoints: bool = False  # workflow supports the checkpoint picker (worker exposes ckpt_* ops)
+    diffusion_models: bool = False  # workflow supports the diffusion-model picker (worker exposes dm_* ops)
 
 
 class WorkflowListResponse(BaseModel):

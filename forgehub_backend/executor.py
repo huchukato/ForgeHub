@@ -165,6 +165,11 @@ class RunPodServerlessBackend:
                 patched = _bypass_nodes(patched, bypass_ids)
             if patched:
                 payload["prompt_graph"] = patched
+            # Re-send node params raw: the worker re-applies them AFTER its
+            # preset pass, so user values beat baked/preset ones (e.g. MMH3
+            # config presets rewrite sampler/steps by class_type).
+            if graph_params:
+                payload["params"] = {**(payload.get("params") or {}), **graph_params}
         for media_key in ("images", "image", "video", "audio"):
             if payload.get(media_key):
                 v = payload[media_key]

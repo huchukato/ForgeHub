@@ -51,9 +51,11 @@ async def test_serverless_queue_builds_payload():
     payload = backend.client.payloads[0]
     assert payload["workflow"] == "wf.json"
     assert payload["prompt"] == "a cat"
-    # Graph params are baked into prompt_graph; job-level params pass through.
+    # Graph params are baked into prompt_graph AND re-sent raw — the worker
+    # re-applies them post-preset so they beat config defaults; job-level
+    # params pass through merged with them.
     assert payload["prompt_graph"]["37"]["inputs"]["seed"] == 42
-    assert payload["params"] == {"1:steps": 8}
+    assert payload["params"] == {"1:steps": 8, "37:seed": 42}
 
 
 @pytest.mark.asyncio

@@ -284,7 +284,7 @@
   "105:9": {
     "inputs": {
       "scheduler": "beta",
-      "steps": 6,
+      "steps": 8,
       "denoise": 1,
       "model": [
         "105:255",

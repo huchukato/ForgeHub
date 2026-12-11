@@ -27,6 +27,7 @@ export interface Workflow {
   hub_url?: string;
   loras?: boolean;
   checkpoints?: boolean;
+  diffusion_models?: boolean;
 }
 
 export interface HubUpdate {
@@ -349,6 +350,16 @@ export class ForgeHubClient {
     payload: { op: string } & Record<string, unknown>
   ): Promise<T> {
     return this.request<T>("/runpod/checkpoints", {
+      method: "POST",
+      body: JSON.stringify({ workflow_id: workflowId, ...payload }),
+    });
+  }
+
+  async dmOp<T = Record<string, unknown>>(
+    workflowId: string,
+    payload: { op: string } & Record<string, unknown>
+  ): Promise<T> {
+    return this.request<T>("/runpod/diffusion-models", {
       method: "POST",
       body: JSON.stringify({ workflow_id: workflowId, ...payload }),
     });
