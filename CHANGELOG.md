@@ -21,6 +21,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - Recipe form card could cut off the last parameters (output format unreachable without scroll on long forms).
 - on/off toggles were wrongly packed into the compact two-column row — a toggle with children (e.g. Pony hires fix) lost its sub-params panel.
 - Number inputs inside sliders showed native spin arrows covering the digits.
+- Size tier picker applied the filter once and never updated — the global preset table was mutated in place, so chips stayed at the first tier's set.
 
 ## [0.3.7] — 2026-12-13
 

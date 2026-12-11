@@ -65,15 +65,15 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
       if (m) (groups[m[3]] ??= []).push(o);
     }
   }
-  const presets = useMeta ? groups : SIZE_PRESETS;
-  if (maxPixels) {
-    for (const r of Object.keys(presets)) {
-      presets[r] = presets[r].filter((s) => {
-        const m = /^(\d+)x(\d+)/.exec(s);
-        return !m || +m[1] * +m[2] <= maxPixels;
-      });
-      if (!presets[r].length) delete presets[r];
-    }
+  const presets: Record<string, string[]> = {};
+  for (const [r, sizes] of Object.entries(useMeta ? groups : SIZE_PRESETS)) {
+    const filtered = maxPixels
+      ? sizes.filter((s) => {
+          const m = /^(\d+)x(\d+)/.exec(s);
+          return !m || +m[1] * +m[2] <= maxPixels;
+        })
+      : sizes;
+    if (filtered.length) presets[r] = filtered;
   }
   const isAuto = !!autoOpt && value.trim().toLowerCase().startsWith("auto");
   const active = isAuto ? "__auto__" : (useMeta
