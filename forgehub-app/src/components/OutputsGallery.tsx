@@ -1,8 +1,9 @@
-import { Check, Download, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Trash2, X } from "lucide-react";
+import { Check, Download, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
-import type { OutputFile } from "../api";
+import type { ForgehubBridge, OutputFile } from "../api";
 import { useT } from "../i18n";
 import OutputLightbox from "./OutputLightbox";
+import ShareMenu, { shareBridge } from "./ShareMenu";
 
 interface Props {
   outputs: OutputFile[];
@@ -50,6 +51,8 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchDeleting, setBatchDeleting] = useState(false);
   const [batchDownloading, setBatchDownloading] = useState(false);
+  const [share, setShare] = useState<{ o: OutputFile; anchor: DOMRect } | null>(null);
+  const bridge = shareBridge() as ForgehubBridge | undefined;
 
   const visible = filter === "all" ? outputs : outputs.filter((o) => kindOf(o) === filter);
 
@@ -213,6 +216,12 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
           >
             <button
               onClick={() => (selecting ? toggleSelect(o) : setLightbox(o))}
+              draggable={Boolean(o.path && bridge?.startDrag)}
+              onDragStart={(e) => {
+                if (!o.path || !bridge?.startDrag) return;
+                e.preventDefault();
+                bridge.startDrag(o.path);
+              }}
               className="block h-full w-full"
             >
               {o.thumb ? (
@@ -311,6 +320,18 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
                     <ImageDown size={11} />
                   </button>
                 )}
+                {o.path && bridge?.startDrag && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShare({ o, anchor: e.currentTarget.getBoundingClientRect() });
+                    }}
+                    className="pointer-events-auto rounded-md bg-black/60 p-1 text-white/80 backdrop-blur-sm transition-colors hover:text-accent"
+                    title={t.shareTip}
+                  >
+                    <Share2 size={11} />
+                  </button>
+                )}
                 <a
                   href={o.url}
                   download={o.filename}
@@ -396,6 +417,8 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
         onUseAudioInEditor={onUseAudioInEditor}
         onRestoreEditorProject={onRestoreEditorProject}
       />
+
+      {share && <ShareMenu output={share.o} anchor={share.anchor} onClose={() => setShare(null)} />}
     </div>
   );
 }

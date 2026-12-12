@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, shell } from "electron";
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, shell } from "electron";
 import { ChildProcess, spawn, spawnSync } from "child_process";
 import { autoUpdater } from "electron-updater";
 import fs from "fs";
@@ -265,6 +265,28 @@ ipcMain.handle("update:install", (_e, args?: { newApp?: string }) => {
 });
 ipcMain.on("update:open", (_e, url) => {
   if (typeof url === "string" && url.startsWith("https://")) shell.openExternal(url);
+});
+ipcMain.on("share:drag", (e, args?: { path?: string }) => {
+  const p = args?.path;
+  if (typeof p !== "string" || !fs.existsSync(p)) return;
+  let icon = nativeImage.createFromPath(p);
+  icon = icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 96 });
+  e.sender.startDrag({ file: p, icon });
+});
+ipcMain.handle("share:copyImage", async (_e, args?: { path?: string }) => {
+  const p = args?.path;
+  if (typeof p !== "string" || !fs.existsSync(p)) return false;
+  const img = nativeImage.createFromPath(p);
+  if (img.isEmpty()) return false;
+  const png = img.toPNG();
+  const ab = png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength) as ArrayBuffer;
+  await clipboard.write([
+    new ClipboardItem({ "image/png": new Blob([ab], { type: "image/png" }) }),
+  ]);
+  return true;
+});
+ipcMain.on("share:reveal", (_e, args?: { path?: string }) => {
+  if (typeof args?.path === "string" && fs.existsSync(args.path)) shell.showItemInFolder(args.path);
 });
 ipcMain.handle("pick-book", async () => {
   const res = await dialog.showOpenDialog({

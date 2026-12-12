@@ -1,8 +1,9 @@
-import { Camera, ChevronLeft, ChevronRight, Download, Film, ImageDown, Music, Music2, Scissors, SkipForward, Trash2, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Download, Film, ImageDown, Music, Music2, Scissors, Share2, SkipForward, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { OutputFile } from "../api";
+import type { ForgehubBridge, OutputFile } from "../api";
 import { useT } from "../i18n";
+import ShareMenu, { shareBridge } from "./ShareMenu";
 
 interface Props {
   output: OutputFile | null;
@@ -72,6 +73,8 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
   const t = useT();
   const [capturing, setCapturing] = useState<"current" | "last" | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [shareAnchor, setShareAnchor] = useState<DOMRect | null>(null);
+  const shareBr = shareBridge() as ForgehubBridge | undefined;
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
   const [cost, setCost] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -382,6 +385,17 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
               {t.editorRestoreFromMeta}
             </button>
           )}
+          {output.path && shareBr?.startDrag && (
+            <button
+              type="button"
+              onClick={(e) => setShareAnchor(e.currentTarget.getBoundingClientRect())}
+              title={t.shareTip}
+              className="flex items-center gap-2 rounded-lg border border-border bg-bg-elev px-3 py-2 font-medium text-text transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <Share2 size={15} />
+              {t.share}
+            </button>
+          )}
           <a
             href={output.url}
             download={output.filename}
@@ -401,6 +415,7 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
             </button>
           )}
         </div>
+        {shareAnchor && <ShareMenu output={output} anchor={shareAnchor} onClose={() => setShareAnchor(null)} />}
       </div>
     </div>,
     document.body,

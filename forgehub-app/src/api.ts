@@ -66,6 +66,9 @@ export interface ForgehubBridge {
   installUpdate?: (newApp?: string) => Promise<void>;
   onUpdateEvent?: (cb: (e: { type: string; percent?: number; error?: string }) => void) => () => void;
   openExternal?: (url: string) => void;
+  startDrag?: (path: string) => void;
+  copyImageToClipboard?: (path: string) => Promise<boolean>;
+  revealPath?: (path: string) => void;
   getPathForFile?: (file: File) => string;
   pickBook?: () => Promise<string>;
 }
@@ -210,6 +213,7 @@ export interface OutputFile {
   subfolder: string;
   type: string;
   url: string;
+  path?: string; // absolute path on the backend host — enables native share actions on desktop
   remote_url?: string; // original PE URL — reusable as chained input (~7d expiry)
   cost_usd?: number; // billed cost of the job that produced this file, when known
   thumb?: string;

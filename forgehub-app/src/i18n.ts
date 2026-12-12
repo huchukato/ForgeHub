@@ -252,6 +252,14 @@ export interface Translations {
   deselectAll: string;
   download: string;
   downloadZip: string;
+  share: string;
+  shareCopyImage: string;
+  sharePasteHint: string;
+  sharePostX: string;
+  shareShowInFolder: string;
+  shareTip: string;
+  sizePortrait: string;
+  sizeLandscape: string;
   cancel: string;
   close: string;
   modeWorkflows: string;
@@ -671,6 +679,14 @@ export const translations: Record<Language, Translations> = {
     deselectAll: "Deselect all",
     download: "Download",
     downloadZip: "Download as .zip",
+    share: "Share",
+    shareCopyImage: "Copy image",
+    sharePasteHint: "Copied — paste with {key} in the composer",
+    sharePostX: "Post on X",
+    shareShowInFolder: "Show in folder",
+    shareTip: "Drag the thumbnail into a browser to share, or pick an action",
+    sizePortrait: "Portrait",
+    sizeLandscape: "Landscape",
     cancel: "Cancel",
     close: "Close",
     modeWorkflows: "Workflows",
@@ -1085,6 +1101,14 @@ export const translations: Record<Language, Translations> = {
     selectAll: "Seleziona tutto",
     deselectAll: "Deseleziona tutto",
     download: "Scarica",
+    share: "Condividi",
+    shareCopyImage: "Copia immagine",
+    sharePasteHint: "Copiata — incolla con {key} nel post",
+    sharePostX: "Pubblica su X",
+    shareShowInFolder: "Mostra nella cartella",
+    shareTip: "Trascina la miniatura nel browser per condividere, o scegli un'azione",
+    sizePortrait: "Verticale",
+    sizeLandscape: "Orizzontale",
     downloadZip: "Scarica come .zip",
     cancel: "Annulla",
     close: "Chiudi",
@@ -1500,6 +1524,14 @@ export const translations: Record<Language, Translations> = {
     selectAll: "Seleccionar todo",
     deselectAll: "Deseleccionar todo",
     download: "Descargar",
+    share: "Compartir",
+    shareCopyImage: "Copiar imagen",
+    sharePasteHint: "Copiada — pega con {key} en el post",
+    sharePostX: "Publicar en X",
+    shareShowInFolder: "Mostrar en la carpeta",
+    shareTip: "Arrastra la miniatura al navegador para compartir, o elige una acción",
+    sizePortrait: "Vertical",
+    sizeLandscape: "Horizontal",
     downloadZip: "Descargar como .zip",
     cancel: "Cancelar",
     close: "Cerrar",

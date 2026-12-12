@@ -3,6 +3,16 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.9] — 2026-12-21
+
+### Added
+- **Share outputs** — thumbnails in the Outputs gallery are draggable: drop the file straight into a browser composer (Instagram post/story, X, TikTok, WhatsApp, Telegram, Discord). A Share button on thumbs and in the lightbox opens a menu with Copy image (to clipboard for pasting), Post on X (prefilled "Made with ForgeHub" + link to the latest release), and Show in folder. A paste hint is shown after copying.
+- **Orientation filters** — Portrait / Landscape pills above the size picker narrow the aspect-ratio grid to the matching set (computed per workflow).
+
+### Changed
+- **LoRA strength is a slider** on MiniMax H3 recipes (0–2, step 0.1).
+- Settings/wizard RunPod links point straight to the right console tab (`?tab=api-key` / `?tab=s3-api-key`).
+
 ## [0.3.8] — 2026-12-17
 
 ### Added

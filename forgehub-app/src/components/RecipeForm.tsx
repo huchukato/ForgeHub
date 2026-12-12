@@ -1,4 +1,4 @@
-import { ChevronRight, Film, History, ImagePlus, Music, Sparkles, X } from "lucide-react";
+import { ChevronRight, Film, History, ImagePlus, Music, Smartphone, Sparkles, Tv, X } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ForgeHubClient, OutputMetaEntry, WorkflowParam } from "../api";
 import LoraPanel, { type LoraPick } from "./LoraPanel";
@@ -50,7 +50,14 @@ function ratioOf(size: string): string | null {
   return null;
 }
 
+// Orientation filters: narrow the tile grid to portrait or landscape ratios.
+const ORIENT_PRESETS: { label: keyof Translations; icon: React.ReactNode; match: (w: number, h: number) => boolean }[] = [
+  { label: "sizePortrait", icon: <Smartphone size={11} />, match: (w, h) => h > w },
+  { label: "sizeLandscape", icon: <Tv size={11} />, match: (w, h) => w > h },
+];
+
 function SizePicker({ value, onChange, options, maxPixels }: { value: string; onChange: (v: string) => void; options?: string[]; maxPixels?: number }) {
+  const t = useT();
   // Meta-driven when the options carry "WxH (ratio)" tags: the grid tiles and the
   // size chips come from the meta, and an "auto…" option renders as the first tile
   // (the model derives the canvas — no size chips for it). Untagged option lists
@@ -79,6 +86,13 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
   const active = isAuto ? "__auto__" : (useMeta
     ? (tagged.find((o) => o === value)?.match(/\((.+)\)/)?.[1] ?? Object.keys(groups)[0])
     : (ratioOf(value) ?? "1:1"));
+  const [orient, setOrient] = useState<number | null>(null);
+  const orientMatch = orient !== null ? ORIENT_PRESETS[orient].match : null;
+  const ratioFits = (r: string) => {
+    const [w, h] = r.split(":").map(Number);
+    return !orientMatch || orientMatch(w, h);
+  };
+  const visibleRatios = Object.keys(presets).filter(ratioFits);
   useEffect(() => {
     if (!maxPixels) return;
     const allowed = Object.values(presets).flat();
@@ -86,6 +100,34 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
   }); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div>
+      <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+        {ORIENT_PRESETS.map((s, i) => {
+          const allowed = Object.keys(presets).filter((r) => {
+            const [w, h] = r.split(":").map(Number);
+            return s.match(w, h);
+          });
+          const on = orient === i;
+          return (
+            <button
+              key={s.label}
+              type="button"
+              disabled={!allowed.length}
+              onClick={() => {
+                setOrient(on ? null : i);
+                if (!on && !isAuto && !allowed.includes(active)) onChange(presets[allowed[0]][0]);
+              }}
+              className={`flex items-center gap-1 rounded-md border px-2 py-0.5 text-[9px] font-semibold transition-colors disabled:opacity-40 ${
+                on
+                  ? "border-accent/60 bg-accent/10 text-accent"
+                  : "border-border bg-bg-elev text-muted hover:border-accent/50 hover:text-accent"
+              }`}
+            >
+              {s.icon}
+              {t[s.label] as string}
+            </button>
+          );
+        })}
+      </div>
       <div className="flex flex-wrap gap-1.5">
         {autoOpt && (
           <button
@@ -101,7 +143,7 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
             <span className="text-[10px] font-semibold">Auto</span>
           </button>
         )}
-        {Object.keys(presets).map((ratio) => {
+        {visibleRatios.map((ratio) => {
           const [rw, rh] = ratio.split(":").map(Number);
           const sel = ratio === active;
           return (

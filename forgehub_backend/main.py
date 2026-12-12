@@ -902,6 +902,7 @@ async def list_outputs():
             "subfolder": str(rel.parent) if str(rel.parent) != "." else "",
             "type": "output",
             "url": f"/outputs/{quote(p.name)}" + (f"?subfolder={rel.parent}" if str(rel.parent) != "." else ""),
+            "path": str(p),
             "size": p.stat().st_size,
             "mtime": p.stat().st_mtime,
             "has_editor_project": is_vid and find_project_path_for(p) is not None,

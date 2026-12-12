@@ -14,6 +14,9 @@ contextBridge.exposeInMainWorld("forgehub", {
     return () => ipcRenderer.removeListener("update:event", listener);
   },
   openExternal: (url: string) => ipcRenderer.send("update:open", url),
+  startDrag: (path: string) => ipcRenderer.send("share:drag", { path }),
+  copyImageToClipboard: (path: string) => ipcRenderer.invoke("share:copyImage", { path }),
+  revealPath: (path: string) => ipcRenderer.send("share:reveal", { path }),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   pickBook: () => ipcRenderer.invoke("pick-book"),
 });
