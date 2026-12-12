@@ -226,7 +226,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
           className="mb-1 font-mono"
         />
         <div className="mb-3 text-[11px]">
-          <a href="https://console.runpod.io/user/settings" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+          <a href="https://console.runpod.io/user/credentials" target="_blank" rel="noreferrer" className="text-accent hover:underline">
             {t.getApiKey}
           </a>
         </div>
@@ -272,7 +272,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
         </div>
         <div className="mb-3 text-[11px] text-muted">
           {t.s3Hint}{" "}
-          <a href="https://console.runpod.io/user/settings" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+          <a href="https://console.runpod.io/user/credentials?tab=s3-api-key" target="_blank" rel="noreferrer" className="text-accent hover:underline">
             {t.getApiKey}
           </a>
         </div>

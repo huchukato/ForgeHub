@@ -105,7 +105,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               placeholder="rpa_xxxxxxxxxxxxxxxx"
               className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
             />
-            <a href={withReferral("https://console.runpod.io/user/settings")} target="_blank" rel="noreferrer"
+            <a href={withReferral("https://console.runpod.io/user/credentials")} target="_blank" rel="noreferrer"
               className="flex items-center gap-1 text-[11px] text-accent hover:underline">
               <ExternalLink size={11} /> Create your key on console.runpod.io
             </a>
