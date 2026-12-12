@@ -73,7 +73,10 @@
       "label": "LoRA strength",
       "type": "float",
       "target": "job",
-      "default": 1.0
+      "default": 1.0,
+      "min": 0,
+      "max": 2,
+      "step": 0.05
     },
     {
       "key": "seconds",
