@@ -261,6 +261,32 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aspect]);
 
+  // Generic filtered_by: the named param's value ("WxH" dims or "NMP" tier)
+  // sets a pixel budget; options reading as "NMP" above it are hidden.
+  const filteredOptions = (p: WorkflowParam): string[] => {
+    const opts = p.options || [];
+    if (!p.filtered_by) return opts;
+    const src = String(values[p.filtered_by] ?? "");
+    const d = /(\d+)\s*x\s*(\d+)/.exec(src);
+    const m = /([\d.]+)\s*MP/i.exec(src);
+    const maxPx = d ? +d[1] * +d[2] * 1.3 : m ? parseFloat(m[1]) * 1.3e6 : null;
+    if (maxPx === null) return opts;
+    const kept = opts.filter((o) => {
+      const om = /([\d.]+)\s*MP/i.exec(o);
+      return !om || parseFloat(om[1]) * 1e6 <= maxPx;
+    });
+    return kept.length ? kept : opts;
+  };
+
+  useEffect(() => {
+    for (const p of parameters) {
+      if (p.type !== "select" || !p.filtered_by) continue;
+      const opts = filteredOptions(p);
+      const cur = String(values[p.key] ?? "");
+      if (cur && !opts.includes(cur)) setValue(p.key, opts[opts.length - 1]);
+    }
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
   const upload = async (param: WorkflowParam, file: File) => {
     try {
       const res = await client.uploadImage(file);
@@ -408,7 +434,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       return (
         <>
         <Select value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)}>
-          {(p.options || []).map((o) => {
+          {filteredOptions(p).map((o) => {
             const tag = /^\[[^\]]*\]\s*-\s*/.test(o) ? o.replace(/\s*-.*$/, "") : o;
             return <option key={o} value={o} title={o}>{tag}</option>;
           })}
@@ -558,7 +584,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     if (p.key === "prompt") {
       return <WildcardTextArea client={client} value={String(v ?? "")} presetPrefix={p.wildcard_prefix} onChange={(nv) => setValue(p.key, nv)} pins={pins} onPinChange={onPinChange} />;
     }
-    return String(v ?? "").length > 60 ? (
+    return p.key === "text" || String(v ?? "").length > 60 ? (
       <TextArea value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)} />
     ) : (
       <TextInput value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)} />

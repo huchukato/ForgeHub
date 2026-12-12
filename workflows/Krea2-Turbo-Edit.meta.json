@@ -71,12 +71,14 @@
       "label": "Encoder resolution",
       "type": "select",
       "target": "job",
-      "default": "768",
+      "default": "0.5MP",
+      "filtered_by": "image_size",
       "options": [
-        "512",
-        "768",
-        "1024",
-        "1536"
+        "0.3MP",
+        "0.5MP",
+        "1MP",
+        "1.5MP",
+        "2MP"
       ]
     },
     {

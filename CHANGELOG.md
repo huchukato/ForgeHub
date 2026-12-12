@@ -3,6 +3,18 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.10] — 2026-12-13
+
+### Added
+- **Text to Speech workflow** — `Qwen3-TTS` category gains a simple write-and-listen recipe on our audiobook endpoint: text, language, voice, speed slider, optional voice design (`design_instruct`) and clone URL.
+- **4 English voices** on Qwen3-TTS recipes — british/american, male/female narrators.
+- **Voices grouped by language** — Qwen3-TTS voice dropdowns now show `[EN · Name]` / `[IT · Nome]` groups (requires runpod-audiobook v0.1.2).
+- **Krea Edit encoder resolution in MP** — `grounding_px` shows 0.3–2MP options filtered by the chosen output size (requires runpod-qwen21 v1.1.2).
+
+### Changed
+- **Speed is a slider** on Qwen3-TTS recipes (0.5–2.0, step 0.05).
+- **Long text fields are multiline** — `text` params render as a textarea from the start instead of switching after 60 characters.
+
 ## [0.3.9] — 2026-12-21
 
 ### Added

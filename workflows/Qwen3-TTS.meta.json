@@ -1,0 +1,84 @@
+{
+  "id": "qwen3-tts",
+  "name": "Text to Speech",
+  "category": "Qwen3-TTS",
+  "description": "Simple text to speech — write and it reads. Qwen3-TTS 1.7B on our endpoint",
+  "endpoint_name": "Audiobook TTS",
+  "outputs": [
+    "audio"
+  ],
+  "parameters": [
+    {
+      "key": "text",
+      "label": "Text to speak",
+      "type": "text",
+      "target": "job"
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "select",
+      "target": "job",
+      "default": "en",
+      "options": [
+        "en",
+        "it",
+        "es",
+        "fr",
+        "de",
+        "pt",
+        "ru",
+        "ja",
+        "zh",
+        "ko"
+      ]
+    },
+    {
+      "key": "voice",
+      "label": "Voice",
+      "type": "select",
+      "target": "job",
+      "default": "[EN · British Narrator] - british_narrator",
+      "options": [
+        "[EN · British Narrator] - british_narrator",
+        "[EN · American Male] - american_male",
+        "[EN · American Female] - american_female",
+        "[EN · British Female] - british_female",
+        "[IT · Narratore] - narratore",
+        "[IT · Francesco Pannofino] - francesco_pannofino",
+        "[IT · Riccardo Ricobello] - riccardo_ricobello",
+        "[IT · Alba Rohrwacher] - alba_rohrwacher",
+        "[IT · Gianandrea Muie] - gianandrea_muie",
+        "[IT · Michele Maggiore] - michele_maggiore",
+        "[IT · Gigi Proietti] - gigi_proietti"
+      ]
+    },
+    {
+      "key": "design_instruct",
+      "label": "Describe a voice (optional, overrides voice/clone)",
+      "type": "text",
+      "target": "job",
+      "default": ""
+    },
+    {
+      "key": "clone_url",
+      "label": "Voice clone URL (optional, overrides voice)",
+      "type": "text",
+      "target": "job",
+      "default": ""
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "float",
+      "target": "job",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.05
+    }
+  ],
+  "order": 11,
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-audiobook",
+  "added_in": "0.3.10"
+}
