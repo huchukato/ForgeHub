@@ -221,6 +221,7 @@
         "exponential",
         "sgm_uniform",
         "beta",
+        "beta57",
         "ddim_uniform"
       ]
     }
