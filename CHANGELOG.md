@@ -3,6 +3,20 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.12] — 2026-12-13
+
+### Added
+- **Kokoro-82M as a second TTS engine** — an Engine select (Qwen3 / Kokoro) on the Audiobook reader panel and both TTS recipes, with 7 preset voices (IT: Nicola, Sara — EN-US: Adam, Heart, Nova — EN-GB: George, Emma). Requires runpod-audiobook v0.1.3.
+- **Language select (IT / EN)** in the Audiobook reader panel.
+- **Global progress bar** in the reader header while segments generate.
+
+### Changed
+- **Voice dropdown shows readable labels** in the reader panel instead of raw slugs.
+- **Voice design field only for Qwen3** — hidden when the Kokoro engine is selected.
+
+### Fixed
+- **Stop and chapter-jump now cancel in-flight jobs** on the RunPod endpoint — previously they only paused playback while the queued look-ahead segments kept burning GPU.
+
 ## [0.3.11] — 2026-12-13
 
 ### Fixed

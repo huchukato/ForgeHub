@@ -1,8 +1,8 @@
 {
   "id": "audiobook-tts",
   "name": "Audiobook TTS",
-  "category": "Qwen3-TTS",
-  "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS on our endpoint",
+  "category": "TTS",
+  "description": "Audiobook reader — EPUB/PDF in, M4B out. Qwen3-TTS or Kokoro-82M on our endpoint",
   "endpoint_name": "Audiobook TTS",
   "outputs": [
     "audio"
@@ -34,6 +34,17 @@
       ]
     },
     {
+      "key": "engine",
+      "label": "Engine",
+      "type": "select",
+      "target": "job",
+      "default": "qwen3",
+      "options": [
+        "qwen3",
+        "kokoro"
+      ]
+    },
+    {
       "key": "voice",
       "label": "Voice",
       "type": "select",
@@ -50,7 +61,14 @@
         "[EN · British Narrator] - british_narrator",
         "[EN · American Male] - american_male",
         "[EN · American Female] - american_female",
-        "[EN · British Female] - british_female"
+        "[EN · British Female] - british_female",
+        "[Kokoro IT · Nicola] - im_nicola",
+        "[Kokoro IT · Sara] - if_sara",
+        "[Kokoro EN · Adam] - am_adam",
+        "[Kokoro EN · Heart] - af_heart",
+        "[Kokoro EN · Nova] - af_nova",
+        "[Kokoro EN-GB · George] - bm_george",
+        "[Kokoro EN-GB · Emma] - bf_emma"
       ]
     },
     {

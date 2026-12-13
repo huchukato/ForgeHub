@@ -52,6 +52,9 @@ export interface Translations {
   readerReady: string;
   readerChange: string;
   readerVoice: string;
+  readerEngine: string;
+  readerLanguage: string;
+  readerGenerating: string;
   readerSpeed: string;
   readerPlay: string;
   readerPause: string;
@@ -560,6 +563,9 @@ export const translations: Record<Language, Translations> = {
     readerReady: "ready",
     readerChange: "Change book",
     readerVoice: "Voice",
+    readerEngine: "Engine",
+    readerLanguage: "Language",
+    readerGenerating: "generating",
     readerSpeed: "Speed",
     readerPlay: "Play",
     readerPause: "Stop",
@@ -983,6 +989,9 @@ export const translations: Record<Language, Translations> = {
     readerReady: "pronti",
     readerChange: "Cambia libro",
     readerVoice: "Voce",
+    readerEngine: "Motore",
+    readerLanguage: "Lingua",
+    readerGenerating: "in generazione",
     readerSpeed: "Velocità",
     readerPlay: "Ascolta",
     readerPause: "Ferma",
@@ -1406,6 +1415,9 @@ export const translations: Record<Language, Translations> = {
     readerReady: "listos",
     readerChange: "Cambiar libro",
     readerVoice: "Voz",
+    readerEngine: "Motor",
+    readerLanguage: "Idioma",
+    readerGenerating: "generando",
     readerSpeed: "Velocidad",
     readerPlay: "Escuchar",
     readerPause: "Parar",

@@ -1,8 +1,8 @@
 {
   "id": "qwen3-tts",
   "name": "Text to Speech",
-  "category": "Qwen3-TTS",
-  "description": "Simple text to speech — write and it reads. Qwen3-TTS 1.7B on our endpoint",
+  "category": "TTS",
+  "description": "Simple text to speech — write and it reads. Qwen3-TTS 1.7B or Kokoro-82M on our endpoint",
   "endpoint_name": "Audiobook TTS",
   "outputs": [
     "audio"
@@ -34,6 +34,17 @@
       ]
     },
     {
+      "key": "engine",
+      "label": "Engine",
+      "type": "select",
+      "target": "job",
+      "default": "qwen3",
+      "options": [
+        "qwen3",
+        "kokoro"
+      ]
+    },
+    {
       "key": "voice",
       "label": "Voice",
       "type": "select",
@@ -50,7 +61,14 @@
         "[IT · Alba Rohrwacher] - alba_rohrwacher",
         "[IT · Gianandrea Muie] - gianandrea_muie",
         "[IT · Michele Maggiore] - michele_maggiore",
-        "[IT · Gigi Proietti] - gigi_proietti"
+        "[IT · Gigi Proietti] - gigi_proietti",
+        "[Kokoro IT · Nicola] - im_nicola",
+        "[Kokoro IT · Sara] - if_sara",
+        "[Kokoro EN · Adam] - am_adam",
+        "[Kokoro EN · Heart] - af_heart",
+        "[Kokoro EN · Nova] - af_nova",
+        "[Kokoro EN-GB · George] - bm_george",
+        "[Kokoro EN-GB · Emma] - bf_emma"
       ]
     },
     {

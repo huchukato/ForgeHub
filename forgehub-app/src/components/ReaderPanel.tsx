@@ -32,6 +32,21 @@ const VOICES = [
 const VOICES_URL =
   "https://huggingface.co/api/models/huchukato/garage/tree/main/voices/chatterbox";
 
+const KOKORO_VOICES: [string, string][] = [
+  ["im_nicola", "Nicola · IT"],
+  ["if_sara", "Sara · IT"],
+  ["am_adam", "Adam · EN"],
+  ["af_heart", "Heart · EN"],
+  ["af_nova", "Nova · EN"],
+  ["bm_george", "George · EN-GB"],
+  ["bf_emma", "Emma · EN-GB"],
+];
+
+const LANGUAGES = ["it", "en", "es", "fr", "de", "pt", "ru", "ja", "zh", "ko"];
+
+const pretty = (slug: string) =>
+  slug.split("_").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+
 interface SegStatus {
   state: SegState;
   filename?: string;
@@ -49,7 +64,9 @@ export default function ReaderPanel({
   const [book, setBook] = useState<Book | null>(null);
   const [parsing, setParsing] = useState(false);
   const [voices, setVoices] = useState(VOICES);
+  const [engine, setEngine] = useState("qwen3");
   const [voice, setVoice] = useState(VOICES[0]);
+  const [language, setLanguage] = useState("it");
   const [speed, setSpeed] = useState(0.9);
   const [designInstruct, setDesignInstruct] = useState("");
   const [statuses, setStatuses] = useState<Record<number, SegStatus>>({});
@@ -64,6 +81,7 @@ export default function ReaderPanel({
   const stopRef = useRef(true);
   const doneFiles = useRef(new Map<number, string>());
   const jobs = useRef(new Map<number, Promise<string>>());
+  const promptIds = useRef(new Map<number, string>());
 
   useEffect(() => {
     fetch(VOICES_URL)
@@ -136,22 +154,28 @@ export default function ReaderPanel({
       if (running) return running;
       const job = (async (): Promise<string> => {
         setStatuses((s) => ({ ...s, [i]: { state: "generating" } }));
+        let promptId = "";
         try {
           const res = await client.executeWorkflow(WORKFLOW_ID, {
             text: seg.text,
+            engine,
             voice,
-            design_instruct: designInstruct.trim() || undefined,
-            language: "it",
+            design_instruct: engine === "qwen3" ? designInstruct.trim() || undefined : undefined,
+            language,
             speed,
           });
+          promptId = res.prompt_id;
+          promptIds.current.set(i, promptId);
           for (;;) {
             await new Promise((r) => setTimeout(r, 2000));
-            const status = await client.getExecutionStatus(res.prompt_id);
+            if (promptIds.current.get(i) !== promptId) return ""; // cancelled client-side
+            const status = await client.getExecutionStatus(promptId);
             if (status.status === "success") {
               const out = status.outputs?.[0];
               const filename = out?.filename ?? "";
               const url = out?.url ?? "";
               doneFiles.current.set(i, url);
+              promptIds.current.delete(i);
               setStatuses((s) => ({ ...s, [i]: { state: "ready", filename, url } }));
               return url;
             }
@@ -160,15 +184,18 @@ export default function ReaderPanel({
             }
           }
         } catch (e) {
-          setStatuses((s) => ({ ...s, [i]: { state: "error" } }));
+          if (promptIds.current.get(i) === promptId) {
+            setStatuses((s) => ({ ...s, [i]: { state: "error" } }));
+          }
           jobs.current.delete(i);
+          promptIds.current.delete(i);
           throw e;
         }
       })();
       jobs.current.set(i, job);
       return job;
     },
-    [client, voice, speed, designInstruct],
+    [client, voice, engine, language, speed, designInstruct],
   );
 
   const playFile = useCallback(
@@ -213,18 +240,33 @@ export default function ReaderPanel({
     [book, ensure, playFile, onError],
   );
 
-  const stopReading = useCallback(() => {
+  const cancelGenerating = useCallback(
+    (except?: number) => {
+      for (const [idx, pid] of promptIds.current) {
+        if (idx === except) continue;
+        promptIds.current.delete(idx);
+        jobs.current.delete(idx);
+        client.cancelExecution(pid).catch(() => {});
+        setStatuses((s) => (s[idx]?.state === "generating" ? { ...s, [idx]: { state: "idle" } } : s));
+      }
+    },
+    [client],
+  );
+
+  const stopReading = useCallback((cancel = true) => {
     stopRef.current = true;
     setPlaying(false);
     audioRef.current?.pause();
-  }, []);
+    if (cancel) cancelGenerating();
+  }, [cancelGenerating]);
 
   const jumpTo = useCallback(
     (i: number) => {
-      stopReading();
+      stopReading(false);
+      cancelGenerating(i);
       setTimeout(() => startReading(i), 80);
     },
-    [stopReading, startReading],
+    [stopReading, cancelGenerating, startReading],
   );
 
   const togglePause = useCallback(() => {
@@ -274,6 +316,7 @@ export default function ReaderPanel({
   }, [book, statuses, client, onError]);
 
   const readyCount = book ? book.segments.filter((s) => segState(s.index) === "ready").length : 0;
+  const genCount = book ? book.segments.filter((s) => segState(s.index) === "generating").length : 0;
 
   return (
     <div className="space-y-4">
@@ -321,22 +364,48 @@ export default function ReaderPanel({
 
       {book && (
         <>
-          <div className="flex items-center justify-between rounded-xl border border-border bg-panel/60 px-4 py-3">
-            <div className="min-w-0">
-              <div className="truncate text-[14px] font-semibold text-text">{book.title}</div>
-              <div className="text-[11px] text-faint">
-                {book.segments.length} {t.readerSegments} · {readyCount} {t.readerReady}
+          <div className="rounded-xl border border-border bg-panel/60 px-4 py-3">
+            <div className="flex items-center justify-between">
+              <div className="min-w-0">
+                <div className="truncate text-[14px] font-semibold text-text">{book.title}</div>
+                <div className="text-[11px] text-faint">
+                  {book.segments.length} {t.readerSegments} · {readyCount} {t.readerReady}
+                  {genCount > 0 && ` · ${genCount} ${t.readerGenerating}`}
+                </div>
               </div>
+              <button
+                className="rounded-lg border border-border px-3 py-1.5 text-[11px] text-muted hover:text-text"
+                onClick={() => { setBook(null); stopReading(); }}
+              >
+                {t.readerChange}
+              </button>
             </div>
-            <button
-              className="rounded-lg border border-border px-3 py-1.5 text-[11px] text-muted hover:text-text"
-              onClick={() => { setBook(null); stopReading(); }}
-            >
-              {t.readerChange}
-            </button>
+            {(readyCount > 0 || genCount > 0) && (
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted/20">
+                <div
+                  className="h-full rounded-full bg-accent transition-[width]"
+                  style={{ width: `${(readyCount / book.segments.length) * 100}%` }}
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-panel/60 px-4 py-3">
+            <label className="flex flex-col gap-1 text-[11px] text-faint">
+              {t.readerEngine}
+              <select
+                className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                value={engine}
+                onChange={(e) => {
+                  const eng = e.target.value;
+                  setEngine(eng);
+                  setVoice(eng === "kokoro" ? KOKORO_VOICES[0][0] : voices[0]);
+                }}
+              >
+                <option value="qwen3">Qwen3-TTS</option>
+                <option value="kokoro">Kokoro-82M</option>
+              </select>
+            </label>
             <label className="flex flex-col gap-1 text-[11px] text-faint">
               {t.readerVoice}
               <select
@@ -344,7 +413,19 @@ export default function ReaderPanel({
                 value={voice}
                 onChange={(e) => setVoice(e.target.value)}
               >
-                {voices.map((v) => <option key={v} value={v}>{v}</option>)}
+                {engine === "kokoro"
+                  ? KOKORO_VOICES.map(([id, l]) => <option key={id} value={id}>{l}</option>)
+                  : voices.map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-[11px] text-faint">
+              {t.readerLanguage}
+              <select
+                className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+              >
+                {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-faint">
@@ -356,19 +437,21 @@ export default function ReaderPanel({
                 onChange={(e) => setSpeed(parseFloat(e.target.value) || 1)}
               />
             </label>
-            <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
-              Descrivi la voce (opzionale)
-              <input
-                type="text"
-                placeholder="es. narratore maschile baritonale, calmo e lento"
-                className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
-                value={designInstruct}
-                onChange={(e) => setDesignInstruct(e.target.value)}
-              />
-            </label>
+            {engine === "qwen3" && (
+              <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
+                Descrivi la voce (opzionale)
+                <input
+                  type="text"
+                  placeholder="es. narratore maschile baritonale, calmo e lento"
+                  className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                  value={designInstruct}
+                  onChange={(e) => setDesignInstruct(e.target.value)}
+                />
+              </label>
+            )}
             <div className="ml-auto flex gap-2">
               {playing ? (
-                <button className="flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-[12px] text-danger" onClick={stopReading}>
+                <button className="flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-[12px] text-danger" onClick={() => stopReading()}>
                   <Pause size={14} /> {t.readerPause}
                 </button>
               ) : (
