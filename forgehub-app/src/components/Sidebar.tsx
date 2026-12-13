@@ -269,7 +269,7 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
           {onOpenExternal && (
             <>
               <button
-                onClick={() => onOpenExternal("https://discord.gg/kFJ26Hvazm")}
+                onClick={() => onOpenExternal("https://discord.gg/RNRdRTrnXV")}
                 title="ForgeHub Discord"
                 className="shrink-0 rounded-lg border border-border bg-panel p-1.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-text"
               >
