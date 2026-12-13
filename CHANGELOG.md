@@ -3,6 +3,11 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.11] — 2026-12-13
+
+### Fixed
+- **TTS workflows rejected with "UI-format" 422** — workflows pinned to a dedicated endpoint (`endpoint_name`/`endpoint_id`, e.g. Qwen3-TTS and Audiobook-TTS) carry an empty workflow placeholder that the catalog misclassified as UI-format; dedicated-endpoint workflows are now exempt from the ComfyUI format check.
+
 ## [0.3.10] — 2026-12-13
 
 ### Added
