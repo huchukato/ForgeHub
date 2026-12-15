@@ -71,6 +71,8 @@ export interface ForgehubBridge {
   revealPath?: (path: string) => void;
   getPathForFile?: (file: File) => string;
   pickBook?: () => Promise<string>;
+  zipBuild?: (name: string, files: Array<{ name: string; path?: string; url?: string }>) =>
+    Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }>;
 }
 
 export interface ChatChoice {

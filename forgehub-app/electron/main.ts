@@ -1,4 +1,5 @@
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, shell } from "electron";
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, net, shell } from "electron";
+import { zipSync } from "fflate";
 import { ChildProcess, spawn, spawnSync } from "child_process";
 import { autoUpdater } from "electron-updater";
 import fs from "fs";
@@ -294,6 +295,37 @@ ipcMain.handle("pick-book", async () => {
     filters: [{ name: "Books", extensions: ["epub", "pdf", "*"] }],
   });
   return res.canceled ? "" : res.filePaths[0] ?? "";
+});
+ipcMain.handle("zip:build", async (_e, args?: { name?: string; files?: Array<{ name: string; path?: string; url?: string }> }) => {
+  const files = args?.files ?? [];
+  if (!files.length) return { ok: false, error: "no files selected" };
+  try {
+    const entries: Record<string, Uint8Array> = {};
+    const used = new Set<string>();
+    for (const f of files) {
+      let data: Buffer | undefined;
+      if (f.path && fs.existsSync(f.path)) data = fs.readFileSync(f.path);
+      else if (f.url) data = Buffer.from(await (await net.fetch(f.url, { redirect: "follow" })).arrayBuffer());
+      if (!data?.length) throw new Error(`file not found: ${f.name}`);
+      let name = f.name;
+      if (used.has(name)) {
+        const dot = name.lastIndexOf(".");
+        name = dot > 0 ? `${name.slice(0, dot)}-${used.size}${name.slice(dot)}` : `${name}-${used.size}`;
+      }
+      used.add(name);
+      entries[name] = new Uint8Array(data);
+    }
+    const zip = zipSync(entries, { level: 6 });
+    const res = await dialog.showSaveDialog({
+      defaultPath: args?.name || "forgehub-outputs.zip",
+      filters: [{ name: "Zip", extensions: ["zip"] }],
+    });
+    if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+    fs.writeFileSync(res.filePath, Buffer.from(zip));
+    return { ok: true, path: res.filePath };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
 });
 
 app.whenReady().then(createWindow);

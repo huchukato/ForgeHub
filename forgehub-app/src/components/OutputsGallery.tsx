@@ -1,4 +1,4 @@
-import { Check, Download, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
+import { Check, Download, FileArchive, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { ForgehubBridge, OutputFile } from "../api";
 import { useT } from "../i18n";
@@ -51,6 +51,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchDeleting, setBatchDeleting] = useState(false);
   const [batchDownloading, setBatchDownloading] = useState(false);
+  const [batchError, setBatchError] = useState("");
   const [share, setShare] = useState<{ o: OutputFile; anchor: DOMRect } | null>(null);
   const bridge = shareBridge() as ForgehubBridge | undefined;
 
@@ -103,38 +104,32 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
     );
   }
 
-  async function downloadSelected() {
+  async function downloadSelected(asZip: boolean) {
     const targets = outputs.filter((o) => selected.has(keyOf(o)));
     if (!targets.length) return;
+    setBatchError("");
     setBatchDownloading(true);
     try {
-      if (targets.length === 1) {
-        const o = targets[0];
-        const a = document.createElement("a");
-        a.href = o.url;
-        a.download = o.filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+      if (!asZip) {
+        for (const o of targets) {
+          const a = document.createElement("a");
+          a.href = o.url;
+          a.download = o.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          await new Promise((r) => setTimeout(r, 300));
+        }
       } else {
-        const res = await fetch("/outputs/zip", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            files: targets.map((o) => ({ filename: o.filename, subfolder: o.subfolder })),
-          }),
-        });
-        if (!res.ok) throw new Error(`zip failed: ${res.status}`);
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `forgehub-outputs-${new Date().toISOString().slice(0, 10)}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        const res = await bridge?.zipBuild?.(
+          `forgehub-outputs-${new Date().toISOString().slice(0, 10)}.zip`,
+          targets.map((o) => ({ name: o.filename, path: o.path, url: o.url })),
+        );
+        if (!res) throw new Error("zip download is available in the desktop app only");
+        if (!res.ok && !res.canceled) throw new Error(res.error || "zip failed");
       }
+    } catch (e) {
+      setBatchError(e instanceof Error ? e.message : String(e));
     } finally {
       setBatchDownloading(false);
     }
@@ -359,46 +354,60 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
       </div>
 
       {selecting && (
-        <div className="flex items-center justify-between gap-2 border-t border-border bg-panel/60 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-panel/60 px-4 py-2.5">
           <button
             onClick={toggleSelectAll}
-            className="rounded-lg border border-border px-2.5 py-1 text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-text"
+            title={selected.size === outputs.length ? t.deselectAll : t.selectAll}
+            className="flex items-center rounded-lg border border-border p-1.5 text-muted transition-colors hover:border-accent/50 hover:text-text"
           >
-            {selected.size === outputs.length ? t.deselectAll : t.selectAll}
+            <ListChecks size={12} />
           </button>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium tabular-nums text-muted">{selected.size}</span>
-            {onAddVideosToEditor && outputs.some((o) => selected.has(keyOf(o)) && isVideo(o.filename)) && (
+            {onAddVideosToEditor && outputs.some((o) => selected.has(keyOf(o)) && !isAudio(o.filename)) && (
               <button
-                onClick={() => onAddVideosToEditor(outputs.filter((o) => selected.has(keyOf(o)) && isVideo(o.filename)))}
-                className="flex items-center gap-1 rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/25"
+                onClick={() => onAddVideosToEditor(outputs.filter((o) => selected.has(keyOf(o)) && !isAudio(o.filename)))}
+                className="flex items-center rounded-lg border border-accent/40 bg-accent/15 p-1.5 text-accent transition-colors hover:bg-accent/25"
                 title={t.cardAddToEditor}
               >
-                <Scissors size={11} />
-                {t.cardAddToEditor}
+                <Scissors size={12} />
               </button>
             )}
             <button
-              onClick={downloadSelected}
+              onClick={() => downloadSelected(false)}
               disabled={selected.size === 0 || batchDownloading}
-              className="flex items-center gap-1 rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/25 disabled:opacity-40"
+              title={t.download}
+              className="flex items-center rounded-lg border border-accent/40 bg-accent/15 p-1.5 text-accent transition-colors hover:bg-accent/25 disabled:opacity-40"
             >
-              <Download size={11} />
-              {batchDownloading ? "…" : selected.size > 1 ? t.downloadZip : t.download}
+              <Download size={12} />
+            </button>
+            <button
+              onClick={() => downloadSelected(true)}
+              disabled={selected.size === 0 || batchDownloading}
+              title={t.downloadZip}
+              className="flex items-center rounded-lg border border-accent/40 bg-accent/15 p-1.5 text-accent transition-colors hover:bg-accent/25 disabled:opacity-40"
+            >
+              <FileArchive size={12} />
             </button>
             <button
               onClick={exitSelect}
-              className="rounded-lg border border-border px-2.5 py-1 text-[11px] text-muted transition-colors hover:border-border-strong hover:text-text"
+              title={t.cancel}
+              className="flex items-center rounded-lg border border-border p-1.5 text-muted transition-colors hover:border-border-strong hover:text-text"
             >
-              {t.cancel}
+              <X size={12} />
             </button>
+            {batchError && (
+              <span className="min-w-0 shrink truncate text-[11px] text-red-400" title={batchError}>
+                {batchError.length > 60 ? `${batchError.slice(0, 60)}…` : batchError}
+              </span>
+            )}
             <button
               onClick={removeSelected}
               disabled={selected.size === 0 || batchDeleting}
-              className="flex items-center gap-1 rounded-lg border border-danger/40 bg-danger/15 px-2.5 py-1 text-[11px] font-semibold text-danger transition-colors hover:bg-danger/25 disabled:opacity-40"
+              title={t.delete}
+              className="flex items-center rounded-lg border border-danger/40 bg-danger/15 p-1.5 text-danger transition-colors hover:bg-danger/25 disabled:opacity-40"
             >
-              <Trash2 size={11} />
-              {batchDeleting ? "…" : t.delete}
+              <Trash2 size={12} />
             </button>
           </div>
         </div>

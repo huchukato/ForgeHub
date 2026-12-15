@@ -19,4 +19,6 @@ contextBridge.exposeInMainWorld("forgehub", {
   revealPath: (path: string) => ipcRenderer.send("share:reveal", { path }),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   pickBook: () => ipcRenderer.invoke("pick-book"),
+  zipBuild: (name: string, files: Array<{ name: string; path?: string; url?: string }>) =>
+    ipcRenderer.invoke("zip:build", { name, files }),
 });

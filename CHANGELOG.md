@@ -3,6 +3,21 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.13] — 2026-12-15
+
+### Fixed
+
+- Multi-select **Download as .zip** never worked: it called a backend endpoint that
+  doesn't exist, so nothing happened (no save dialog, no file). The zip is now built
+  in the app from the local outputs, with a proper save dialog; duplicate filenames
+  are renumbered and failures show inline instead of being swallowed
+- Select toolbar no longer overflows horizontally: buttons are icon-only with
+  tooltips
+
+### Changed
+
+- **Add to editor** now accepts images as well as videos (audio stays excluded)
+
 ## [0.3.12] — 2026-12-13
 
 ### Added
