@@ -970,6 +970,59 @@ async def outputs_zip(request: Request):
     )
 
 
+@app.post("/outputs/save")
+async def outputs_save(file: UploadFile = File(...)):
+    """Save an edited image (PNG bytes) straight into the outputs folder."""
+    data = await file.read()
+    if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large")
+    base = (SETTINGS.storage_dir / "outputs").resolve()
+    base.mkdir(parents=True, exist_ok=True)
+    original = file.filename or "edited.png"
+    stem = re.sub(r"[^a-zA-Z0-9_.\-]", "_", original.rsplit(".", 1)[0]).strip("_") or "edited"
+    name = f"{stem}_{time.strftime('%Y%m%d-%H%M%S')}.png"
+    target = base / name
+    i = 2
+    while target.exists():
+        target = base / f"{stem}_{time.strftime('%Y%m%d-%H%M%S')}_{i}.png"
+        i += 1
+    target.write_bytes(data)
+    return {"filename": target.name, "url": f"/outputs/{quote(target.name)}", "path": str(target)}
+
+
+@app.post("/removebg")
+async def removebg(file: UploadFile = File(...), model: str = "u2net"):
+    """Remove the background of an uploaded image with rembg (local, CPU)."""
+    try:
+        from rembg import remove, new_session
+    except Exception as exc:
+        raise HTTPException(status_code=501, detail=f"rembg unavailable: {exc}")
+    if model not in _REMBG_MODELS:
+        raise HTTPException(status_code=400, detail=f"Unknown rembg model '{model}'")
+    data = await file.read()
+    if len(data) > SETTINGS.max_upload_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large")
+    result = await asyncio.to_thread(_run_rembg, data, model)
+    return Response(result, media_type="image/png")
+
+
+_REMBG_MODELS = {"u2net", "birefnet-general-lite"}
+_rembg_sessions: dict = {}
+
+
+def _run_rembg(data: bytes, model: str) -> bytes:
+    import io
+    from PIL import Image
+    from rembg import remove, new_session
+    session = _rembg_sessions.get(model)
+    if session is None:
+        session = _rembg_sessions[model] = new_session(model)
+    out = remove(Image.open(io.BytesIO(data)), session=session)
+    buf = io.BytesIO()
+    out.save(buf, "PNG")
+    return buf.getvalue()
+
+
 @app.get("/outputs/meta")
 async def outputs_meta(limit: int = 30):
     """Prompt history — generation metadata read back from the output files."""

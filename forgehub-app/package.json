@@ -1,7 +1,7 @@
 {
   "name": "forgehub-app",
   "productName": "ForgeHub",
-  "version": "0.3.13",
+  "version": "0.4.0",
   "private": true,
   "license": "BUSL-1.1",
   "description": "Desktop app for ComfyUI workflows on Runpod Serverless",
@@ -13,7 +13,7 @@
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.electron.json",
     "preview": "vite preview",
     "electron:dev": "cross-env NODE_ENV=development electron dist-electron/electron/main.js",
-    "backend:bundle": "cd .. && uv run --with pyinstaller pyinstaller packaging/backend_entry.py --name forgehub-backend --onefile --noconfirm --distpath backend-dist --workpath backend-build --paths . --collect-submodules uvicorn --collect-data certifi --collect-binaries imageio_ffmpeg --collect-all pymupdf",
+    "backend:bundle": "cd .. && uv run --with pyinstaller pyinstaller packaging/backend_entry.py --name forgehub-backend --onefile --noconfirm --distpath backend-dist --workpath backend-build --paths . --collect-submodules uvicorn --collect-data certifi --collect-binaries imageio_ffmpeg --collect-all pymupdf --collect-all rembg --collect-all onnxruntime --collect-all filetype --collect-all pymatting",
     "electron:build": "npm run build && npm run backend:bundle && electron-builder"
   },
   "dependencies": {

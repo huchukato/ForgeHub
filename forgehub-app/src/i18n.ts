@@ -268,6 +268,91 @@ export interface Translations {
   modeWorkflows: string;
   modeWildcards: string;
   modeEditor: string;
+  modeImage: string;
+  ieOpenImage: string;
+  ieBrowseOutputs: string;
+  ieNoOutputs: string;
+  ieNewCanvas: string;
+  ieSaveOutputs: string;
+  ieSaved: string;
+  ieSaveError: string;
+  ieLoadError: string;
+  ieUndo: string;
+  ieRedo: string;
+  ieZoomIn: string;
+  ieZoomOut: string;
+  ieFit: string;
+  ieDropHint: string;
+  ieMaxSize: string;
+  ieToolBrush: string;
+  ieToolPencil: string;
+  ieToolEraser: string;
+  ieToolSmudge: string;
+  ieToolFill: string;
+  ieToolEyedropper: string;
+  ieToolRect: string;
+  ieToolEllipse: string;
+  ieToolLine: string;
+  ieToolText: string;
+  ieToolCrop: string;
+  ieToolMove: string;
+  ieToolSelect: string;
+  ieToolLasso: string;
+  ieToolSelBrush: string;
+  ieToolOutpaint: string;
+  ieSelectHint: string;
+  ieSelViewMask: string;
+  ieSelViewAnts: string;
+  ieGenFill: string;
+  ieGenWorker: string;
+  ieGenFillPrompt: string;
+  ieGenFillDone: string;
+  ieGenFillFailed: string;
+  ieExpand: string;
+  ieExpandGen: string;
+  ieExpandHint: string;
+  ieExpandGenHint: string;
+  ieDeselect: string;
+  ieFxPreset: string;
+  ieFxAmount: string;
+  ieCropApply: string;
+  ieFont: string;
+  ieSize: string;
+  ieHardness: string;
+  ieOpacity: string;
+  ieColor: string;
+  ieTolerance: string;
+  ieStrength: string;
+  ieAutoSelect: string;
+  ieSample: string;
+  ieRatio: string;
+  ieRatioFree: string;
+  ieStyle: string;
+  ieStyleRegular: string;
+  ieStyleBold: string;
+  ieStyleItalic: string;
+  ieStyleBoldItalic: string;
+  ieAlign: string;
+  ieOutline: string;
+  ieContiguous: string;
+  ieLayers: string;
+  ieLayerNew: string;
+  ieLayerDuplicate: string;
+  ieLayerMerge: string;
+  ieLayerFlatten: string;
+  ieLayerDelete: string;
+  ieBlend: string;
+  ieHide: string;
+  ieShow: string;
+  ieEdit: string;
+  ieRemoveBg: string;
+  ieRemoveBgOptFast: string;
+  ieRemoveBgOptQuality: string;
+  ieRemoveBgFastHint: string;
+  ieRemoveBgQualityHint: string;
+  ieRemoveBgBusy: string;
+  ieRemoveBgFailed: string;
+  ieEditTextHint: string;
   delete: string;
   deleting: string;
   useAsInput: string;
@@ -698,6 +783,91 @@ export const translations: Record<Language, Translations> = {
     modeWorkflows: "Workflows",
     modeWildcards: "Wildcards",
     modeEditor: "Editor",
+    modeImage: "Image",
+    ieOpenImage: "Open image",
+    ieBrowseOutputs: "Browse outputs",
+    ieNoOutputs: "No images in outputs yet",
+    ieNewCanvas: "New canvas",
+    ieSaveOutputs: "Save to outputs",
+    ieSaved: "Saved to outputs",
+    ieSaveError: "Save failed",
+    ieLoadError: "Could not load the image",
+    ieUndo: "Undo",
+    ieRedo: "Redo",
+    ieZoomIn: "Zoom in",
+    ieZoomOut: "Zoom out",
+    ieFit: "Fit to screen",
+    ieDropHint: "Drop an image here, or click to open one",
+    ieMaxSize: "Max canvas size:",
+    ieToolBrush: "Brush (B)",
+    ieToolPencil: "Pencil (P)",
+    ieToolEraser: "Eraser (E)",
+    ieToolSmudge: "Smudge (S)",
+    ieToolFill: "Fill (G)",
+    ieToolEyedropper: "Eyedropper (I)",
+    ieToolRect: "Rectangle (R)",
+    ieToolEllipse: "Ellipse (O)",
+    ieToolLine: "Line (L)",
+    ieToolText: "Text (T)",
+    ieToolCrop: "Crop (C)",
+    ieToolMove: "Move / select layer (V)",
+    ieToolSelect: "Select (M)",
+    ieToolLasso: "Lasso select",
+    ieToolSelBrush: "Brush select",
+    ieToolOutpaint: "Outpaint",
+    ieSelectHint: "Drag to select · Shift adds · Alt subtracts · Esc clears",
+    ieSelViewMask: "Mask",
+    ieSelViewAnts: "Outline",
+    ieGenFill: "Generative fill",
+    ieGenWorker: "needs the Qwen 2.1 worker deployed",
+    ieGenFillPrompt: "Describe… (empty = auto)",
+    ieGenFillDone: "Generative fill applied",
+    ieGenFillFailed: "Generation failed",
+    ieExpand: "Expand",
+    ieExpandGen: "Fill",
+    ieExpandHint: "Grow the canvas to the target size (new border stays transparent)",
+    ieExpandGenHint: "Expand if needed, then generate the new border with the Qwen 2.1 worker",
+    ieDeselect: "Deselect",
+    ieFxPreset: "Preset…",
+    ieFxAmount: "Amount",
+    ieCropApply: "Apply crop",
+    ieFont: "Font",
+    ieSize: "Size",
+    ieHardness: "Hardness",
+    ieOpacity: "Opacity",
+    ieColor: "Color",
+    ieTolerance: "Tolerance",
+    ieStrength: "Strength",
+    ieAutoSelect: "Auto-select",
+    ieSample: "Sample",
+    ieRatio: "Ratio",
+    ieRatioFree: "Free",
+    ieStyle: "Style",
+    ieStyleRegular: "Regular",
+    ieStyleBold: "Bold",
+    ieStyleItalic: "Italic",
+    ieStyleBoldItalic: "Bold Italic",
+    ieAlign: "Align",
+    ieOutline: "Outline only",
+    ieContiguous: "Contiguous",
+    ieLayers: "Layers",
+    ieLayerNew: "New layer",
+    ieLayerDuplicate: "Duplicate layer",
+    ieLayerMerge: "Merge down",
+    ieLayerFlatten: "Flatten image",
+    ieLayerDelete: "Delete layer",
+    ieBlend: "Blend mode",
+    ieHide: "Hide layer",
+    ieShow: "Show layer",
+    ieEdit: "Edit image",
+    ieRemoveBg: "AI remove background",
+    ieRemoveBgOptFast: "Fast · u2net",
+    ieRemoveBgOptQuality: "Quality · BiRefNet",
+    ieRemoveBgFastHint: "Local u2net — fast, rough edges",
+    ieRemoveBgQualityHint: "Local BiRefNet — better edges (downloads ~500MB on first run)",
+    ieRemoveBgBusy: "Removing background…",
+    ieRemoveBgFailed: "Background removal failed",
+    ieEditTextHint: "Double-click to edit this text",
     delete: "Delete",
     deleting: "Deleting…",
     useAsInput: "Use as input image",
@@ -1124,6 +1294,91 @@ export const translations: Record<Language, Translations> = {
     modeWorkflows: "Workflow",
     modeWildcards: "Wildcard",
     modeEditor: "Editor",
+    modeImage: "Immagine",
+    ieOpenImage: "Apri immagine",
+    ieBrowseOutputs: "Sfoglia outputs",
+    ieNoOutputs: "Nessuna immagine negli outputs",
+    ieNewCanvas: "Nuova tela",
+    ieSaveOutputs: "Salva negli output",
+    ieSaved: "Salvato negli output",
+    ieSaveError: "Salvataggio non riuscito",
+    ieLoadError: "Impossibile caricare l'immagine",
+    ieUndo: "Annulla",
+    ieRedo: "Ripeti",
+    ieZoomIn: "Zoom avanti",
+    ieZoomOut: "Zoom indietro",
+    ieFit: "Adatta allo schermo",
+    ieDropHint: "Trascina qui un'immagine, o clicca per aprirne una",
+    ieMaxSize: "Dimensione max tela:",
+    ieToolBrush: "Pennello (B)",
+    ieToolPencil: "Matita (P)",
+    ieToolEraser: "Gomma (E)",
+    ieToolSmudge: "Sfumino (S)",
+    ieToolFill: "Riempimento (G)",
+    ieToolEyedropper: "Contagocce (I)",
+    ieToolRect: "Rettangolo (R)",
+    ieToolEllipse: "Ellisse (O)",
+    ieToolLine: "Linea (L)",
+    ieToolText: "Testo (T)",
+    ieToolCrop: "Ritaglia (C)",
+    ieToolMove: "Sposta / seleziona livello (V)",
+    ieToolSelect: "Selezione (M)",
+    ieToolLasso: "Lazo",
+    ieToolSelBrush: "Selezione a pennello",
+    ieToolOutpaint: "Outpaint",
+    ieSelectHint: "Trascina · Shift aggiunge · Alt sottrae · Esc annulla",
+    ieSelViewMask: "Maschera",
+    ieSelViewAnts: "Trattini",
+    ieGenFill: "Riempimento generativo",
+    ieGenWorker: "richiede il worker Qwen 2.1 deployato",
+    ieGenFillPrompt: "Descrivi… (vuoto = automatico)",
+    ieGenFillDone: "Riempimento generativo applicato",
+    ieGenFillFailed: "Generazione non riuscita",
+    ieExpand: "Espandi",
+    ieExpandGen: "Riempi",
+    ieExpandHint: "Allarga la tavola alla risoluzione target (il bordo resta trasparente)",
+    ieExpandGenHint: "Espandi se serve, poi genera il nuovo bordo col worker Qwen 2.1",
+    ieDeselect: "Deseleziona",
+    ieFxPreset: "Preset…",
+    ieFxAmount: "Intensità",
+    ieCropApply: "Applica ritaglio",
+    ieFont: "Carattere",
+    ieSize: "Dimensione",
+    ieHardness: "Durezza",
+    ieOpacity: "Opacità",
+    ieColor: "Colore",
+    ieTolerance: "Tolleranza",
+    ieStrength: "Intensità",
+    ieAutoSelect: "Selezione automatica",
+    ieSample: "Campione",
+    ieRatio: "Rapporto",
+    ieRatioFree: "Libero",
+    ieStyle: "Stile",
+    ieStyleRegular: "Normale",
+    ieStyleBold: "Grassetto",
+    ieStyleItalic: "Corsivo",
+    ieStyleBoldItalic: "Grassetto corsivo",
+    ieAlign: "Allineamento",
+    ieOutline: "Solo contorno",
+    ieContiguous: "Contiguo",
+    ieLayers: "Livelli",
+    ieLayerNew: "Nuovo livello",
+    ieLayerDuplicate: "Duplica livello",
+    ieLayerMerge: "Unisci giù",
+    ieLayerFlatten: "Appiattisci immagine",
+    ieLayerDelete: "Elimina livello",
+    ieBlend: "Fusione",
+    ieHide: "Nascondi livello",
+    ieShow: "Mostra livello",
+    ieEdit: "Modifica immagine",
+    ieRemoveBg: "Rimuovi sfondo con AI",
+    ieRemoveBgOptFast: "Rapido · u2net",
+    ieRemoveBgOptQuality: "Qualità · BiRefNet",
+    ieRemoveBgFastHint: "u2net locale — veloce, bordi grezzi",
+    ieRemoveBgQualityHint: "BiRefNet locale — bordi migliori (scarica ~500MB al primo uso)",
+    ieRemoveBgBusy: "Rimozione sfondo…",
+    ieRemoveBgFailed: "Rimozione sfondo non riuscita",
+    ieEditTextHint: "Doppio click per modificare questo testo",
     delete: "Elimina",
     deleting: "Eliminazione…",
     useAsInput: "Usa come immagine di input",
@@ -1550,6 +1805,91 @@ export const translations: Record<Language, Translations> = {
     modeWorkflows: "Flujos",
     modeWildcards: "Wildcards",
     modeEditor: "Editor",
+    modeImage: "Imagen",
+    ieOpenImage: "Abrir imagen",
+    ieBrowseOutputs: "Explorar outputs",
+    ieNoOutputs: "No hay imágenes en outputs",
+    ieNewCanvas: "Nuevo lienzo",
+    ieSaveOutputs: "Guardar en salidas",
+    ieSaved: "Guardado en salidas",
+    ieSaveError: "Error al guardar",
+    ieLoadError: "No se pudo cargar la imagen",
+    ieUndo: "Deshacer",
+    ieRedo: "Rehacer",
+    ieZoomIn: "Acercar",
+    ieZoomOut: "Alejar",
+    ieFit: "Ajustar a la pantalla",
+    ieDropHint: "Suelta una imagen aquí, o haz clic para abrir una",
+    ieMaxSize: "Tamaño máx. del lienzo:",
+    ieToolBrush: "Pincel (B)",
+    ieToolPencil: "Lápiz (P)",
+    ieToolEraser: "Borrador (E)",
+    ieToolSmudge: "Dedo (S)",
+    ieToolFill: "Relleno (G)",
+    ieToolEyedropper: "Cuentagotas (I)",
+    ieToolRect: "Rectángulo (R)",
+    ieToolEllipse: "Elipse (O)",
+    ieToolLine: "Línea (L)",
+    ieToolText: "Texto (T)",
+    ieToolCrop: "Recortar (C)",
+    ieToolMove: "Mover / seleccionar capa (V)",
+    ieToolSelect: "Selección (M)",
+    ieToolLasso: "Lazo",
+    ieToolSelBrush: "Selección con pincel",
+    ieToolOutpaint: "Outpaint",
+    ieSelectHint: "Arrastra · Shift añade · Alt quita · Esc borra",
+    ieSelViewMask: "Máscara",
+    ieSelViewAnts: "Contorno",
+    ieGenFill: "Relleno generativo",
+    ieGenWorker: "requiere el worker Qwen 2.1 desplegado",
+    ieGenFillPrompt: "Describe… (vacío = automático)",
+    ieGenFillDone: "Relleno generativo aplicado",
+    ieGenFillFailed: "Generación fallida",
+    ieExpand: "Expandir",
+    ieExpandGen: "Rellenar",
+    ieExpandHint: "Amplía el lienzo al tamaño objetivo (el borde queda transparente)",
+    ieExpandGenHint: "Expande si hace falta y genera el nuevo borde con el worker Qwen 2.1",
+    ieDeselect: "Deseleccionar",
+    ieFxPreset: "Preset…",
+    ieFxAmount: "Intensidad",
+    ieCropApply: "Aplicar recorte",
+    ieFont: "Fuente",
+    ieSize: "Tamaño",
+    ieHardness: "Dureza",
+    ieOpacity: "Opacidad",
+    ieColor: "Color",
+    ieTolerance: "Tolerancia",
+    ieStrength: "Intensidad",
+    ieAutoSelect: "Selección automática",
+    ieSample: "Muestra",
+    ieRatio: "Relación",
+    ieRatioFree: "Libre",
+    ieStyle: "Estilo",
+    ieStyleRegular: "Normal",
+    ieStyleBold: "Negrita",
+    ieStyleItalic: "Cursiva",
+    ieStyleBoldItalic: "Negrita cursiva",
+    ieAlign: "Alineación",
+    ieOutline: "Solo contorno",
+    ieContiguous: "Contiguo",
+    ieLayers: "Capas",
+    ieLayerNew: "Nueva capa",
+    ieLayerDuplicate: "Duplicar capa",
+    ieLayerMerge: "Combinar hacia abajo",
+    ieLayerFlatten: "Aplanar imagen",
+    ieLayerDelete: "Eliminar capa",
+    ieBlend: "Fusión",
+    ieHide: "Ocultar capa",
+    ieShow: "Mostrar capa",
+    ieEdit: "Editar imagen",
+    ieRemoveBg: "Quitar fondo con IA",
+    ieRemoveBgOptFast: "Rápido · u2net",
+    ieRemoveBgOptQuality: "Calidad · BiRefNet",
+    ieRemoveBgFastHint: "u2net local — rápido, bordes toscos",
+    ieRemoveBgQualityHint: "BiRefNet local — mejores bordes (descarga ~500MB la primera vez)",
+    ieRemoveBgBusy: "Quitando el fondo…",
+    ieRemoveBgFailed: "No se pudo quitar el fondo",
+    ieEditTextHint: "Doble clic para editar este texto",
     delete: "Eliminar",
     deleting: "Eliminando…",
     useAsInput: "Usar como imagen de entrada",

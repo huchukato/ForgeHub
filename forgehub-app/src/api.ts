@@ -644,6 +644,35 @@ export class ForgeHubClient {
     return { ...data, url: this.abs(data.url) };
   }
 
+  async saveOutputImage(blob: Blob, name: string): Promise<OutputFile> {
+    const form = new FormData();
+    form.append("file", blob, name);
+    const response = await fetch(`${this.baseUrl}/outputs/save`, { method: "POST", body: form });
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}: ${text}`);
+    }
+    const data = (await response.json()) as { filename: string; url: string; path?: string };
+    return {
+      filename: data.filename,
+      subfolder: "",
+      type: "output",
+      url: this.abs(data.url),
+      path: data.path,
+    };
+  }
+
+  async removeBackground(blob: Blob, model = "u2net"): Promise<Blob> {
+    const form = new FormData();
+    form.append("file", blob, "layer.png");
+    const response = await fetch(`${this.baseUrl}/removebg?model=${encodeURIComponent(model)}`, { method: "POST", body: form });
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}: ${text}`);
+    }
+    return response.blob();
+  }
+
   async probeVideos(
     items: Array<{ filename: string; subfolder?: string; file_type?: "output" | "input" }>
   ): Promise<VideoProbeResponse> {

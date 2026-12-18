@@ -1,4 +1,4 @@
-import { Camera, ChevronLeft, ChevronRight, Download, Film, ImageDown, Music, Music2, Scissors, Share2, SkipForward, Trash2, X } from "lucide-react";
+import { Brush, Camera, ChevronLeft, ChevronRight, Download, Film, ImageDown, Music, Music2, Scissors, Share2, SkipForward, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ForgehubBridge, OutputFile } from "../api";
@@ -18,6 +18,7 @@ interface Props {
   onEditVideo?: (o: OutputFile) => void;
   onUseAudioInEditor?: (o: OutputFile) => void;
   onRestoreEditorProject?: (o: OutputFile) => void | Promise<void>;
+  onEditImage?: (o: OutputFile) => void;
 }
 
 function kindOf(name: string): "image" | "video" | "audio" {
@@ -69,7 +70,7 @@ function nextPresentedFrame(v: HTMLVideoElement): Promise<void> {
   return Promise.race([wait, new Promise<void>((r) => setTimeout(r, 250))]).then(() => {});
 }
 
-export default function OutputLightbox({ output, outputs, onClose, onNavigate, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, onEditVideo, onUseAudioInEditor, onRestoreEditorProject }: Props) {
+export default function OutputLightbox({ output, outputs, onClose, onNavigate, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, onEditVideo, onUseAudioInEditor, onRestoreEditorProject, onEditImage }: Props) {
   const t = useT();
   const [capturing, setCapturing] = useState<"current" | "last" | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -362,6 +363,16 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
               className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 font-medium text-accent-hover transition-colors hover:bg-accent/25"
             >
               <Scissors size={15} />
+            </button>
+          )}
+          {onEditImage && kindOf(output.filename) === "image" && (
+            <button
+              type="button"
+              onClick={() => onEditImage(output)}
+              title={t.ieEdit}
+              className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 font-medium text-accent-hover transition-colors hover:bg-accent/25"
+            >
+              <Brush size={15} />
             </button>
           )}
           {onUseAudioInEditor && isAudio(output.filename) && (

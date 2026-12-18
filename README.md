@@ -9,7 +9,7 @@
 [![Stack](https://img.shields.io/badge/stack-FastAPI%20%2B%20React%20%2B%20Electron-009688)](#-frontend)
 [![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=7c5cff)](https://discord.gg/kFJ26Hvazm) [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-7c5cff?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/S6S21U9QDE)
 
-A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpoints — wildcard prompts with a full **Wildcards Manager**, QwenVL prompt enhancer, a built-in **Video Editor** (timeline, trim, effects, ffmpeg export), drag-and-drop media uploads, job queue and output gallery, plus an **audiobook reader** (EPUB/PDF → M4B). Backend bundled: nothing else to install.
+A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpoints — wildcard prompts with a full **Wildcards Manager**, QwenVL prompt enhancer, a built-in **Video Editor** (timeline, trim, effects, ffmpeg export), a layered **Image Editor** (brushes, selections, layer FX, generative fill/outpaint), drag-and-drop media uploads, job queue and output gallery, plus an **audiobook reader** (EPUB/PDF → M4B). Backend bundled: nothing else to install.
 
 [![ForgeHub — watch the trailer](https://img.youtube.com/vi/7eDo4IKKmK8/maxresdefault.jpg)](https://youtu.be/7eDo4IKKmK8)
 
@@ -28,6 +28,8 @@ A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpo
 **Video Editor** — multi-clip timeline, trim, per-segment effects, project files, ffmpeg export
 
 ![Video Editor](img/screen/g03.png)
+
+**Image Editor** — layer stack with blend modes, brushes & shapes, text, lasso/brush selections with add/subtract, non-destructive layer FX (17 adjustments + 15 presets, Pixaroma engine), generative fill and outpaint via the Qwen 2.1 worker, and local AI background removal (u2net / BiRefNet)
 
 Companion to the workers: [runpod-qwen21](https://github.com/huchukato/runpod-qwen21) ([hub](https://console.runpod.io/hub/listing/huchukato/runpod-qwen21?ref=ioakclrv): Qwen Image 2.1 T2I/Edit + Pony) · [runpod-minimax-h3](https://github.com/huchukato/runpod-minimax-h3) ([hub](https://console.runpod.io/hub/listing/huchukato/runpod-minimax-h3?ref=ioakclrv): MiniMax H3 video+audio) · [runpod-ltx-25](https://github.com/huchukato/runpod-ltx-25) ([hub](https://console.runpod.io/hub/listing/huchukato/runpod-ltx-25?ref=ioakclrv): LTX 2.5 video+audio: I2VA/T2VA, FL2VA, pose loops, Director) · [runpod-audiobook](https://github.com/huchukato/runpod-audiobook) (Qwen3-TTS: voice clone, voice design, 10 languages). Both video workers also ship **RelayVSR x2** — one-step video upscaling for any input clip.
 
@@ -50,7 +52,7 @@ Prompt assist (Settings → LLM service) can also run on RunPod LLMs — **Qwen3
 
 The sidebar sorts workflows into three sections: **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio — instant, no deploy), **ForgeHub Workers** (workflows bound to a worker endpoint you deployed — a live-status dot shows green/amber per workflow), and **Available** (installable workflows whose worker you have not deployed yet — each carries a "Deploy from RunPod Hub" link). New workflows added in the running version get a **NEW** badge.
 
-The app has three **modes** — tabs at the top of the sidebar (`Ctrl+1/2/3`): **Workflows** (the form), **Wildcards** (the manager) and **Video Editor**. Workflows support **batch execution**: set `×N` (1–500) next to Execute to submit N copies of the job, each with freshly expanded wildcards — they queue client-side and run as workers free up; Stop cancels the ones not yet submitted.
+The app has four **modes** — tabs at the top of the sidebar (`Ctrl+1/2/3/4`): **Workflows** (the form), **Wildcards** (the manager), **Video Editor** and **Image Editor**. Workflows support **batch execution**: set `×N` (1–500) next to Execute to submit N copies of the job, each with freshly expanded wildcards — they queue client-side and run as workers free up; Stop cancels the ones not yet submitted.
 
 ## 📥 Download (desktop app)
 

@@ -20,6 +20,8 @@ dependencies = [
     "certifi>=2024.0.0",
     "imageio-ffmpeg>=0.5.1",
     "pymupdf>=1.24.0",
+    "rembg>=2.0.57",
+    "filetype>=1.2.0",
 ]
 
 [project.optional-dependencies]

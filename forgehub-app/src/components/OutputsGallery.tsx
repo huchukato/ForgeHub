@@ -1,4 +1,4 @@
-import { Check, Download, FileArchive, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
+import { Brush, Check, Download, FileArchive, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { ForgehubBridge, OutputFile } from "../api";
 import { useT } from "../i18n";
@@ -19,6 +19,7 @@ interface Props {
   onEditVideos?: (videos: OutputFile[]) => void;
   onUseAudioInEditor?: (audio: OutputFile) => void;
   onRestoreEditorProject?: (o: OutputFile) => void;
+  onEditImage?: (o: OutputFile) => void;
 }
 
 function isVideo(name: string) {
@@ -42,7 +43,7 @@ function keyOf(o: OutputFile) {
   return `${o.subfolder}/${o.filename}`;
 }
 
-export default function OutputsGallery({ outputs, open, onClose, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, editorSourceKeys, onAddVideosToEditor, onEditVideos, onUseAudioInEditor, onRestoreEditorProject }: Props) {
+export default function OutputsGallery({ outputs, open, onClose, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, editorSourceKeys, onAddVideosToEditor, onEditVideos, onUseAudioInEditor, onRestoreEditorProject, onEditImage }: Props) {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "image" | "video" | "audio">("all");
   const [lightbox, setLightbox] = useState<OutputFile | null>(null);
@@ -315,6 +316,18 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
                     <ImageDown size={11} />
                   </button>
                 )}
+                {!isVid && !isAud && onEditImage && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditImage(o);
+                    }}
+                    className="pointer-events-auto rounded-md bg-black/60 p-1 text-white/80 backdrop-blur-sm transition-colors hover:text-accent"
+                    title={t.ieEdit}
+                  >
+                    <Brush size={11} />
+                  </button>
+                )}
                 {o.path && bridge?.startDrag && (
                   <button
                     onClick={(e) => {
@@ -425,6 +438,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
         onEditVideo={onEditVideos ? (o) => onEditVideos([o]) : undefined}
         onUseAudioInEditor={onUseAudioInEditor}
         onRestoreEditorProject={onRestoreEditorProject}
+        onEditImage={onEditImage}
       />
 
       {share && <ShareMenu output={share.o} anchor={share.anchor} onClose={() => setShare(null)} />}

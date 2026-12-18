@@ -1,5 +1,5 @@
 import { Check, Download, Expand, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
 import { withReferral } from "./utils/hubUrl";
 import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
@@ -14,6 +14,7 @@ import Sidebar from "./components/Sidebar";
 import type { AppMode } from "./components/ModeSwitcher";
 import WildcardManagerModal from "./components/wildcards/WildcardManagerModal";
 import VideoEditorView from "./components/editor/VideoEditorView";
+import ImageEditorView from "./components/imageEditor/ImageEditorView";
 import RestoreProjectConfirmModal from "./components/editor/RestoreProjectConfirmModal";
 import { isAudioFile } from "./components/OutputThumb";
 import {
@@ -85,6 +86,12 @@ export default function App() {
   const [appMode, setAppMode] = useState<AppMode>("workflows");
   const appModeRef = useRef(appMode);
   appModeRef.current = appMode;
+  const [imageEditorSeed, setImageEditorSeed] = useState<OutputFile | null>(null);
+
+  const openInImageEditor = useCallback((o: OutputFile) => {
+    setImageEditorSeed(o);
+    setAppMode("image");
+  }, []);
 
   const [editorSources, setEditorSources] = useState<OutputFile[]>([]);
   const [editorActiveKey, setEditorActiveKey] = useState<string | null>(null);
@@ -624,6 +631,9 @@ export default function App() {
         } else if (e.key === "3") {
           e.preventDefault();
           setAppMode("editor");
+        } else if (e.key === "4") {
+          e.preventDefault();
+          setAppMode("image");
         }
       }
     };
@@ -761,7 +771,53 @@ const execute = async () => {
   return (
     <LangContext.Provider value={{ lang, setLang }}>
     <div className="flex h-full text-text">
-      {appMode === "editor" ? (
+      {appMode === "image" ? (
+        <ImageEditorView
+          mode={appMode}
+          onModeChange={setAppMode}
+          seed={imageEditorSeed}
+          onSeedConsumed={() => setImageEditorSeed(null)}
+          onSave={async (blob, name) => {
+            await client.saveOutputImage(blob, name);
+          }}
+          onRemoveBg={(blob, model) => client.removeBackground(blob, model)}
+          onGenerate={async (blob, prompt, size, _auto, onState) => {
+            const b64 = await new Promise<string>((res, rej) => {
+              const fr = new FileReader();
+              fr.onload = () => res(fr.result as string);
+              fr.onerror = rej;
+              fr.readAsDataURL(blob);
+            });
+            const { prompt_id } = await client.executeWorkflow("qwen21-turbo", {
+              prompt,
+              image_size: size,
+              seed: -1,
+              "526:SaveImageState.format": "png",
+              // the workflow only saves through the QwenVL-enhanced branch
+              enhance: true,
+              vl_preset: "QWEN › Edit",
+            }, [b64]);
+            const deadline = Date.now() + 8 * 60 * 1000;
+            for (;;) {
+              await new Promise((r) => setTimeout(r, 2000));
+              const st = await client.getExecutionStatus(prompt_id);
+              if (st.status === "running") onState?.(st.remote_status ?? "RUNNING");
+              if (st.status === "success") {
+                const img = (st.outputs ?? []).find((o) => o.media_type === "image" || /\.(png|jpe?g|webp)$/i.test(o.filename)) ?? st.outputs?.[0];
+                if (!img?.url) throw new Error("no output image");
+                const resp = await fetch(img.url);
+                if (!resp.ok) throw new Error("output download failed");
+                return resp.blob();
+              }
+              if (st.status === "error" || st.status === "cancelled") throw new Error(st.error || st.status);
+              if (Date.now() > deadline) throw new Error("timeout waiting for generation");
+            }
+          }}
+          onListOutputs={() => client.listOutputs()}
+          onOutputsChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+          onNotify={(msg) => showUiToast(msg, false)}
+        />
+      ) : appMode === "editor" ? (
         <VideoEditorView
           mode={appMode}
           onModeChange={setAppMode}
@@ -1211,6 +1267,7 @@ const execute = async () => {
         onEditVideos={openVideosInEditor}
         onUseAudioInEditor={(a) => void useAudioInEditor(a)}
         onRestoreEditorProject={restoreProjectFromOutput}
+        onEditImage={openInImageEditor}
       />
 
       <OutputLightbox
@@ -1226,6 +1283,7 @@ const execute = async () => {
         onEditVideo={(o) => openVideosInEditor([o])}
         onUseAudioInEditor={(a) => void useAudioInEditor(a)}
         onRestoreEditorProject={restoreProjectFromOutput}
+        onEditImage={openInImageEditor}
       />
 
       <ChatDrawer
