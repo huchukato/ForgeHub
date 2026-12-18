@@ -266,6 +266,7 @@ async def get_settings():
         "chat_llm_url": SETTINGS.chat_llm_url,
         "chat_llm_model": SETTINGS.chat_llm_model,
         "chat_llm_key_set": bool(SETTINGS.chat_llm_key),
+        "civitai_api_key_set": bool(SETTINGS.civitai_api_key),
         "runpod_s3_access_id_set": bool(SETTINGS.runpod_s3_access_id),
         "runpod_s3_access_secret_set": bool(SETTINGS.runpod_s3_access_secret),
         "runpod_s3_bucket": SETTINGS.runpod_s3_bucket,
@@ -406,6 +407,10 @@ async def runpod_loras(body: dict[str, Any]):
                   "dm_list", "dm_download", "dm_delete"}:
         raise HTTPException(status_code=400, detail=f"Unsupported op '{op}'")
     payload = {k: v for k, v in body.items() if k not in ("workflow_id", "endpoint_id")}
+    if op.endswith("_download"):
+        url = str(payload.get("url") or "")
+        if "civitai" in url and "token=" not in url and SETTINGS.civitai_api_key:
+            payload["url"] = f"{url}{'&' if '?' in url else '?'}token={SETTINGS.civitai_api_key}"
     from forgehub_backend.runpod_client import RunPodClient
     client = RunPodClient(endpoint_id=endpoint_id)
     try:

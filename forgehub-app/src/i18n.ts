@@ -387,6 +387,7 @@ export interface Translations {
   s3AccessSecret: string;
   s3Volume: string;
   s3Datacenter: string;
+  civitaiHint: string;
   save: string;
   saving: string;
 
@@ -895,6 +896,7 @@ export const translations: Record<Language, Translations> = {
     customModel: "Custom (type manually)",
     saveKeyHint: "Save the API key below to list models.",
     runpodKeyHint: "Uses the RunPod API key above — billing is per-token on your RunPod account.",
+    civitaiHint: "Needed to download gated LoRAs/models from Civitai — it's appended to download links automatically. Create it in your Civitai account settings.",
     s3Section: "Output storage (S3)",
     s3Hint: "Needed to download large video outputs — they're offloaded to the endpoint's network volume. Create the credentials in the RunPod console.",
     s3AccessId: "S3 Access ID",
@@ -1406,6 +1408,7 @@ export const translations: Record<Language, Translations> = {
     customModel: "Custom (scrivi a mano)",
     saveKeyHint: "Salva la API key qui sotto per elencare i modelli.",
     runpodKeyHint: "Usa la API key RunPod qui sopra — il billing è per-token sul tuo account RunPod.",
+    civitaiHint: "Serve per scaricare LoRA/modelli gated da Civitai — viene aggiunta in automatico ai link di download. La crei nelle impostazioni del tuo account Civitai.",
     s3Section: "Storage output (S3)",
     s3Hint: "Serve per scaricare i video grandi — vengono caricati sul network volume dell'endpoint. Le credenziali si creano nella console RunPod.",
     s3AccessId: "S3 Access ID",
@@ -1917,6 +1920,7 @@ export const translations: Record<Language, Translations> = {
     customModel: "Personalizado (escríbelo)",
     saveKeyHint: "Guarda la API key abajo para listar los modelos.",
     runpodKeyHint: "Usa la API key de RunPod de arriba — el cobro es por token en tu cuenta RunPod.",
+    civitaiHint: "Necesaria para descargar LoRA/modelos gated de Civitai — se añade automáticamente a los enlaces de descarga. Créala en los ajustes de tu cuenta de Civitai.",
     s3Section: "Almacenamiento de salida (S3)",
     s3Hint: "Necesario para descargar salidas de video grandes — se suben al network volume del endpoint. Crea las credenciales en la consola de RunPod.",
     s3AccessId: "S3 Access ID",

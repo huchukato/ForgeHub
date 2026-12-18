@@ -50,6 +50,9 @@ class Settings:
         self.chat_llm_url = os.getenv("FORGEHUB_CHAT_LLM_URL", "").rstrip("/")
         self.chat_llm_model = os.getenv("FORGEHUB_CHAT_LLM_MODEL", "openrouter/free")
         self.chat_llm_key = os.getenv("FORGEHUB_CHAT_LLM_KEY", "")
+        # User's Civitai API key — appended as ?token= on lora/ckpt/dm download
+        # URLs pointing at civitai.* (gated models need it).
+        self.civitai_api_key = os.getenv("CIVITAI_API_KEY", "")
         # TagForge wildcard directories for prompt expansion
         # done server-side before the job reaches ComfyUI/RunPod.
         self._bundled_wildcard_dirs = os.getenv("FORGEHUB_BUNDLED_WILDCARDS") or (
@@ -85,6 +88,7 @@ _SETTINGS_KEYS = (
     "chat_llm_url",
     "chat_llm_model",
     "chat_llm_key",
+    "civitai_api_key",
     "runpod_s3_access_id",
     "runpod_s3_access_secret",
     "runpod_s3_bucket",

@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.1] — 2026-12-19
+
+### Added
+
+- **Civitai LoRA downloads** — paste a Civitai model link (`civitai.com`/`civitai.red`, model page or `api/download` URL) in the LoRA panel to download straight to the worker's network volume. Gated/NSFW models are supported via a new **Civitai API key** field in Settings — the key stays server-side and is appended to the download URL by the backend, never shipped in workflows or pod env. Requires worker images with ComfyUI-HuggingFace 1.1.5 (qwen21 v1.1.3, ltx-25 v1.1.0, minimax-h3 v1.2.2).
+
 ## [0.4.0] — 2026-12-18
 
 ### Added

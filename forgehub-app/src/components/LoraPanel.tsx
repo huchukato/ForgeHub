@@ -169,7 +169,7 @@ export default function LoraPanel({
             <TextInput
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="HuggingFace URL or repo/file id…"
+              placeholder="HuggingFace / Civitai link or repo/file id…"
               onKeyDown={(e) => e.key === "Enter" && void download(url)}
             />
             <Button onClick={() => void download(url)} disabled={!!busy || !url.trim()}>
