@@ -32,3 +32,4 @@ forgehub-app/build/*
 # Editor/agent local config
 .vscode/
 .kilo/
+*.tsbuildinfo
