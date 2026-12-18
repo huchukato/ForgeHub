@@ -13,15 +13,15 @@ jobs:
         os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: forgehub-app/package-lock.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -32,7 +32,7 @@ jobs:
           pyinstaller packaging/backend_entry.py \
             --name forgehub-backend --onefile --noconfirm --clean \
             --distpath backend-dist --workpath backend-build \
-            --paths . --collect-submodules uvicorn --collect-data certifi --collect-binaries imageio_ffmpeg
+            --paths . --collect-submodules uvicorn --collect-data certifi --collect-binaries imageio_ffmpeg --collect-all rembg --collect-all onnxruntime --collect-all filetype --collect-all pymatting
 
       - name: Install and build
         working-directory: forgehub-app
@@ -43,7 +43,7 @@ jobs:
           npx electron-builder --publish never
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: forgehub-${{ matrix.os }}
           path: |
@@ -64,9 +64,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: forgehub-*
           merge-multiple: true
