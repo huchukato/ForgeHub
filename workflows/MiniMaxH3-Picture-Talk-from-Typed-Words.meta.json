@@ -1,112 +1,112 @@
 {
-    "id": "mmh3-picture-talk-typed-words",
-    "name": "MiniMax H3 Picture Talk from Typed Words",
-    "category": "MiniMax H3",
-    "description": "Image + typed words → talking video with generated voice (serverless INT8)",
-    "handler": "mmh3",
-    "remote_file": "MiniMaxH3-Picture-Talk-from-Typed-Words.json",
-    "endpoint_id": "",
-    "outputs": [
-        "video",
-        "audio"
-    ],
-    "parameters": [
-        {
-            "key": "images",
-            "label": "Picture to animate",
-            "type": "images",
-            "target": "job",
-            "max": 1
-        },
-        {
-            "key": "words",
-            "label": "Words to speak",
-            "type": "textarea",
-            "target": "job",
-            "default": "Hi! Every word I say here was typed as text. No voice recording needed!"
-        },
-        {
-            "key": "voice",
-            "label": "Voice",
-            "type": "text",
-            "target": "job",
-            "wildcard_prefix": "mmh3/voice/",
-            "default": "a young woman with a warm, friendly, clear voice"
-        },
-        {
-            "key": "action",
-            "label": "Action",
-            "type": "text",
-            "target": "job",
-            "wildcard_prefix": "mmh3/action/",
-            "default": "she looks into the camera with a warm smile and talks to the viewer, with small natural head movements and a light gesture of one hand"
-        },
-        {
-            "key": "camera",
-            "label": "Camera",
-            "type": "text",
-            "target": "job",
-            "wildcard_prefix": "mmh3/camera/",
-            "default": "The camera stays still at the same height for the whole clip, with no zoom and no pan"
-        },
-        {
-            "key": "sound",
-            "label": "Sound",
-            "type": "text",
-            "target": "job",
-            "wildcard_prefix": "mmh3/sound/",
-            "default": "Quiet room tone; her voice is clear and close to the camera."
-        },
-        {
-            "key": "seconds",
-            "label": "Duration",
-            "type": "select",
-            "target": "job",
-            "default": "5",
-            "options": [
-                "5",
-                "8",
-                "10",
-                "15"
-            ]
-        },
-        {
-            "key": "image_size",
-            "label": "Resolution",
-            "type": "select",
-            "target": "job",
-            "default": "auto (segue l'aspect dell'immagine)",
-            "options": [
-                "auto (segue l'aspect dell'immagine)",
-                "1344x768 (16:9)",
-                "768x1344 (9:16)",
-                "1184x864 (4:3)",
-                "864x1184 (3:4)",
-                "1024x1024 (1:1)",
-                "1536x672 (21:9)"
-            ]
-        },
-        {
-            "key": "seed",
-            "label": "Seed",
-            "type": "int",
-            "target": "job",
-            "default": -1
-        },
-        {
-            "key": "config",
-            "label": "Model preset",
-            "type": "select",
-            "target": "job",
-            "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
-            "options": [
-                "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
-                "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
-            ]
-        }
-    ],
-    "endpoint_name": "MiniMax H3",
-    "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
-    "loras": true,
-    "diffusion_models": true
+  "id": "mmh3-picture-talk-typed-words",
+  "name": "MiniMax H3 Picture Talk (Typed text)",
+  "category": "MiniMax H3",
+  "description": "Image + typed words → talking video with generated voice (serverless INT8)",
+  "handler": "mmh3",
+  "remote_file": "MiniMaxH3-Picture-Talk-from-Typed-Words.json",
+  "endpoint_id": "",
+  "outputs": [
+    "video",
+    "audio"
+  ],
+  "parameters": [
+    {
+      "key": "images",
+      "label": "Picture to animate",
+      "type": "images",
+      "target": "job",
+      "max": 1
+    },
+    {
+      "key": "words",
+      "label": "Words to speak",
+      "type": "textarea",
+      "target": "job",
+      "default": "Hi! Every word I say here was typed as text. No voice recording needed!"
+    },
+    {
+      "key": "voice",
+      "label": "Voice",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "mmh3/voice/",
+      "default": "a young woman with a warm, friendly, clear voice"
+    },
+    {
+      "key": "action",
+      "label": "Action",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "mmh3/action/",
+      "default": "she looks into the camera with a warm smile and talks to the viewer, with small natural head movements and a light gesture of one hand"
+    },
+    {
+      "key": "camera",
+      "label": "Camera",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "mmh3/camera/",
+      "default": "The camera stays still at the same height for the whole clip, with no zoom and no pan"
+    },
+    {
+      "key": "sound",
+      "label": "Sound",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "mmh3/sound/",
+      "default": "Quiet room tone; her voice is clear and close to the camera."
+    },
+    {
+      "key": "seconds",
+      "label": "Duration",
+      "type": "select",
+      "target": "job",
+      "default": "5",
+      "options": [
+        "5",
+        "8",
+        "10",
+        "15"
+      ]
+    },
+    {
+      "key": "image_size",
+      "label": "Resolution",
+      "type": "select",
+      "target": "job",
+      "default": "auto (segue l'aspect dell'immagine)",
+      "options": [
+        "auto (segue l'aspect dell'immagine)",
+        "1344x768 (16:9)",
+        "768x1344 (9:16)",
+        "1184x864 (4:3)",
+        "864x1184 (3:4)",
+        "1024x1024 (1:1)",
+        "1536x672 (21:9)"
+      ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
+      "key": "config",
+      "label": "Model preset",
+      "type": "select",
+      "target": "job",
+      "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+      "options": [
+        "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+        "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
+      ]
+    }
+  ],
+  "endpoint_name": "MiniMax H3",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+  "loras": true,
+  "diffusion_models": true
 }
