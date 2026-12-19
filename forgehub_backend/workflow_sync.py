@@ -91,6 +91,7 @@ def start_workflow_sync() -> None:
 
     def _run():
         try:
+            print("[ForgeHub] workflow sync running…")
             if sync_forgehub_workflows(target, forgehub_workflow_list()):
                 SETTINGS.workflow_dir = target
         except Exception as exc:

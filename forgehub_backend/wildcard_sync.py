@@ -128,6 +128,7 @@ def start_wildcard_sync() -> None:
     def _run():
         target = SETTINGS.storage_dir / "wildcards"
         try:
+            print("[ForgeHub] wildcard sync running…")
             if sync_garage_wildcards(target, garage_wildcard_list()):
                 from forgehub_backend.wildcards import WildcardLoader
                 WildcardLoader.refresh()
