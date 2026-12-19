@@ -3,6 +3,20 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.4] — 2026-12-19
+
+### Added
+
+- **Render-part prompts in Preview plan** — `director_plan` preview now shows the final MiniMax H3 prompt for each render part (collapsible blocks, requires worker v1.3.0), and preview requests send context names/descriptions plus soundscape/music
+- Reference `context_names`/`context_descriptions` fields render directly under the image thumbnails
+
+### Changed
+
+- Raw shots JSON hidden behind a toggle in the plan preview — the shot cards are the editor
+- Director NG sections regrouped: **Generation** holds duration/steps/sampler/scheduler/seed/model preset, prompt fields stay in Prompt, AI-planning fields (Direction, Speech, Style, Soundscape, Music) in Parameters
+- **Speech language** now appears only when Speech is set to dialogue/voiceover/singing (conditional `parent` field support)
+- Renamed workflows: *MiniMax H3 Director NG* → **Director Next Gen**, *Make Picture Talk* → **Picture Talk (Audio file)**, *Picture Talk from Typed Words* → **Picture Talk (Typed text)**; removed the legacy Director workflow (workers drop it at next cold boot)
+
 ## [0.4.3] — 2026-12-19
 
 ### Added
