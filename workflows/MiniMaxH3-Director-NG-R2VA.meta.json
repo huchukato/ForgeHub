@@ -21,21 +21,21 @@
     {
       "key": "context_names",
       "label": "Reference names — one per line (@name in idea/shots)",
-      "type": "text",
+      "type": "textarea",
       "target": "job",
       "default": ""
     },
     {
       "key": "context_descriptions",
       "label": "Reference descriptions — one per line (empty = AI analyzes)",
-      "type": "text",
+      "type": "textarea",
       "target": "job",
       "default": ""
     },
     {
       "key": "9:idea",
       "label": "Idea — what happens (@ref1 = the reference)",
-      "type": "text",
+      "type": "textarea",
       "target": "node",
       "wildcard_prefix": "mmh3/",
       "default": "@ref1 "
