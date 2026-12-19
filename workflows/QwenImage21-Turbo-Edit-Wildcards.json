@@ -272,7 +272,7 @@
   },
   "515:547": {
     "inputs": {
-      "model_name": "GGUF: Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-Q6_K.gguf",
+      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
       "preset_prompt": "IMG › Qwen Edit",
       "camera_tag": "None",
       "prompt": [

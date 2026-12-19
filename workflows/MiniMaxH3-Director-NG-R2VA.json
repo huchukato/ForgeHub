@@ -132,7 +132,7 @@
       "source": "local",
       "provider": "qwenvl",
       "base_url": "",
-      "model": "HF: Qwen3.5-9B-Defiant-Fable-Heretic",
+      "model": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
       "api_key_env": "",
       "vision": true,
       "audio": false,
