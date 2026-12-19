@@ -49,6 +49,8 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
   const [detectMsg, setDetectMsg] = useState("");
   const [civitaiKey, setCivitaiKey] = useState("");
   const [civitaiKeySet, setCivitaiKeySet] = useState(false);
+  const [hfKey, setHfKey] = useState("");
+  const [hfKeySet, setHfKeySet] = useState(false);
   const [s3AccessId, setS3AccessId] = useState("");
   const [s3AccessSecret, setS3AccessSecret] = useState("");
   const [s3IdSet, setS3IdSet] = useState(false);
@@ -114,6 +116,8 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
       setLlmKeySet(s.chat_llm_key_set);
       setCivitaiKeySet(s.civitai_api_key_set);
       setCivitaiKey("");
+      setHfKeySet(s.hf_api_key_set);
+      setHfKey("");
       setLlmKey("");
       setS3IdSet(s.runpod_s3_access_id_set);
       setS3SecretSet(s.runpod_s3_access_secret_set);
@@ -340,6 +344,29 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
 
         <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
           <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
+            <HardDrive size={11} />
+          </span>
+          HuggingFace
+        </div>
+        <div className="mb-3 text-[11px] text-muted">
+          {t.hfHint}{" "}
+          <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            {t.getApiKey}
+          </a>
+        </div>
+        <Label>
+          {t.apiKey} {hfKeySet && <span className="normal-case text-accent">{t.apiKeySet}</span>}
+        </Label>
+        <TextInput
+          type="password"
+          value={hfKey}
+          onChange={(e) => setHfKey(e.target.value.trim())}
+          placeholder="••••••••"
+          className="mb-4 font-mono"
+        />
+
+        <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
             <MessageSquare size={11} />
           </span>
           {t.promptAssist} (LLM)
@@ -443,6 +470,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
                   chat_llm_model: llmModel,
                   chat_llm_key: llmKey || undefined,
                   civitai_api_key: civitaiKey || undefined,
+                  hf_api_key: hfKey || undefined,
                   runpod_s3_access_id: s3AccessId || undefined,
                   runpod_s3_access_secret: s3AccessSecret || undefined,
                   runpod_s3_bucket: s3Bucket || undefined,
@@ -451,6 +479,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
                 setKeySet(s.runpod_api_key_set);
                 setLlmKeySet(s.chat_llm_key_set);
                 setCivitaiKeySet(s.civitai_api_key_set);
+                setHfKeySet(s.hf_api_key_set);
                 setS3IdSet(s.runpod_s3_access_id_set);
                 setS3SecretSet(s.runpod_s3_access_secret_set);
                 setApiKey("");

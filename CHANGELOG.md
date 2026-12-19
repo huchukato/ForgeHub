@@ -12,6 +12,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   - **Picture Talk from Typed Words** — a picture + typed text → talking video with a generated voice: `words` / `voice` / `action` / `camera` / `sound` fill the `[TOKEN]` slots of the baked prompt template, and every field accepts `__mmh3/…__` wildcards (expanded app-side before dispatch)
 - **Wildcard autocomplete on any field** — recipe parameters declaring `wildcard_prefix` now render the wildcard textarea, not just the main prompt
 - Requires worker image **runpod-minimax-h3 v1.2.3** (audio upload + `PixaromaDuration`/`PixaromaLongestSide`/`PixaromaFindReplace` state patching)
+- **HuggingFace API key** in Settings — sent automatically with downloads targeting `huggingface.co`, so gated HF models (LoRAs, checkpoints) download straight from the LoRA/Checkpoint panels like Civitai links do
 
 ## [0.4.1] — 2026-12-19
 

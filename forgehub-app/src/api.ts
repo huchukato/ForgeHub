@@ -266,6 +266,7 @@ export interface ForgeHubSettings {
   chat_llm_model: string;
   chat_llm_key_set: boolean;
   civitai_api_key_set: boolean;
+  hf_api_key_set: boolean;
   runpod_s3_access_id_set: boolean;
   runpod_s3_access_secret_set: boolean;
   runpod_s3_bucket: string;
@@ -336,6 +337,7 @@ export class ForgeHubClient {
       runpod_api_key?: string;
       chat_llm_key?: string;
       civitai_api_key?: string;
+      hf_api_key?: string;
       runpod_s3_access_id?: string;
       runpod_s3_access_secret?: string;
     }

@@ -267,6 +267,7 @@ async def get_settings():
         "chat_llm_model": SETTINGS.chat_llm_model,
         "chat_llm_key_set": bool(SETTINGS.chat_llm_key),
         "civitai_api_key_set": bool(SETTINGS.civitai_api_key),
+        "hf_api_key_set": bool(SETTINGS.hf_api_key),
         "runpod_s3_access_id_set": bool(SETTINGS.runpod_s3_access_id),
         "runpod_s3_access_secret_set": bool(SETTINGS.runpod_s3_access_secret),
         "runpod_s3_bucket": SETTINGS.runpod_s3_bucket,
@@ -411,6 +412,8 @@ async def runpod_loras(body: dict[str, Any]):
         url = str(payload.get("url") or "")
         if "civitai" in url and "token=" not in url and SETTINGS.civitai_api_key:
             payload["url"] = f"{url}{'&' if '?' in url else '?'}token={SETTINGS.civitai_api_key}"
+        if "huggingface.co" in url and not payload.get("api_key") and SETTINGS.hf_api_key:
+            payload["api_key"] = SETTINGS.hf_api_key
     from forgehub_backend.runpod_client import RunPodClient
     client = RunPodClient(endpoint_id=endpoint_id)
     try:
