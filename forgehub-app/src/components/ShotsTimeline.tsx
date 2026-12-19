@@ -73,6 +73,9 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState<"" | "ai" | "plan">("");
   const [notes, setNotes] = useState<string[]>([]);
+  const [rawOpen, setRawOpen] = useState(false);
+  const [prompts, setPrompts] = useState<{ index: number; prompt: string; mode?: string; source?: string }[]>([]);
+  const [chunks, setChunks] = useState<{ index: number; start_s: number; end_s: number }[]>([]);
 
   const secs = Math.max(1, Number(values["9:project_seconds"]) || 20);
   const { shots, rest } = useMemo(() => parseShotsDoc(value), [value]);
@@ -164,17 +167,24 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
       const out = await client.directorOp<{
         shots?: { index: number; start_s: number; end_s: number; text: string }[];
         chunks?: { index: number; start_s: number; end_s: number }[];
+        prompts?: { index: number; prompt: string; mode?: string; source?: string }[];
         issues?: { code: string; text: string; ref: string }[];
         error?: string;
       }>(workflowId, {
         op: "director_plan",
         idea: String(values["9:idea"] ?? ""),
         shots: value,
+        context_names: String(values["context_names"] ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean),
+        context_descriptions: String(values["context_descriptions"] ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean),
+        soundscape: String(values["9:soundscape"] ?? ""),
+        music: String(values["9:music"] ?? ""),
         project_seconds: secs,
         width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
         height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
       });
       if (out.error) throw new Error(out.error);
+      setChunks(out.chunks ?? []);
+      setPrompts(out.prompts ?? []);
       const lines: string[] = [];
       if (out.chunks) lines.push(`${out.chunks.length} render part${out.chunks.length === 1 ? "" : "s"}: ${out.chunks.map((c) => `${c.start_s}–${c.end_s}s`).join(", ")}`);
       for (const i of out.issues ?? []) lines.push(`${i.code}${i.ref ? ` (${i.ref})` : ""}: ${i.text}`);
@@ -212,12 +222,18 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
         placeholder="Look — the visual style every shot shares (the AI fills it, or write it)"
       />
 
-      <TextArea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        rows={5}
-        placeholder={"One shot per line — start-end: what happens\n0-8: @ref1 walks through the neon market\n8-16: close-up on her face\n(empty = a single shot covering the whole video from the idea)"}
-      />
+      {(!value.trim().startsWith("{") || rawOpen) ? (
+        <TextArea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          rows={5}
+          placeholder={"One shot per line — start-end: what happens\n0-8: @ref1 walks through the neon market\n8-16: close-up on her face\n(empty = a single shot covering the whole video from the idea)"}
+        />
+      ) : (
+        <button onClick={() => setRawOpen(true)} className="self-start text-[11px] text-muted hover:text-text">
+          ▸ Show raw shots JSON
+        </button>
+      )}
 
       {sorted.length > 0 && (
         <div className="flex w-full overflow-hidden rounded-lg border border-border">
@@ -275,6 +291,22 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
         <p className="text-[11px] text-muted">
           Empty = a single shot covering the whole project from the idea. Press Make H3 prompt for an AI-planned multi-shot timeline, or add shots by hand.
         </p>
+      )}
+
+      {prompts.length > 0 && (
+        <div className="flex flex-col gap-1">
+          {prompts.map((p) => {
+            const c = chunks[p.index];
+            return (
+              <details key={p.index} className="rounded-lg border border-border bg-bg-elev/40 px-3 py-2">
+                <summary className="cursor-pointer text-[11px] font-semibold text-muted">
+                  Render part {p.index + 1}{c ? ` · ${c.start_s}–${c.end_s}s` : ""} — final MMH3 prompt{p.source && p.source !== "compiled" ? ` (${p.source})` : ""}
+                </summary>
+                <pre className="mt-2 whitespace-pre-wrap text-[11px] leading-relaxed text-text">{p.prompt}</pre>
+              </details>
+            );
+          })}
+        </div>
       )}
 
       {notes.length > 0 && (

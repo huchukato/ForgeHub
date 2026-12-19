@@ -93,6 +93,7 @@
       "key": "language",
       "type": "select",
       "target": "job",
+      "parent": "speech",
       "label": "Speech language (AI planning)",
       "options": [
         "English",

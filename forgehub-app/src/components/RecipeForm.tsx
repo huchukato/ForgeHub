@@ -193,8 +193,7 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
   { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
-  { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "direction", "speech"] },
-  { title: "Sampling", keys: [] },
+  { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler"] },
   { title: "Post-processing", keys: ["upscale", "upscale_model", "upscale_target", "rife"] },
 ];
 
@@ -335,7 +334,10 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     if (p.type === "images") {
       const files = imageSlots[p.key] ?? [];
       const max = p.max ?? 1;
+      const contextParams = parameters.filter((q) => q.key === "context_names" || q.key === "context_descriptions");
       return (
+        <>
+        <div className="flex flex-col gap-2">
         <div
           className={`flex flex-wrap gap-2 rounded-lg p-1 transition-all duration-150 ${dropRing(p.key)}`}
           {...dropProps(p.key, (f) => f.type.startsWith("image/"), (dropped) => {
@@ -380,6 +382,14 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             </>
           )}
         </div>
+        {contextParams.map((q) => (
+          <div key={q.key}>
+            <Label>{q.label || q.key}</Label>
+            {renderField(q)}
+          </div>
+        ))}
+        </div>
+        </>
       );
     }
     if (p.type === "bool") {
@@ -614,7 +624,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       s.keys.includes(p.key) ||
       (s.title === "Prompt" && p.key.endsWith(":mode")) ||
       (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag")) ||
-      (s.title === "Sampling" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w)))),
+      (s.title === "Generation" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w)))),
   })).filter((s) => s.params.length > 0);
   const sectioned = new Set(sections.flatMap((s) => s.params.map((p) => p.key)));
   const rest = parameters.filter((p) => !sectioned.has(p.key));
@@ -676,12 +686,14 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     </>
   ) : null;
 
-  // Tuning params declared with "parent": "<toggleKey>" appear only while that
-  // toggle is "on", in a compact two-column panel under the toggle row.
+  // Tuning params declared with "parent": "<key>" appear only while the parent
+  // has an active value ("on"/true for toggles, anything but ""/"off"/"none"
+  // for selects), in a compact two-column panel under the parent row.
   const childPanel = (parentKey: string) => {
     const kids = parameters.filter((p) => p.parent === parentKey);
     const pv = values[parentKey];
-    if (!kids.length || (pv !== "on" && pv !== true)) return null;
+    const active = pv === true || (typeof pv === "string" && pv !== "" && pv !== "off" && pv !== "none");
+    if (!kids.length || !active) return null;
     return (
       <div className="grid grid-cols-2 gap-3 rounded-lg border border-border/60 bg-bg-elev/30 p-3">
         {kids.map((k) => (
@@ -696,10 +708,12 @@ export default function RecipeForm({ client, parameters, values, setValue, image
 
   const renderRows = (params: WorkflowParam[]) => {
     const hasKids = (q: WorkflowParam) => parameters.some((k) => k.parent === q.key);
+    const hasImages = params.some((q) => q.type === "images");
     const rows: React.ReactNode[] = [];
     for (let i = 0; i < params.length; i++) {
       const p = params[i];
       if (p.parent) continue; // shown inside its parent's childPanel
+      if (hasImages && (p.key === "context_names" || p.key === "context_descriptions")) continue; // rendered under the image slots
       if (isToggle(p)) {
         const toggles = [p];
         if (!hasKids(p)) {
@@ -738,6 +752,10 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             ))}
           </div>,
         );
+        for (const g of group) {
+          const panel = childPanel(g.key);
+          if (panel) rows.push(panel);
+        }
         continue;
       }
       rows.push(
@@ -746,6 +764,10 @@ export default function RecipeForm({ client, parameters, values, setValue, image
           {renderField(p)}
         </div>,
       );
+      {
+        const panel = childPanel(p.key);
+        if (panel) rows.push(panel);
+      }
     }
     return rows;
   };
