@@ -233,7 +233,8 @@
       "keep_last_prompt": false,
       "passthrough": false,
       "frame_count": 16,
-      "duration": "5s"
+      "duration": "5s",
+      "style_tag": "None"
     },
     "class_type": "QwenVL_Unified",
     "_meta": {

@@ -366,7 +366,8 @@
       "image": [
         "205",
         2
-      ]
+      ],
+      "style_tag": "None"
     },
     "class_type": "QwenVL_Unified",
     "_meta": {
