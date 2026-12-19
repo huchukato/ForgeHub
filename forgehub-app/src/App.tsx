@@ -663,6 +663,13 @@ export default function App() {
     }
   };
 
+  const setDirectorJob = (id: string, active: boolean) =>
+    setJobs((prev) => {
+      if (active) return { ...prev, [id]: { state: "IN_PROGRESS", startedAt: Date.now() } };
+      const { [id]: _drop, ...rest } = prev;
+      return rest;
+    });
+
   const startPolling = (jobId: string, onDone?: () => void) => {
     setJobs((prev) => ({ ...prev, [jobId]: { state: "IN_QUEUE", startedAt: Date.now() } }));
     pollers.current[jobId] = window.setInterval(async () => {
@@ -1248,6 +1255,7 @@ const execute = async () => {
                   lorasEnabled={!!workflow.loras}
                   ckptEnabled={!!workflow.checkpoints}
                   dmEnabled={!!workflow.diffusion_models}
+                  onDirectorJob={setDirectorJob}
                 />
               )}
               {appMode === "workflows" && !workflow && !error && (

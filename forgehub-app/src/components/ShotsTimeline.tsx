@@ -66,9 +66,10 @@ interface Props {
   setValue: (key: string, v: unknown) => void;
   imageFiles: string[];
   onError: (msg: string) => void;
+  onDirectorJob?: (id: string, active: boolean) => void;
 }
 
-export default function ShotsTimeline({ client, workflowId, value, onChange, values, setValue, imageFiles, onError }: Props) {
+export default function ShotsTimeline({ client, workflowId, value, onChange, values, setValue, imageFiles, onError, onDirectorJob }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState<"" | "ai" | "plan">("");
   const [notes, setNotes] = useState<string[]>([]);
@@ -101,6 +102,8 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
     if (!workflowId) return;
     setBusy("ai");
     setNotes([]);
+    const jobId = `director-ai-${Date.now()}`;
+    onDirectorJob?.(jobId, true);
     try {
       const lines = (v: unknown) => String(v ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
       const out = await client.directorOp<{ suggestion?: Record<string, unknown>; descriptions?: Record<string, string>; error?: string }>(workflowId, {
@@ -147,6 +150,7 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
       onError(String(e));
     } finally {
       setBusy("");
+      onDirectorJob?.(jobId, false);
     }
   };
 
@@ -154,6 +158,8 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
     if (!workflowId) return;
     setBusy("plan");
     setNotes([]);
+    const jobId = `director-plan-${Date.now()}`;
+    onDirectorJob?.(jobId, true);
     try {
       const out = await client.directorOp<{
         shots?: { index: number; start_s: number; end_s: number; text: string }[];
@@ -177,6 +183,7 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
       onError(String(e));
     } finally {
       setBusy("");
+      onDirectorJob?.(jobId, false);
     }
   };
 

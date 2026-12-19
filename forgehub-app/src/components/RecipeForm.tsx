@@ -228,9 +228,10 @@ interface Props {
   lorasEnabled?: boolean;
   ckptEnabled?: boolean;
   dmEnabled?: boolean;
+  onDirectorJob?: (id: string, active: boolean) => void;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled }: Props) {
+export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled, onDirectorJob }: Props) {
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -592,6 +593,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
           setValue={setValue}
           imageFiles={imageSlots["images"] ?? []}
           onError={onError}
+          onDirectorJob={onDirectorJob}
         />
       );
     }
