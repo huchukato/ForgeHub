@@ -3,6 +3,16 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.2] — 2026-12-19
+
+### Added
+
+- **MiniMax H3 Picture Talk recipes** — two new talking-video workflows on the MiniMax H3 endpoint:
+  - **Make Picture Talk** — a picture + an audio file → lip-synced talking video (H3 AudioSync; duration follows `seconds`, resolution via `longest_side`)
+  - **Picture Talk from Typed Words** — a picture + typed text → talking video with a generated voice: `words` / `voice` / `action` / `camera` / `sound` fill the `[TOKEN]` slots of the baked prompt template, and every field accepts `__mmh3/…__` wildcards (expanded app-side before dispatch)
+- **Wildcard autocomplete on any field** — recipe parameters declaring `wildcard_prefix` now render the wildcard textarea, not just the main prompt
+- Requires worker image **runpod-minimax-h3 v1.2.3** (audio upload + `PixaromaDuration`/`PixaromaLongestSide`/`PixaromaFindReplace` state patching)
+
 ## [0.4.1] — 2026-12-19
 
 ### Added
