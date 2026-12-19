@@ -584,7 +584,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
     if (p.key === "prompt" || p.wildcard_prefix) {
       return <WildcardTextArea client={client} value={String(v ?? "")} presetPrefix={p.wildcard_prefix} onChange={(nv) => setValue(p.key, nv)} pins={pins} onPinChange={onPinChange} />;
     }
-    return p.key === "text" || String(v ?? "").length > 60 ? (
+    return p.type === "textarea" || p.key === "text" || String(v ?? "").length > 60 ? (
       <TextArea value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)} />
     ) : (
       <TextInput value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)} />

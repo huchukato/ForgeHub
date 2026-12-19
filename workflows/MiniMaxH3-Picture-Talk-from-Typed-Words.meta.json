@@ -21,7 +21,7 @@
         {
             "key": "words",
             "label": "Words to speak",
-            "type": "text",
+            "type": "textarea",
             "target": "job",
             "default": "Hi! Every word I say here was typed as text. No voice recording needed!"
         },
