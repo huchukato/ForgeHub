@@ -52,8 +52,9 @@ export function parseShotsDoc(value: string): { shots: NgShot[]; rest: Record<st
 }
 
 function writeShotsDoc(shots: NgShot[], rest: Record<string, unknown>): string {
-  if (!shots.length) return "";
-  return JSON.stringify({ ...rest, format: SHOT_FORMAT, schema_version: 1, shots });
+  const doc: Record<string, unknown> = { ...rest, format: SHOT_FORMAT, schema_version: 1, shots };
+  if (!shots.length && !String(doc.look ?? "").trim()) return "";
+  return JSON.stringify(doc);
 }
 
 interface Props {
@@ -113,11 +114,22 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
         height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
         direction: String(values["direction"] ?? "auto"),
         speech: String(values["speech"] ?? "none"),
+        language: String(values["language"] ?? "English"),
+        preset: String(values["preset"] ?? ""),
       });
       if (out.error) throw new Error(out.error);
       const s = out.suggestion ?? {};
       const notes: string[] = [];
-      if (typeof s.shots === "string" && s.shots.trim()) onChange(s.shots);
+      if (typeof s.shots === "string" && s.shots.trim()) {
+        let doc = s.shots;
+        if (typeof s.look === "string" && s.look.trim()) {
+          const { shots: sh, rest: r } = parseShotsDoc(doc);
+          if (sh.length) doc = writeShotsDoc(sh, { ...r, look: s.look });
+        }
+        onChange(doc);
+      } else if (Array.isArray(s.shots) && s.shots.length) {
+        onChange(writeShotsDoc(s.shots as NgShot[], typeof s.look === "string" && s.look.trim() ? { look: s.look } : {}));
+      }
       if (typeof s.soundscape === "string" && s.soundscape) { setValue("9:soundscape", s.soundscape); notes.push("soundscape filled"); }
       if (typeof s.music === "string" && s.music) { setValue("9:music", s.music); notes.push("music filled"); }
       const descs = out.descriptions ?? {};
@@ -186,6 +198,12 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
           <Button variant="ghost" onClick={() => { commit([]); setSelected(null); }} disabled={busy !== ""}>Clear</Button>
         )}
       </div>
+
+      <TextInput
+        value={String(rest.look ?? "")}
+        onChange={(e) => onChange(writeShotsDoc(shots, { ...rest, look: e.target.value }))}
+        placeholder="Look — the visual style every shot shares (the AI fills it, or write it)"
+      />
 
       <TextArea
         value={value}

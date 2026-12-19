@@ -13,7 +13,7 @@
   "parameters": [
     {
       "key": "images",
-      "label": "Reference images (one NGContextImage each \u2014 call them @name in idea/shots)",
+      "label": "Reference images (one context each \u2014 call them @name in idea/shots)",
       "type": "images",
       "target": "job",
       "max": 1
@@ -80,6 +80,21 @@
         "dialogue",
         "voiceover",
         "singing"
+      ]
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "target": "job",
+      "label": "Speech language (AI planning)",
+      "options": [
+        "English",
+        "German",
+        "French",
+        "Spanish",
+        "Italian",
+        "Japanese",
+        "Chinese"
       ]
     },
     {
