@@ -1,0 +1,139 @@
+{
+    "id": "mmh3-director-ng-r2va",
+    "name": "MiniMax H3 Director NG (R2VA)",
+    "category": "MiniMax H3",
+    "description": "Reference + timeline → long multi-scene video in continuity (NG Director, AI shot planning via QwenVL)",
+    "handler": "mmh3",
+    "remote_file": "MiniMaxH3-Director-NG-R2VA.json",
+    "endpoint_id": "",
+    "outputs": [
+        "video",
+        "audio"
+    ],
+    "parameters": [
+        {
+            "key": "images",
+            "label": "Reference (call it @ref1 in idea/shots)",
+            "type": "images",
+            "target": "job",
+            "max": 1
+        },
+        {
+            "key": "7:description",
+            "label": "Reference description (empty = AI analyzes it)",
+            "type": "text",
+            "target": "node",
+            "default": ""
+        },
+        {
+            "key": "9:idea",
+            "label": "Idea — what happens (@ref1 = the reference)",
+            "type": "text",
+            "target": "node",
+            "wildcard_prefix": "mmh3/",
+            "default": "@ref1 "
+        },
+        {
+            "key": "9:shots",
+            "label": "Timeline (empty = one shot from the idea; or press Make H3 Prompt)",
+            "type": "timeline",
+            "target": "node",
+            "default": ""
+        },
+        {
+            "key": "9:project_seconds",
+            "label": "Duration (seconds — long videos OK)",
+            "type": "int",
+            "target": "node",
+            "default": 20,
+            "min": 4,
+            "max": 600
+        },
+        {
+            "key": "direction",
+            "label": "Direction (AI planning)",
+            "type": "select",
+            "target": "job",
+            "default": "auto",
+            "options": [
+                "auto",
+                "music_video",
+                "song",
+                "story",
+                "action",
+                "calm",
+                "dance",
+                "horror",
+                "comedy",
+                "romance",
+                "spicy"
+            ]
+        },
+        {
+            "key": "speech",
+            "label": "Speech (AI planning)",
+            "type": "select",
+            "target": "job",
+            "default": "none",
+            "options": [
+                "none",
+                "dialogue",
+                "voiceover",
+                "singing"
+            ]
+        },
+        {
+            "key": "9:soundscape",
+            "label": "Soundscape",
+            "type": "text",
+            "target": "node",
+            "wildcard_prefix": "mmh3/sound/",
+            "default": ""
+        },
+        {
+            "key": "9:music",
+            "label": "Music",
+            "type": "text",
+            "target": "node",
+            "wildcard_prefix": "mmh3/music/",
+            "default": ""
+        },
+        {
+            "key": "image_size",
+            "label": "Resolution",
+            "type": "select",
+            "target": "job",
+            "default": "768x1344 (9:16)",
+            "options": [
+                "1344x768 (16:9)",
+                "768x1344 (9:16)",
+                "1184x864 (4:3)",
+                "864x1184 (3:4)",
+                "1024x1024 (1:1)",
+                "1536x672 (21:9)"
+            ]
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "int",
+            "target": "job",
+            "default": -1
+        },
+        {
+            "key": "config",
+            "label": "Model preset",
+            "type": "select",
+            "target": "job",
+            "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+            "options": [
+                "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+                "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
+            ]
+        }
+    ],
+    "endpoint_name": "MiniMax H3",
+    "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+    "loras": true,
+    "diffusion_models": true
+}

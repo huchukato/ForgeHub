@@ -379,6 +379,16 @@ export class ForgeHubClient {
     });
   }
 
+  async directorOp<T = Record<string, unknown>>(
+    workflowId: string,
+    payload: { op: string } & Record<string, unknown>
+  ): Promise<T> {
+    return this.request<T>("/runpod/director", {
+      method: "POST",
+      body: JSON.stringify({ workflow_id: workflowId, ...payload }),
+    });
+  }
+
   async getRunpodEndpoints(apiKey?: string): Promise<RunpodEndpoint[]> {
     const qs = apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : "";
     const data = await this.request<{ endpoints: RunpodEndpoint[] }>(`/runpod/endpoints${qs}`);

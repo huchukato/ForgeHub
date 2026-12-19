@@ -5,6 +5,7 @@ import LoraPanel, { type LoraPick } from "./LoraPanel";
 import CheckpointPanel from "./CheckpointPanel";
 import { Card, Label, Select, TextArea, TextInput, Toggle } from "./ui";
 import WildcardTextArea from "./WildcardTextArea";
+import ShotsTimeline from "./ShotsTimeline";
 import { Translations, useT } from "../i18n";
 
 const SEC_TITLES: Record<string, keyof Translations> = {
@@ -190,9 +191,9 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
 
 // Param keys grouped into sections — everything else falls to "Parameters".
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
-  { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model"] },
+  { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
-  { title: "Generation", keys: ["seconds", "config", "seed"] },
+  { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "direction", "speech"] },
   { title: "Sampling", keys: [] },
   { title: "Post-processing", keys: ["upscale", "upscale_model", "upscale_target", "rife"] },
 ];
@@ -578,6 +579,20 @@ export default function RecipeForm({ client, parameters, values, setValue, image
             <Music size={14} /> {fname ? t.changeAudio : t.uploadAudio}
           </button>
         </div>
+      );
+    }
+    if (p.type === "timeline") {
+      return (
+        <ShotsTimeline
+          client={client}
+          workflowId={workflowId}
+          value={String(v ?? "")}
+          onChange={(nv) => setValue(p.key, nv)}
+          values={values}
+          setValue={setValue}
+          imageFiles={imageSlots["images"] ?? []}
+          onError={onError}
+        />
       );
     }
     // text — fields opting into wildcards get the autocomplete textarea

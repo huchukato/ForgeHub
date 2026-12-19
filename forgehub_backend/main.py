@@ -391,9 +391,10 @@ async def runpod_update_endpoint(body: dict[str, Any]):
 @app.post("/runpod/loras")
 @app.post("/runpod/checkpoints")
 @app.post("/runpod/diffusion-models")
+@app.post("/runpod/director")
 async def runpod_loras(body: dict[str, Any]):
-    """Run a volume op (lora_*/ckpt_*/dm_*) as a job on the workflow's endpoint and
-    wait for the result."""
+    """Run a volume op (lora_*/ckpt_*/dm_*/director_*) as a job on the workflow's
+    endpoint and wait for the result."""
     catalog = _get_catalog()
     result = catalog.get_workflow(str(body.get("workflow_id", "")))
     if result is None:
@@ -405,9 +406,12 @@ async def runpod_loras(body: dict[str, Any]):
     op = str(body.get("op") or "")
     if op not in {"lora_list", "lora_repo", "lora_download", "lora_delete",
                   "ckpt_list", "ckpt_repo", "ckpt_download", "ckpt_delete",
-                  "dm_list", "dm_download", "dm_delete"}:
+                  "dm_list", "dm_download", "dm_delete",
+                  "director_plan", "director_ai"}:
         raise HTTPException(status_code=400, detail=f"Unsupported op '{op}'")
     payload = {k: v for k, v in body.items() if k not in ("workflow_id", "endpoint_id")}
+    if op.startswith("director_") and payload.get("images"):
+        payload["images"] = _resolve_chat_images(payload["images"])
     if op.endswith("_download"):
         url = str(payload.get("url") or "")
         if "civitai" in url and "token=" not in url and SETTINGS.civitai_api_key:
@@ -418,7 +422,9 @@ async def runpod_loras(body: dict[str, Any]):
     client = RunPodClient(endpoint_id=endpoint_id)
     try:
         job_id = await client.run(payload)
-        status = await client.wait_for_completion(job_id, timeout=560 if op.endswith("_download") else 240)
+        # director_ai can cold-load the VLM (first call downloads GBs) — same
+        # long timeout as downloads.
+        status = await client.wait_for_completion(job_id, timeout=560 if op.endswith("_download") or op == "director_ai" else 240)
     finally:
         await client.close()
     state = status.get("status")

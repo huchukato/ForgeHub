@@ -1,0 +1,396 @@
+{
+  "6": {
+    "inputs": {
+      "clip": [
+        "28:15",
+        0
+      ],
+      "vae": [
+        "28:16",
+        0
+      ],
+      "audio_vae": [
+        "28:17",
+        0
+      ],
+      "model_fl2va": [
+        "28:30",
+        0
+      ],
+      "model_ref2va": [
+        "28:32",
+        0
+      ],
+      "ai_provider": [
+        "19",
+        0
+      ],
+      "context_image.image_0": [
+        "7",
+        0
+      ],
+      "preview_vae": [
+        "28:18",
+        0
+      ]
+    },
+    "class_type": "NGContextConnector",
+    "_meta": {
+      "title": "H3 Context Connector",
+      "cnr_id": "minimaxh3-director",
+      "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
+    }
+  },
+  "7": {
+    "inputs": {
+      "image": "",
+      "name": "ref1",
+      "description": "",
+      "content": "character",
+      "usage": "reference",
+      "preserve": "high",
+      "context_id": "ctx_luna",
+      "color": "#a774f2",
+      "content_roles": "[\"character\"]",
+      "usage_roles": "[\"reference\"]",
+      "context_options": "",
+      "subject_ids": "",
+      "ai_provider": [
+        "19",
+        0
+      ]
+    },
+    "class_type": "NGContextImage",
+    "_meta": {
+      "title": "H3 Context Image",
+      "cnr_id": "minimaxh3-director",
+      "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
+    }
+  },
+  "9": {
+    "inputs": {
+      "idea": "",
+      "shots": "",
+      "project_seconds": 20,
+      "chunk_seconds": 0,
+      "width": 768,
+      "height": 1344,
+      "mode": "ref2va",
+      "continuity": "video_audio",
+      "pin_frames": "22",
+      "soundscape": "",
+      "music": "",
+      "style": "None",
+      "seed": 0,
+      "steps": 8,
+      "sampler_name": "euler",
+      "scheduler": "beta57",
+      "shift_video": 12,
+      "shift_audio": 3,
+      "turbo": false,
+      "turbo_lora_fl2va": "none",
+      "turbo_lora_ref2va": "none",
+      "resize_method": "crop",
+      "ref_image_size": "max",
+      "prompt_override": "",
+      "resume": true,
+      "resume_delete_done": true,
+      "control_strength": 1,
+      "control_start": 0,
+      "control_end": 1,
+      "models": "{\"qwen_encoder\":\"qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors\"}",
+      "output": "video",
+      "spectrum": false,
+      "context": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "NGH3Director",
+    "_meta": {
+      "title": "H3 Director",
+      "cnr_id": "minimaxh3-director",
+      "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
+    }
+  },
+  "10": {
+    "inputs": {
+      "sequence": [
+        "9",
+        0
+      ]
+    },
+    "class_type": "NGProjectRender",
+    "_meta": {
+      "title": "H3 Render Sequence",
+      "cnr_id": "minimaxh3-director",
+      "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
+    }
+  },
+  "19": {
+    "inputs": {
+      "source": "local",
+      "provider": "qwenvl",
+      "base_url": "",
+      "model": "HF: Qwen3.5-9B-Defiant-Fable-Heretic",
+      "api_key_env": "",
+      "vision": true,
+      "audio": false,
+      "timeout_seconds": 600,
+      "max_tokens": 2048,
+      "keep_alive": 0,
+      "temperature": 0.3,
+      "top_p": 0.9,
+      "top_k": 40,
+      "min_p": 0,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "seed": 0,
+      "fixed_seed": false,
+      "local_model": "",
+      "local_type": "stable_diffusion",
+      "clip": [
+        "28:15",
+        0
+      ]
+    },
+    "class_type": "NGAIProvider",
+    "_meta": {
+      "title": "H3 AI Loader",
+      "cnr_id": "minimaxh3-director",
+      "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
+    }
+  },
+  "23": {
+    "inputs": {
+      "label_json": "{\"text\":\"MiniMax H3\",\"fontSize\":98,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ec4899\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+    }
+  },
+  "24": {
+    "inputs": {
+      "label_json": "{\"text\":\"DIRECTOR\",\"fontSize\":53,\"fontFamily\":\"Impact\",\"fontColor\":\"#f472b6\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+    }
+  },
+  "25": {
+    "inputs": {
+      "label_json": "{\"text\":\"Next Generation\",\"fontSize\":35,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+    }
+  },
+  "26": {
+    "inputs": {},
+    "class_type": "PixaromaMonitor",
+    "_meta": {
+      "title": "Monitor Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "c8740b64fd09d93b89273b489791ac6ca42512f2"
+    }
+  },
+  "27": {
+    "inputs": {},
+    "class_type": "PixaromaRunTimer",
+    "_meta": {
+      "title": "Run Timer Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "c8740b64fd09d93b89273b489791ac6ca42512f2"
+    }
+  },
+  "436": {
+    "inputs": {},
+    "class_type": "PixaromaGroupSwitch",
+    "_meta": {
+      "title": "OPTIONS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+    }
+  },
+  "441": {
+    "inputs": {
+      "fps": 24,
+      "video_frames": [
+        "10",
+        1
+      ],
+      "audio": [
+        "10",
+        2
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"Director_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "24FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "28:13": {
+    "inputs": {
+      "unet_name": "Sulphur3_10ErosMax_SingularityV2_TriPRISM_dmad_pdmd_realism_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Model: First / last frame (fl2va)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:14": {
+    "inputs": {
+      "unet_name": "PRISM_DMAD_PDMD_int8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Model: References (ref2va)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:15": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Text encoder",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:16": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Video VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:17": {
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Audio VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:18": {
+    "inputs": {
+      "vae_name": "taeh3.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Preview VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "28:29": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "28:13",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.2"
+    }
+  },
+  "28:30": {
+    "inputs": {
+      "selection": "sol-attn",
+      "selection.tau": 1,
+      "start_percent": 0.2,
+      "end_percent": 1,
+      "dense_blocks": "",
+      "min_tokens": 12288,
+      "extra_tokens": 256,
+      "sink_conditioning": "exact_kv_and_rows",
+      "verbose": false,
+      "model": [
+        "28:29",
+        0
+      ]
+    },
+    "class_type": "BlockSparseAttention",
+    "_meta": {
+      "title": "Attenzione sparsa del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.2"
+    }
+  },
+  "28:31": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "28:14",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.2"
+    }
+  },
+  "28:32": {
+    "inputs": {
+      "selection": "sol-attn",
+      "selection.tau": 1,
+      "start_percent": 0.2,
+      "end_percent": 1,
+      "dense_blocks": "",
+      "min_tokens": 12288,
+      "extra_tokens": 256,
+      "sink_conditioning": "exact_kv_and_rows",
+      "verbose": false,
+      "model": [
+        "28:31",
+        0
+      ]
+    },
+    "class_type": "BlockSparseAttention",
+    "_meta": {
+      "title": "Attenzione sparsa del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.2"
+    }
+  }
+}

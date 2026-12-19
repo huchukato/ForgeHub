@@ -1,0 +1,259 @@
+import { useMemo, useState } from "react";
+import { Eye, Plus, Sparkles, Trash2 } from "lucide-react";
+import type { ForgeHubClient } from "../api";
+import { Button, TextArea, TextInput } from "./ui";
+
+export interface NgShot {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  media?: unknown[];
+  spoken?: unknown[];
+  locked_fields?: string[];
+  effect?: string;
+}
+
+const SHOT_FORMAT = "h3-director-shots";
+
+function parseTime(token: string): number {
+  const t = token.replace(/s$/, "");
+  if (t.includes(":")) {
+    const [m, s] = t.split(":", 2);
+    return parseInt(m, 10) * 60 + parseFloat(s);
+  }
+  return parseFloat(t);
+}
+
+export function parseShotsDoc(value: string): { shots: NgShot[]; rest: Record<string, unknown> } {
+  const t = (value || "").trim();
+  if (!t) return { shots: [], rest: {} };
+  if (t.startsWith("{")) {
+    try {
+      const d = JSON.parse(t);
+      return { shots: Array.isArray(d.shots) ? d.shots : [], rest: d };
+    } catch {
+      return { shots: [], rest: {} };
+    }
+  }
+  const shots: NgShot[] = [];
+  const re = /^\s*((?:\d+:)?\d+(?:\.\d+)?)s?\s*(?:-|–|—|to)\s*((?:\d+:)?\d+(?:\.\d+)?)s?\s*:?\s*(.*)$/;
+  let cur: NgShot | null = null;
+  for (const line of t.split("\n")) {
+    const m = line.match(re);
+    if (m) {
+      cur = { id: crypto.randomUUID(), start: parseTime(m[1]), end: parseTime(m[2]), text: m[3].trim(), media: [], spoken: [], locked_fields: [] };
+      shots.push(cur);
+    } else if (cur) {
+      cur.text += "\n" + line;
+    }
+  }
+  return { shots, rest: {} };
+}
+
+function writeShotsDoc(shots: NgShot[], rest: Record<string, unknown>): string {
+  if (!shots.length) return "";
+  return JSON.stringify({ ...rest, format: SHOT_FORMAT, schema_version: 1, shots });
+}
+
+interface Props {
+  client: ForgeHubClient;
+  workflowId?: string;
+  value: string;
+  onChange: (v: string) => void;
+  values: Record<string, unknown>;
+  setValue: (key: string, v: unknown) => void;
+  imageFiles: string[];
+  onError: (msg: string) => void;
+}
+
+export default function ShotsTimeline({ client, workflowId, value, onChange, values, setValue, imageFiles, onError }: Props) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [busy, setBusy] = useState<"" | "ai" | "plan">("");
+  const [notes, setNotes] = useState<string[]>([]);
+  const [raw, setRaw] = useState(false);
+
+  const secs = Math.max(1, Number(values["9:project_seconds"]) || 20);
+  const { shots, rest } = useMemo(() => parseShotsDoc(value), [value]);
+  const sorted = useMemo(() => [...shots].sort((a, b) => a.start - b.start), [shots]);
+
+  const commit = (next: NgShot[]) => onChange(writeShotsDoc(next.sort((a, b) => a.start - b.start), rest));
+
+  const update = (i: number, patch: Partial<NgShot>) => {
+    const next = shots.map((s, j) => (j === i ? { ...s, ...patch } : s));
+    commit(next);
+  };
+
+  const addShot = () => {
+    const last = sorted.length ? Math.max(...sorted.map((s) => s.end)) : 0;
+    commit([...shots, { id: crypto.randomUUID(), start: last, end: Math.min(last + 5, secs), text: "", media: [], spoken: [], locked_fields: [] }]);
+    setSelected(shots.length);
+  };
+
+  const removeShot = (i: number) => {
+    commit(shots.filter((_, j) => j !== i));
+    setSelected(null);
+  };
+
+  const sizeMatch = /(\d+)x(\d+)/.exec(String(values["image_size"] ?? ""));
+
+  const makePrompt = async () => {
+    if (!workflowId) return;
+    setBusy("ai");
+    setNotes([]);
+    try {
+      const out = await client.directorOp<{ suggestion?: Record<string, unknown>; descriptions?: Record<string, string>; error?: string }>(workflowId, {
+        op: "director_ai",
+        images: imageFiles,
+        context_names: ["ref1"],
+        context_descriptions: [String(values["7:description"] ?? "")],
+        idea: String(values["9:idea"] ?? ""),
+        project_seconds: secs,
+        width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
+        height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
+        direction: String(values["direction"] ?? "auto"),
+        speech: String(values["speech"] ?? "none"),
+      });
+      if (out.error) throw new Error(out.error);
+      const s = out.suggestion ?? {};
+      const notes: string[] = [];
+      if (typeof s.shots === "string" && s.shots.trim()) onChange(s.shots);
+      if (typeof s.soundscape === "string" && s.soundscape) { setValue("9:soundscape", s.soundscape); notes.push("soundscape filled"); }
+      if (typeof s.music === "string" && s.music) { setValue("9:music", s.music); notes.push("music filled"); }
+      const desc = out.descriptions?.["ref1"] ?? Object.values(out.descriptions ?? {})[0];
+      if (desc && !String(values["7:description"] ?? "").trim()) { setValue("7:description", desc); notes.push("reference analyzed"); }
+      if (Array.isArray(s.unknown_mentions) && s.unknown_mentions.length) notes.push(`unknown @mentions: ${(s.unknown_mentions as string[]).join(", ")}`);
+      if (Array.isArray(s.unseen_pictures) && s.unseen_pictures.length) notes.push(`unseen pictures: ${(s.unseen_pictures as string[]).join(", ")}`);
+      setNotes(notes.length ? notes : ["Plan applied."]);
+      setSelected(null);
+    } catch (e) {
+      onError(String(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const previewPlan = async () => {
+    if (!workflowId) return;
+    setBusy("plan");
+    setNotes([]);
+    try {
+      const out = await client.directorOp<{
+        shots?: { index: number; start_s: number; end_s: number; text: string }[];
+        chunks?: { index: number; start_s: number; end_s: number }[];
+        issues?: { code: string; text: string; ref: string }[];
+        error?: string;
+      }>(workflowId, {
+        op: "director_plan",
+        idea: String(values["9:idea"] ?? ""),
+        shots: value,
+        project_seconds: secs,
+        width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
+        height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
+      });
+      if (out.error) throw new Error(out.error);
+      const lines: string[] = [];
+      if (out.chunks) lines.push(`${out.chunks.length} render part${out.chunks.length === 1 ? "" : "s"}: ${out.chunks.map((c) => `${c.start_s}–${c.end_s}s`).join(", ")}`);
+      for (const i of out.issues ?? []) lines.push(`${i.code}${i.ref ? ` (${i.ref})` : ""}: ${i.text}`);
+      setNotes(lines.length ? lines : ["Plan OK."]);
+    } catch (e) {
+      onError(String(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={makePrompt} disabled={busy !== "" || !workflowId} title="AI plans the shots from the idea, pictures and duration — like the NG panel's Make H3 prompt">
+          <Sparkles size={13} className="mr-1 inline" />
+          {busy === "ai" ? "AI working…" : "Make H3 prompt"}
+        </Button>
+        <Button variant="ghost" onClick={previewPlan} disabled={busy !== "" || !workflowId} title="Preview the resolved shots and render parts (no AI, no render)">
+          <Eye size={13} className="mr-1 inline" />
+          {busy === "plan" ? "Checking…" : "Preview plan"}
+        </Button>
+        <Button variant="ghost" onClick={addShot} disabled={busy !== ""}>
+          <Plus size={13} className="mr-1 inline" /> Add shot
+        </Button>
+        {shots.length > 0 && (
+          <Button variant="ghost" onClick={() => { commit([]); setSelected(null); }} disabled={busy !== ""}>Clear</Button>
+        )}
+        {shots.length > 0 && (
+          <button className="ml-auto text-[11px] text-muted underline underline-offset-2 hover:text-accent" onClick={() => setRaw((r) => !r)}>
+            {raw ? "hide raw" : "edit raw"}
+          </button>
+        )}
+      </div>
+
+      {sorted.length > 0 && !raw && (
+        <div className="flex w-full overflow-hidden rounded-lg border border-border">
+          {sorted.map((s, i) => {
+            const w = Math.max(3, ((s.end - s.start) / secs) * 100);
+            const orig = shots.indexOf(s);
+            return (
+              <button
+                key={s.id}
+                onClick={() => setSelected(orig === selected ? null : orig)}
+                className={`h-12 min-w-0 border-r border-border px-1 text-left text-[10px] leading-tight transition-colors last:border-r-0 ${
+                  orig === selected ? "bg-accent/25 text-text" : "bg-bg-elev/60 text-muted hover:bg-accent/10 hover:text-text"
+                }`}
+                style={{ width: `${w}%` }}
+                title={`${s.start}s–${s.end}s — ${s.text}`}
+              >
+                <div className="truncate font-semibold">#{i + 1} · {s.start}–{s.end}s</div>
+                <div className="truncate">{s.text}</div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {raw && (
+        <TextArea value={value} onChange={(e) => onChange(e.target.value)} rows={8} />
+      )}
+
+      {selected !== null && shots[selected] && (
+        <div className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev/40 p-3">
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <span>Shot {selected + 1}</span>
+            <TextInput
+              type="number" step="0.5" min="0" value={String(shots[selected].start)}
+              onChange={(e) => update(selected, { start: parseFloat(e.target.value || "0") })}
+              className="w-20" title="start (s)"
+            />
+            <span>–</span>
+            <TextInput
+              type="number" step="0.5" min="0" value={String(shots[selected].end)}
+              onChange={(e) => update(selected, { end: parseFloat(e.target.value || "0") })}
+              className="w-20" title="end (s)"
+            />
+            <span>s</span>
+            <button onClick={() => removeShot(selected)} className="ml-auto rounded p-1 text-danger hover:bg-danger/10" title="Delete shot">
+              <Trash2 size={14} />
+            </button>
+          </div>
+          <TextArea
+            value={shots[selected].text}
+            onChange={(e) => update(selected, { text: e.target.value })}
+            rows={3}
+            placeholder="Shot prompt — what happens, camera, subject action…"
+          />
+        </div>
+      )}
+
+      {sorted.length === 0 && !raw && (
+        <p className="text-[11px] text-muted">
+          Empty = a single shot covering the whole project from the idea. Press Make H3 prompt for an AI-planned multi-shot timeline, or add shots by hand.
+        </p>
+      )}
+
+      {notes.length > 0 && (
+        <ul className="list-inside list-disc text-[11px] text-muted">
+          {notes.map((n, i) => <li key={i}>{n}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
