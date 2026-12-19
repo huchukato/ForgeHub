@@ -580,8 +580,8 @@ export default function RecipeForm({ client, parameters, values, setValue, image
         </div>
       );
     }
-    // text — prompt gets the wildcard-autocomplete textarea
-    if (p.key === "prompt") {
+    // text — fields opting into wildcards get the autocomplete textarea
+    if (p.key === "prompt" || p.wildcard_prefix) {
       return <WildcardTextArea client={client} value={String(v ?? "")} presetPrefix={p.wildcard_prefix} onChange={(nv) => setValue(p.key, nv)} pins={pins} onPinChange={onPinChange} />;
     }
     return p.key === "text" || String(v ?? "").length > 60 ? (

@@ -1,0 +1,409 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "PRISM_DMAD_PDMD_int8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model (MiniMax H3 ref2va)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP (Qwen3-VL, reads prompt and pictures)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "3": {
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE (video)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "4": {
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE (sound)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "5": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "LoraLoaderState": "{\"version\":1,\"sep\":\", \",\"cacheMode\":\"last\",\"loras\":[{\"name\":\"h3\\\\minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors\",\"on\":false,\"sm\":1,\"sc\":1,\"triggers\":[]}]}"
+    },
+    "class_type": "PixaromaLoraLoader",
+    "_meta": {
+      "title": "LoRA Loader Pixaroma (speed)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "6": {
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "MiniMaxH3SigmaShift (12 / 3 for the speed LoRA)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "7": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend (faster steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "8": {
+    "inputs": {
+      "DurationState": "{\"seconds\":5,\"fps\":24,\"step\":17,\"plus\":5,\"minFrames\":5,\"mode\":\"recipe\",\"formula\":\"\"}"
+    },
+    "class_type": "PixaromaDuration",
+    "_meta": {
+      "title": "Duration Pixaroma (1. how many seconds)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "9": {
+    "inputs": {
+      "image": "Ep41 Woman Pixa Shirt.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"Ep41 Woman Pixa Shirt.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Load Image Mini Pixaroma (2. your picture, the first frame)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "10": {
+    "inputs": {
+      "image": [
+        "9",
+        0
+      ],
+      "LongestSideState": "{\"size\":864,\"ratio\":\"keep\",\"step\":32,\"anchor\":\"center\",\"allow_upscale\":true,\"resample\":\"auto\"}"
+    },
+    "class_type": "PixaromaLongestSide",
+    "_meta": {
+      "title": "Longest Side Pixaroma (3. video size)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "11": {
+    "inputs": {
+      "text": [
+        "12",
+        0
+      ],
+      "FindReplaceState": "{\"version\":1,\"caseSensitive\":false,\"wholeWord\":false,\"regex\":false,\"tidy\":false,\"rules\":[{\"enabled\":true,\"find\":\"[WORDS]\",\"replace\":\"Hi! Every word I say here was typed as text. No voice recording needed!\"},{\"enabled\":true,\"find\":\"[VOICE]\",\"replace\":\"a young woman with a warm, friendly, clear voice\"},{\"enabled\":true,\"find\":\"[ACTION]\",\"replace\":\"she looks into the camera with a warm smile and talks to the viewer, with small natural head movements and a light gesture of one hand\"},{\"enabled\":true,\"find\":\"[CAMERA]\",\"replace\":\"The camera stays still at the same height for the whole clip, with no zoom and no pan\"},{\"enabled\":true,\"find\":\"[SOUND]\",\"replace\":\"Quiet room tone; her voice is clear and close to the camera.\"}]}"
+    },
+    "class_type": "PixaromaFindReplace",
+    "_meta": {
+      "title": "Find and Replace Pixaroma (4. her words, her voice, what she does)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "12": {
+    "inputs": {
+      "PromptState": "{\"text\":\"subject_definitions:\\n<Picture 1> is the first frame and composition anchor for [Shot 1], defining the complete visible image exactly as supplied, including the framing, camera viewpoint, subject placement, subject scale, crop, foreground-to-background relationship, whatever forms the area behind and around the subject, lighting, shadows, colors, gradients, depth cues, and overall scene composition. Its rendering style, whether photographic, illustrated, stylised, or three-dimensional, is part of what is preserved.\\n<Subject 1> is the main visible figure defined by <Picture 1>, preserved exactly as it appears there. Whatever <Subject 1> already is remains unchanged: its form, proportions, head shape, facial structure, surface, colors, markings, and every visible garment, covering, accessory, and detail. Nothing is added that is not already visible in <Picture 1>, and nothing visible is removed, replaced, simplified, or reinterpreted.\\n<Subject 2> is the complete visible area behind, beneath, beside, and around <Subject 1> as defined by <Picture 1>, preserving its exact colors, surfaces, objects if any are present, spatial layout, lighting, shadows, gradients, and depth. Whatever that area looks like in <Picture 1> is exactly what it looks like in the target video, including its overall tone and brightness, and it is never exchanged for a different kind of surrounding. If objects are present, exactly those objects remain, and no further ones appear.\\n\\nsummary:\\n[keyframe completion] The target video begins from <Picture 1> and animates <Subject 1> in one continuous shot, preserving the exact appearance of <Subject 1> and the complete visible area represented by <Subject 2>.\\n\\nretention_analysis:\\n<Picture 1> ([Shot 1] first frame): fully_preserved - the supplied image is the starting frame, retaining its viewpoint, framing, subject placement, surroundings, lighting, and rendering style.\\n<Subject 1> (appears in [Shot 1]): fully_preserved - the appearance shown in the reference remains intact in every visible respect, with natural movement permitted.\\n<Subject 2> (appears in [Shot 1]): fully_preserved - the referenced surroundings remain visually identical, with nothing substituted, added, or removed.\\n\\ndetailed_description:\\nThe target video develops directly from the complete supplied image in <Picture 1>, preserving its rendering style, color treatment, lighting, composition, and full visible scene. <Picture 1> is the actual starting frame, not merely an appearance reference for the foreground.\\n[Shot 1] The shot begins from <Picture 1>. [CAMERA]. <Subject 1> keeps the exact appearance established in <Picture 1> in every visible respect, and no feature, marking, covering, or accessory is introduced that is not already present there. <Subject 2> keeps the complete visible area exactly as referenced, including its colors, surfaces, shadows, lighting direction, and depth. <Subject 1> is never lifted out of the supplied scene and placed into a newly generated one, and the surroundings are never exchanged for a different setting. In the video, [ACTION]. <Subject 1>, [VOICE] (S1) says: <d>[English] [WORDS]</d> After the line she smiles at the camera. The face, hair, body and clothing of <Subject 1> stay consistent in every frame, and the movement is smooth and natural. Flexible details such as hair and loose clothing show natural secondary motion.\\n\\noverall_soundscape:\\n[SOUND]\\n\\nnon_diegetic_music:\\nN/A\",\"order\":\"mine\",\"sep\":\", \"}"
+    },
+    "class_type": "PixaromaPrompt",
+    "_meta": {
+      "title": "Prompt Pixaroma (the prompt, leave it)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "13": {
+    "inputs": {
+      "SeedState": "{\"runSeed\":111}",
+      "seed": 111
+    },
+    "class_type": "PixaromaSeed",
+    "_meta": {
+      "title": "Seed Pixaroma (5. random or fixed)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "14": {
+    "inputs": {
+      "prompt": [
+        "11",
+        0
+      ],
+      "width": [
+        "10",
+        1
+      ],
+      "height": [
+        "10",
+        2
+      ],
+      "length": [
+        "8",
+        0
+      ],
+      "ref_image_size": "match",
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "audio_vae": [
+        "4",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "MiniMaxH3ReferenceToVideo (prompt + your picture)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "15": {
+    "inputs": {
+      "conditioning": [
+        "14",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "ConditioningZeroOut (empty negative)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "16": {
+    "inputs": {
+      "seed": [
+        "13",
+        0
+      ],
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta57",
+      "denoise": 1,
+      "model": [
+        "7",
+        0
+      ],
+      "positive": [
+        "14",
+        0
+      ],
+      "negative": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "14",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler (4 steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "17": {
+    "inputs": {
+      "value": [
+        "16",
+        0
+      ],
+      "FreeVramState": "{\"mode\":\"all\",\"gc\":true,\"everyRun\":true,\"useThreshold\":false,\"thresholdGb\":8}"
+    },
+    "class_type": "PixaromaFreeVram",
+    "_meta": {
+      "title": "Free VRAM Pixaroma (before the decode)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "18": {
+    "inputs": {
+      "samples": [
+        "17",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode (render to video frames)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "19": {
+    "inputs": {
+      "samples": [
+        "17",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "VAEDecodeAudio",
+    "_meta": {
+      "title": "VAE Decode Audio (her voice)",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.3"
+    }
+  },
+  "20": {
+    "inputs": {
+      "fps": 24,
+      "video_frames": [
+        "18",
+        0
+      ],
+      "audio": [
+        "19",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"\",\"pattern\":\"Talking Typed/talk_%counter%\",\"format\":\"mp4\",\"quality\":75,\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":false,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "Save Video Pixaroma (the talking video)",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "21": {
+    "inputs": {
+      "label_json": "{\"text\":\"Up to 15 seconds. Over 10 s takes longer\\nand needs more graphics card memory.\",\"fontSize\":14,\"fontFamily\":\"Arial\",\"fontColor\":\"#e8e8e8\",\"textAlign\":\"left\",\"backgroundColor\":\"#353535\",\"padding\":8,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"normal\",\"lineHeight\":1.3}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "22": {
+    "inputs": {
+      "label_json": "{\"text\":\"Minimax H3 - Make a Picture Talk from Typed Words\",\"fontSize\":31,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#f66744\",\"padding\":10,\"borderRadius\":0,\"opacity\":1,\"fontWeight\":\"normal\",\"lineHeight\":1}"
+    },
+    "class_type": "PixaromaLabel",
+    "_meta": {
+      "title": "Label Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "23": {
+    "inputs": {
+      "note_json": "{\"version\":1,\"content\":\"<h1>MODELS AND NODES USED IN THIS WORKFLOW</h1><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"model-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load Diffusion Model</h2><p>\\n\\n</p><p>\\n<span class=\\\"pix-note-btnblock\\\">\\n  <a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download minimax_h3_ref2va_pruned_int8_convrot.safetensors<span class=\\\"pix-note-btnsize\\\">19.5 GB</span></a>\\n</span>&nbsp;\\n</p><p>\\n\\n</p><div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/diffusion_models/h3</div><p>\\n\\n</p><p>Create the <code>h3</code> folder if it does not exist. This is the <b>Reference to Video</b> version of MiniMax H3 (ref2va), the one that can look at pictures and videos you give it.</p><p>\\n\\n</p><p><span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">READ LICENSE</a></span>&nbsp;<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/MiniMax-H3\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">More versions</a></span>&nbsp;</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"CLIP\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load CLIP</h2><p>\\n\\n</p><p>\\n<span class=\\\"pix-note-btnblock\\\">\\n  <a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors<span class=\\\"pix-note-btnsize\\\">14.6 GB</span></a>\\n</span>&nbsp;\\n</p><p>\\n\\n</p><div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/text_encoders</div><p>\\n\\n</p><p>Qwen3-VL 32B reads your prompt AND looks at your pictures and video. It works on any recent NVIDIA card, not only the newest.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"VAE\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Load VAE (video and sound)</h2><p>\\n\\n</p><p>\\n<span class=\\\"pix-note-btnblock\\\">\\n  <a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download minimax_h3_video_vae_int8_convrot.safetensors<span class=\\\"pix-note-btnsize\\\">2.6 GB</span></a>\\n</span>&nbsp;\\n</p><p>\\n\\n</p><p>\\n<span class=\\\"pix-note-btnblock\\\">\\n  <a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download minimax_h3_audio_vae_fp32.safetensors<span class=\\\"pix-note-btnsize\\\">577 MB</span></a>\\n</span>&nbsp;\\n</p><p>\\n\\n</p><div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/vae</div><p>\\n\\n</p><p><span data-ic=\\\"idea\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The <b>int8</b> video VAE is about twice as fast as the older fp16 one and looks the same. The fp16 one from earlier episodes still works if you already have it.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"model-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;LoRAs (in LoRA Loader Pixaroma)</h2><p>\\n\\n</p><p>The <b>speed LoRA</b> (DMAD 4-step, by Kijai): 4 steps instead of 20, same look.</p><p>\\n\\n</p><p>\\n<span class=\\\"pix-note-btnblock\\\">\\n  <a class=\\\"pix-note-dl\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Download minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors<span class=\\\"pix-note-btnsize\\\">350 MB</span></a>\\n</span>&nbsp;\\n</p><p>\\n\\n</p><div class=\\\"pix-note-folderhint\\\" style=\\\"color: #f66744\\\">Place in: ComfyUI/models/loras/h3</div><p>\\n\\n</p><p>Create the <code>h3</code> folder inside <code>loras</code> if it does not exist.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><p><span data-ic=\\\"warning-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;After placing the files, restart ComfyUI or refresh model lists using the <b>R</b> shortcut.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"nodes-installed\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Nodes Installed from Manager</h2><p>\\n\\n</p><ul><li>Pixaroma, version <b>1.4.183</b> or newer. A node shows red or missing? Update Pixaroma.</li></ul><p>\\n\\n</p><p><b>Which version is the newest?</b> The <b>Latest Pixaroma version</b> button shows it and what is new in it. The help page has the update steps for every kind of install.</p><p>\\n\\n</p><p><span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/latest/?need=1.4.183\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Latest Pixaroma version</a></span>&nbsp;<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/#update\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">How to update Pixaroma</a></span>&nbsp;</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"puzzle\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Something missing?</h2><p>\\n\\n</p><p>Each button opens a short video that shows the fix, with the steps written under it.</p><p>\\n\\n</p><p><span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/missing-nodes/\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Red or missing nodes</a></span>&nbsp;<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/missing-models/\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">A model file is missing</a></span>&nbsp;<span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/refresh/\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Buttons missing after an update</a></span>&nbsp;</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"pixaroma\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Resources</h2><p>\\n\\n</p><p>\\n  <a class=\\\"pix-note-discord\\\" href=\\\"https://discord.com/invite/gggpkVgBf3\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Join Discord</a>&nbsp;\\n  <a class=\\\"pix-note-yt\\\" href=\\\"https://www.youtube.com/@pixaroma\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Pixaroma YouTube Channel</a>&nbsp;\\n  <span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/report/\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Ask for help</a></span>&nbsp;\\n</p><p>\\n\\n</p>\",\"buttonColor\":\"#f66744\",\"lineColor\":\"#f66744\",\"backgroundColor\":\"#2a2a2a\",\"info\":{\"title\":\"Download Models\",\"icon\":\"download-model\",\"color\":\"#f66744\"}}"
+    },
+    "class_type": "PixaromaInfo",
+    "_meta": {
+      "title": "Info Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "24": {
+    "inputs": {
+      "note_json": "{\"version\":1,\"content\":\"<h1>HOW TO USE</h1><p>\\n\\n</p><p>Type what the person says, and H3 makes a video of your picture saying it, in a voice H3 makes itself. No recording, no audio file. Workflow 14 does the same with YOUR voice from a recording; this one needs only the words.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"to-do\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Steps</h2><p>\\n\\n</p><ol><li><b>1.</b> Set the seconds: about 2 to 3 words per second (the 14-word demo line fits 5 seconds).</li><li><b>2.</b> Load your picture: a person from the waist or chest up, the face clearly visible.</li><li><b>3.</b> Leave the video size at <b>864</b> to start.</li><li><b>4.</b> In <b>Find and Replace</b>, write her words in the first box (see below).</li><li><b>5.</b> Seed: <b>F</b> (fixed) or <b>R</b> (random).</li><li>Press <b>Run</b>.</li></ol><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"prompt\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The boxes</h2><p>\\n\\n</p><ul><li><b>[WORDS]</b>: exactly what she says. In the tests H3 said the demo line word for word on 4 of 4 seeds (checked with speech-to-text).</li><li><b>[VOICE]</b>: who speaks and how, like <i>a young woman with a warm, friendly, clear voice</i>.</li><li><b>[ACTION]</b>: what she does while she talks. Keep it small: head moves, a smile, a light hand gesture.</li><li><b>[CAMERA]</b> and <b>[SOUND]</b>: the camera stays still and the room is quiet, so the voice is clear. Change them only if you want something else.</li><li>The words go into MiniMax's own dialogue tags inside the long prompt; that is what makes H3 speak. Leave the long prompt as it is.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"idea\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Good to know</h2><p>\\n\\n</p><ul><li>The voice comes from H3, so it is not YOUR voice. For your own voice, use workflow 14 with a recording.</li><li>The picture is the first frame: the framing, the background and the light stay, and the camera stays still.</li><li>Letters on clothes, like PIXA on her t-shirt, stayed readable in every test take.</li><li>Another <b>seed</b> gives another take.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"question-mark\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Something not working?</h2><p>\\n\\n</p><p>Each button opens the answer on the Pixaroma help page.</p><p>\\n\\n</p><p><span class=\\\"pix-note-btnblock\\\"><a class=\\\"pix-note-rm\\\" style=\\\"background-color: #f66744\\\" href=\\\"https://workflows.pixaroma.com/help/look/\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">Nodes look different from the video</a></span>&nbsp;</p><p>\\n\\n</p>\",\"buttonColor\":\"#f66744\",\"lineColor\":\"#f66744\",\"backgroundColor\":\"#2a2a2a\",\"info\":{\"title\":\"How to Use\",\"icon\":\"to-do\",\"color\":\"#2a9d8f\"}}"
+    },
+    "class_type": "PixaromaInfo",
+    "_meta": {
+      "title": "Info Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "25": {
+    "inputs": {
+      "note_json": "{\"version\":1,\"content\":\"<h1>WHAT EACH NODE DOES</h1><p>\\n\\n</p><p>The colour of a node tells you what kind of node it is. Nothing here needs changing except the blue ones.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"model-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Models to download</h2><p>\\n\\n</p><p>Orange. Each one needs a file from the <b>Download Models</b> note.</p><p>\\n\\n</p><ul><li><b>Load Diffusion Model (MiniMax H3 ref2va)</b> - MiniMax H3, the video model. This is its <b>Reference to Video</b> version: besides your prompt it can look at pictures and at a video you give it.</li><li><b>Load CLIP (Qwen3-VL, reads prompt and pictures)</b> - Qwen3-VL 32B: reads your prompt and looks at your picture.</li><li><b>Load VAE (video)</b> - Turns the finished render into video frames, and your video into the model's own format.</li><li><b>Load VAE (sound)</b> - Turns sound into the model's format and back.</li><li><b>LoRA Loader Pixaroma (speed)</b> - Holds the <b>DMAD 4-step</b> speed LoRA: 4 steps instead of 20, same look.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"chip\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The steps you set</h2><p>\\n\\n</p><p>Blue, and numbered. These are the only nodes you need to touch.</p><p>\\n\\n</p><ul><li><b>Duration Pixaroma (1. how many seconds)</b> - How many seconds the video lasts, turned into the frame count H3 accepts.</li><li><b>Load Image Mini Pixaroma (2. your picture, the first frame)</b> - Your picture. It becomes the FIRST FRAME of the video, so the framing, the background and the light stay. A person from the waist or chest up, with the face big, so the mouth is easy to see.</li><li><b>Longest Side Pixaroma (3. video size)</b> - The size of the video by its longest side; your picture keeps its shape. <b>864</b> is the default and fast; <b>1024</b> and <b>1280</b> are sharper but slower. The step is 32 because H3 needs sizes that are multiples of 32.</li><li><b>Find and Replace Pixaroma (4. her words, her voice, what she does)</b> - Short boxes that fill the [WORDS], [VOICE], [ACTION], [CAMERA] and [SOUND] places of the prompt below. Change the WORDS first: H3 says them in its own voice.</li><li><b>Prompt Pixaroma (the prompt, leave it)</b> - The trained prompt. It tells H3 that your picture is the first frame, and it holds your words inside MiniMax's own dialogue tags, which is what makes H3 speak them. Leave it as it is.</li><li><b>Seed Pixaroma (5. random or fixed)</b> - The seed. <b>F</b> (fixed) gives the same result every Run, <b>R</b> (random) a new one each Run.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"attention\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Working in the background</h2><p>\\n\\n</p><p>Teal. They run by themselves: they make the steps faster, hand memory back, lock the real sound into the render or guide the moves. The line next to each one says if there is anything worth changing.</p><p>\\n\\n</p><ul><li><b>MiniMaxH3SigmaShift (12 / 3 for the speed LoRA)</b> - The noise schedule for the speed LoRA: 12 for the picture, 3 for the sound. Leave it as it is.</li><li><b>Model Attention Backend (faster steps)</b> - Picks the attention maths. <b>comfy kitchen attention</b> makes each step about <b>1.7 times faster</b> on NVIDIA and AMD cards with the same look (measured). If you get an error with it, pick <b>pytorch attention</b>.</li><li><b>Free VRAM Pixaroma (before the decode)</b> - Hands the graphics card's memory back between the render and the video decode, so the decode fits on smaller cards.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"chip\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The work</h2><p>\\n\\n</p><p>Green. They run by themselves.</p><p>\\n\\n</p><ul><li><b>MiniMaxH3ReferenceToVideo (prompt + your picture)</b> - Builds the empty video at your size and length and reads the prompt together with your picture (<b>&lt;Picture 1&gt;</b>).</li><li><b>ConditioningZeroOut (empty negative)</b> - An empty negative prompt. H3 runs at CFG 1 here, where the negative does nothing, but the KSampler still needs one plugged in.</li><li><b>KSampler (4 steps)</b> - The render: 4 steps, CFG 1, euler, simple, the settings the speed LoRA is made for.</li><li><b>VAE Decode (render to video frames)</b> - Turns the finished render into video frames.</li><li><b>VAE Decode Audio (her voice)</b> - Turns the sound H3 made, her voice and the room, into audio for the saved video.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"checkmark\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The result</h2><p>\\n\\n</p><p>Dark red, at the end.</p><p>\\n\\n</p><ul><li><b>Save Video Pixaroma (the talking video)</b> - Saves the video as MP4 into <code>ComfyUI/output/Talking Typed</code> with the voice H3 made, and plays it on the node.</li></ul><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"info\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;Readouts</h2><p>\\n\\n</p><p>Dark. Nothing to set: they show you what happened.</p><p>\\n\\n</p><ul><li><b>Run Timer</b> - The dark clock above the result shows how long the last Run took.</li></ul><p>\\n\\n</p>\",\"buttonColor\":\"#f66744\",\"lineColor\":\"#f66744\",\"backgroundColor\":\"#2a2a2a\",\"info\":{\"title\":\"Nodes Info\",\"icon\":\"node-v5\",\"color\":\"#3d7cc9\"}}"
+    },
+    "class_type": "PixaromaInfo",
+    "_meta": {
+      "title": "Info Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "26": {
+    "inputs": {
+      "note_json": "{\"version\":1,\"content\":\"<h1>RUN TIMES</h1><p>\\n\\n</p><p>Measured on a <b>24 GB RTX 4090</b> with this workflow, with the models already loaded. A different card gives different numbers, but the shape holds: the time grows with the size and with the seconds.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><table class=\\\"pix-note-grid\\\" style=\\\"--pix-note-grid-border: #f66744; --pix-note-grid-header-bg: #1a1a1a\\\"><thead><tr><th>Video size</th><th>5 seconds</th></tr></thead><tbody><tr><td>864 (480 x 864), the default</td><td>about 22 to 28 s</td></tr></tbody></table><p>\\n\\n</p><p>Times are with <b>comfy kitchen attention</b> (the default here). With <b>pytorch attention</b> the render part takes about 1.7 times as long.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"warning-v1\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;The first Run of the session</h2><p>\\n\\n</p><p>The first Run after starting ComfyUI also has to load the models (about 20 GB for H3 and 15 GB for its text encoder), so it takes longer. After that they stay loaded.</p><p>\\n\\n</p><hr class=\\\"pix-note-hr-solid\\\" style=\\\"color: #b8b8b8\\\"><p>\\n\\n</p><h2><span data-ic=\\\"idea\\\" class=\\\"pix-note-ic\\\" contenteditable=\\\"false\\\" style=\\\"color: #f66744\\\"></span>&nbsp;On a smaller card</h2><p>\\n\\n</p><p>Start with the smallest size and 5 seconds. The <b>Free VRAM</b> node already hands memory back before the video decode. A clip that is too big for the card gets very slow long before it stops working.</p><p>\\n\\n</p>\",\"buttonColor\":\"#f66744\",\"lineColor\":\"#f66744\",\"backgroundColor\":\"#2a2a2a\",\"info\":{\"title\":\"Run Times\",\"icon\":\"run-timer\",\"color\":\"#3f9a4f\"}}"
+    },
+    "class_type": "PixaromaInfo",
+    "_meta": {
+      "title": "Info Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  },
+  "27": {
+    "inputs": {},
+    "class_type": "PixaromaRunTimer",
+    "_meta": {
+      "title": "Run Timer Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "b2730cb3b6f775d9c5d4f8a328433e985444e77c"
+    }
+  }
+}

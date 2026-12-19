@@ -1,0 +1,76 @@
+{
+    "id": "mmh3-make-picture-talk",
+    "name": "MiniMax H3 Make Picture Talk",
+    "category": "MiniMax H3",
+    "description": "Image + audio file → lip-synced talking video (H3 Audio Sync, serverless INT8)",
+    "handler": "mmh3",
+    "remote_file": "MiniMaxH3-Make-Picture-Talk.json",
+    "endpoint_id": "",
+    "outputs": [
+        "video",
+        "audio"
+    ],
+    "parameters": [
+        {
+            "key": "images",
+            "label": "Picture to animate",
+            "type": "images",
+            "target": "job",
+            "max": 1
+        },
+        {
+            "key": "audio",
+            "label": "Audio track (voice or music)",
+            "type": "audio",
+            "target": "job"
+        },
+        {
+            "key": "seconds",
+            "label": "Duration",
+            "type": "select",
+            "target": "job",
+            "default": "8",
+            "options": [
+                "5",
+                "8",
+                "10",
+                "15"
+            ]
+        },
+        {
+            "key": "longest_side",
+            "label": "Resolution (long edge)",
+            "type": "select",
+            "target": "job",
+            "default": "864",
+            "options": [
+                "640",
+                "768",
+                "864",
+                "1024"
+            ]
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "int",
+            "target": "job",
+            "default": -1
+        },
+        {
+            "key": "config",
+            "label": "Model preset",
+            "type": "select",
+            "target": "job",
+            "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+            "options": [
+                "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+                "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
+            ]
+        }
+    ],
+    "endpoint_name": "MiniMax H3",
+    "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+    "loras": true,
+    "diffusion_models": true
+}
