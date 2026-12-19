@@ -3,6 +3,21 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.3] — 2026-12-19
+
+### Added
+
+- **MiniMax H3 Director NG recipe** — reference + timeline workflow for long videos (`MiniMaxH3-Director-NG-R2VA`): reference images become `@name` contexts, the **Timeline** field edits the shots document (one `start-end: prompt` per line, or the visual block editor), **Make H3 prompt** calls the new `director_ai` op (analyzes undescribed refs + plans shots/look/soundscape/music via the pack's AI routes), **Preview plan** runs `director_plan` for a shot/chunk preview, and Look / direction / speech / language / style-preset fields mirror the NG panel
+- **Multiple references** — up to 15 context images per job (worker clones `NGContextImage` onto the connector's autogrow `context_image.image_N` inputs), with `context_names`/`context_descriptions` per line
+- **Output lightbox for audio** — the audio hero result gets the expand button, so an audio output can be sent straight back as the audio input of another recipe (e.g. Speech → Make Picture Talk)
+- Splash screen now prints sync progress at every boot, not only the first
+- Requires worker image **runpod-minimax-h3 v1.2.6** (NG ops, multi-ref cloning, `taeh3` preview VAE in the model manifest)
+
+### Changed
+
+- `mmh3` wildcard `voice/character` renamed to `voice/persona` (bundled tree)
+- MiniMax H3 image recipes (Txt2Img + Edit) moved into their own **MiniMax H3 Image** group
+
 ## [0.4.2] — 2026-12-19
 
 ### Added
