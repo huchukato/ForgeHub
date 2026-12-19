@@ -708,7 +708,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
 
   const renderRows = (params: WorkflowParam[]) => {
     const hasKids = (q: WorkflowParam) => parameters.some((k) => k.parent === q.key);
-    const hasImages = params.some((q) => q.type === "images");
+    const hasImages = parameters.some((q) => q.type === "images");
     const rows: React.ReactNode[] = [];
     for (let i = 0; i < params.length; i++) {
       const p = params[i];
