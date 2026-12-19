@@ -23,7 +23,6 @@
             "label": "Words to speak",
             "type": "text",
             "target": "job",
-            "wildcard_prefix": "mmh3/",
             "default": "Hi! Every word I say here was typed as text. No voice recording needed!"
         },
         {
@@ -31,7 +30,7 @@
             "label": "Voice",
             "type": "text",
             "target": "job",
-            "wildcard_prefix": "mmh3/",
+            "wildcard_prefix": "mmh3/voice/",
             "default": "a young woman with a warm, friendly, clear voice"
         },
         {
@@ -39,7 +38,7 @@
             "label": "Action",
             "type": "text",
             "target": "job",
-            "wildcard_prefix": "mmh3/",
+            "wildcard_prefix": "mmh3/action/",
             "default": "she looks into the camera with a warm smile and talks to the viewer, with small natural head movements and a light gesture of one hand"
         },
         {
@@ -47,7 +46,7 @@
             "label": "Camera",
             "type": "text",
             "target": "job",
-            "wildcard_prefix": "mmh3/",
+            "wildcard_prefix": "mmh3/camera/",
             "default": "The camera stays still at the same height for the whole clip, with no zoom and no pan"
         },
         {
@@ -55,7 +54,7 @@
             "label": "Sound",
             "type": "text",
             "target": "job",
-            "wildcard_prefix": "mmh3/",
+            "wildcard_prefix": "mmh3/sound/",
             "default": "Quiet room tone; her voice is clear and close to the camera."
         },
         {
