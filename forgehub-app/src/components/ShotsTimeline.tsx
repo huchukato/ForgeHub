@@ -71,7 +71,6 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState<"" | "ai" | "plan">("");
   const [notes, setNotes] = useState<string[]>([]);
-  const [raw, setRaw] = useState(false);
 
   const secs = Math.max(1, Number(values["9:project_seconds"]) || 20);
   const { shots, rest } = useMemo(() => parseShotsDoc(value), [value]);
@@ -102,11 +101,12 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
     setBusy("ai");
     setNotes([]);
     try {
+      const lines = (v: unknown) => String(v ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
       const out = await client.directorOp<{ suggestion?: Record<string, unknown>; descriptions?: Record<string, string>; error?: string }>(workflowId, {
         op: "director_ai",
         images: imageFiles,
-        context_names: ["ref1"],
-        context_descriptions: [String(values["7:description"] ?? "")],
+        context_names: lines(values["context_names"]),
+        context_descriptions: lines(values["context_descriptions"]),
         idea: String(values["9:idea"] ?? ""),
         project_seconds: secs,
         width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
@@ -120,8 +120,13 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
       if (typeof s.shots === "string" && s.shots.trim()) onChange(s.shots);
       if (typeof s.soundscape === "string" && s.soundscape) { setValue("9:soundscape", s.soundscape); notes.push("soundscape filled"); }
       if (typeof s.music === "string" && s.music) { setValue("9:music", s.music); notes.push("music filled"); }
-      const desc = out.descriptions?.["ref1"] ?? Object.values(out.descriptions ?? {})[0];
-      if (desc && !String(values["7:description"] ?? "").trim()) { setValue("7:description", desc); notes.push("reference analyzed"); }
+      const descs = out.descriptions ?? {};
+      if (Object.keys(descs).length && !lines(values["context_descriptions"]).length) {
+        const names = lines(values["context_names"]);
+        const ordered = imageFiles.map((_, i) => descs[names[i] ?? `ref${i + 1}`] ?? "");
+        setValue("context_descriptions", ordered.join("\n"));
+        notes.push("references analyzed");
+      }
       if (Array.isArray(s.unknown_mentions) && s.unknown_mentions.length) notes.push(`unknown @mentions: ${(s.unknown_mentions as string[]).join(", ")}`);
       if (Array.isArray(s.unseen_pictures) && s.unseen_pictures.length) notes.push(`unseen pictures: ${(s.unseen_pictures as string[]).join(", ")}`);
       setNotes(notes.length ? notes : ["Plan applied."]);
@@ -180,14 +185,16 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
         {shots.length > 0 && (
           <Button variant="ghost" onClick={() => { commit([]); setSelected(null); }} disabled={busy !== ""}>Clear</Button>
         )}
-        {shots.length > 0 && (
-          <button className="ml-auto text-[11px] text-muted underline underline-offset-2 hover:text-accent" onClick={() => setRaw((r) => !r)}>
-            {raw ? "hide raw" : "edit raw"}
-          </button>
-        )}
       </div>
 
-      {sorted.length > 0 && !raw && (
+      <TextArea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={5}
+        placeholder={"One shot per line — start-end: what happens\n0-8: @ref1 walks through the neon market\n8-16: close-up on her face\n(empty = a single shot covering the whole video from the idea)"}
+      />
+
+      {sorted.length > 0 && (
         <div className="flex w-full overflow-hidden rounded-lg border border-border">
           {sorted.map((s, i) => {
             const w = Math.max(3, ((s.end - s.start) / secs) * 100);
@@ -208,10 +215,6 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
             );
           })}
         </div>
-      )}
-
-      {raw && (
-        <TextArea value={value} onChange={(e) => onChange(e.target.value)} rows={8} />
       )}
 
       {selected !== null && shots[selected] && (
@@ -243,7 +246,7 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
         </div>
       )}
 
-      {sorted.length === 0 && !raw && (
+      {sorted.length === 0 && (
         <p className="text-[11px] text-muted">
           Empty = a single shot covering the whole project from the idea. Press Make H3 prompt for an AI-planned multi-shot timeline, or add shots by hand.
         </p>
