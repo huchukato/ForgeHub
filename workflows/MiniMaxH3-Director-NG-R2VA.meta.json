@@ -16,13 +16,20 @@
       "label": "Reference images (one context each \u2014 call them @name in idea/shots)",
       "type": "images",
       "target": "job",
-      "max": 1
+      "max": 5
     },
     {
-      "key": "7:description",
-      "label": "Reference description (empty = AI analyzes it)",
+      "key": "context_names",
+      "label": "Reference names \u2014 one per line (@name in idea/shots)",
       "type": "text",
-      "target": "node",
+      "target": "job",
+      "default": ""
+    },
+    {
+      "key": "context_descriptions",
+      "label": "Reference descriptions \u2014 one per line (empty = AI analyzes)",
+      "type": "text",
+      "target": "job",
       "default": ""
     },
     {
@@ -95,6 +102,16 @@
         "Italian",
         "Japanese",
         "Chinese"
+      ]
+    },
+    {
+      "key": "preset",
+      "type": "select",
+      "target": "job",
+      "label": "Style preset (AI planning)",
+      "options": [
+        "default",
+        "NSFW"
       ]
     },
     {
