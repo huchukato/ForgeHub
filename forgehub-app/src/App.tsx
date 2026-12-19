@@ -1084,10 +1084,17 @@ const execute = async () => {
                               </button>
                             </div>
                           ) : heroAudio ? (
-                            <span className="flex h-40 w-full flex-col items-center justify-center gap-2 text-muted">
+                            <div className="relative flex h-40 w-full flex-col items-center justify-center gap-2 text-muted">
                               <Music size={22} />
                               <audio src={hero.url} controls className="w-4/5" />
-                            </span>
+                              <button
+                                onClick={() => setHeroLightbox(hero)}
+                                title={hero.filename}
+                                className="absolute right-2 top-2 rounded-md bg-black/60 p-1.5 text-white/70 backdrop-blur-sm transition-colors hover:text-white"
+                              >
+                                <Expand size={13} />
+                              </button>
+                            </div>
                           ) : (
                             <button onClick={() => setHeroLightbox(hero)} title={hero.filename} className="block w-full cursor-zoom-in">
                               <img src={hero.url} alt={hero.filename} onLoad={(e) => setHeroDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} className="max-h-[68vh] w-full object-contain" />
