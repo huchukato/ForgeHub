@@ -1,8 +1,8 @@
 {
   "id": "mmh3-director-ng-r2va",
-  "name": "MiniMax H3 Director NG (R2VA)",
+  "name": "MiniMax H3 Director Next Gen",
   "category": "MiniMax H3",
-  "description": "Reference + timeline \u2192 long multi-scene video in continuity (NG Director, AI shot planning via QwenVL)",
+  "description": "Reference + timeline → long multi-scene video in continuity (NG Director, AI shot planning via QwenVL)",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Director-NG-R2VA.json",
   "endpoint_id": "",
@@ -13,28 +13,28 @@
   "parameters": [
     {
       "key": "images",
-      "label": "Reference images (one context each \u2014 call them @name in idea/shots)",
+      "label": "Reference images (one context each — call them @name in idea/shots)",
       "type": "images",
       "target": "job",
       "max": 5
     },
     {
       "key": "context_names",
-      "label": "Reference names \u2014 one per line (@name in idea/shots)",
+      "label": "Reference names — one per line (@name in idea/shots)",
       "type": "text",
       "target": "job",
       "default": ""
     },
     {
       "key": "context_descriptions",
-      "label": "Reference descriptions \u2014 one per line (empty = AI analyzes)",
+      "label": "Reference descriptions — one per line (empty = AI analyzes)",
       "type": "text",
       "target": "job",
       "default": ""
     },
     {
       "key": "9:idea",
-      "label": "Idea \u2014 what happens (@ref1 = the reference)",
+      "label": "Idea — what happens (@ref1 = the reference)",
       "type": "text",
       "target": "node",
       "wildcard_prefix": "mmh3/",
@@ -42,14 +42,14 @@
     },
     {
       "key": "9:shots",
-      "label": "Timeline \u2014 one shot per line: \"0-8: what happens\" (@name for a reference). Empty = one shot from the idea",
+      "label": "Timeline — one shot per line: \"0-8: what happens\" (@name for a reference). Empty = one shot from the idea",
       "type": "timeline",
       "target": "node",
       "default": ""
     },
     {
       "key": "9:project_seconds",
-      "label": "Duration (seconds \u2014 long videos OK)",
+      "label": "Duration (seconds — long videos OK)",
       "type": "int",
       "target": "node",
       "default": 20,
