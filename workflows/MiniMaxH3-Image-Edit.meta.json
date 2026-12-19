@@ -1,7 +1,7 @@
 {
   "id": "mmh3-image-edit",
   "name": "MiniMax H3 Image Edit",
-  "category": "MiniMax H3",
+  "category": "MiniMax H3 Image",
   "description": "Image edit stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer QwenVL reference-aware",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Image-Edit.json",

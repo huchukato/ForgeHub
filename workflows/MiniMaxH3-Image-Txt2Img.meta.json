@@ -1,7 +1,7 @@
 {
   "id": "mmh3-image-t2i",
   "name": "MiniMax H3 Image T2I",
-  "category": "MiniMax H3",
+  "category": "MiniMax H3 Image",
   "description": "Text→image stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer QwenVL",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Image-Txt2Img.json",
