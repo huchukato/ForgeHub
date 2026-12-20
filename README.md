@@ -50,11 +50,11 @@ It also ships built-in **RunPod Cloud** workflows — [RunPod Public Endpoints](
 | Chatterbox Turbo TTS | Text-to-speech, 20 voices + voice clone | $0.001/s |
 | Minimax Speech 02 HD | HD TTS with emotion control | $0.05/1K chars |
 
-Prompt assist (Settings → LLM service) can also run on RunPod LLMs — **Qwen3 32B** and **Moonshot Kimi** — reusing the same API key.
+Prompt assist (Settings → LLM service) defaults to **Forge Worker** — our own vision-capable Qwen3.5-VL GGUF running on the workers you already deployed: it actually *sees* attached reference images, never refuses, needs no extra key and adds nothing to the bill. Presets for **Qwen3 32B** and **Moonshot Kimi** RunPod LLMs, local QwenVL-Mod and any OpenAI-compatible endpoint are one dropdown away.
 
 The sidebar sorts workflows into three sections: **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio — instant, no deploy), **ForgeHub Workers** (workflows bound to a worker endpoint you deployed — a live-status dot shows green/amber per workflow), and **Available** (installable workflows whose worker you have not deployed yet — each carries a "Deploy from RunPod Hub" link). New workflows added in the running version get a **NEW** badge.
 
-The app has four **modes** — tabs at the top of the sidebar (`Ctrl+1/2/3/4`): **Workflows** (the form), **Wildcards** (the manager), **Video Editor** and **Image Editor**. Workflows support **batch execution**: set `×N` (1–500) next to Execute to submit N copies of the job, each with freshly expanded wildcards — they queue client-side and run as workers free up; Stop cancels the ones not yet submitted.
+The app has four **modes** — tabs at the top of the sidebar (`Ctrl+1/2/3/4`): **Workflows** (the form), **Wildcards** (the manager), **Video Editor** and **Image Editor**. Workflows support **batch execution**: set `×N` (1–500) next to Execute to submit N copies of the job, each with freshly expanded wildcards — they queue client-side and run as workers free up; Stop cancels the ones not yet submitted. Jobs submitted from outside the app (MCP/API/scripts) still land in Outputs automatically — a 15s watcher picks them up — and when a job finishes while the app is unfocused you get a macOS notification + dock bounce.
 
 ## 📥 Download (desktop app)
 
@@ -115,7 +115,7 @@ The Editor tab is a local NLE on ffmpeg: multi-clip timeline with drag & drop, t
 
 The backend exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at **`http://localhost:8484/mcp`** (streamable HTTP) — any MCP-capable agent (Devin, Claude, Cursor, …) can drive ForgeHub directly: list workflows and their parameter schemas, submit jobs with local media files, poll status, fetch outputs and run worker-side ops. The tools call the same in-process handlers as the app, so behavior is identical.
 
-Tools: `list_workflows`, `get_workflow`, `submit_job`, `job_status`, `cancel_job`, `list_outputs`, `list_endpoints`, `hub_updates`, `list_wildcards`, `wildcard_values`, `expand_wildcard`, `runpod_op`.
+Tools: `list_workflows`, `get_workflow`, `submit_job`, `job_status`, `cancel_job`, `list_outputs`, `list_endpoints`, `hub_updates`, `list_wildcards`, `wildcard_values`, `expand_wildcard`, `runpod_op`, `review_output` — the last one attaches a finished job's output to a worker `chat` call and gets back a structured QA verdict (`{approved, issues[], revised_prompt}`), closing a generate → review → retry loop for agents.
 
 ### Install
 
@@ -144,7 +144,7 @@ No auth or extra config needed — the server is local. The endpoint is also ava
 - `FORGEHUB_STORAGE_DIR` — output/upload storage (default `data/storage`)
 - `RUNPOD_S3_*` — S3-compatible output storage credentials (Settings → Output storage)
 - `FORGEHUB_WILDCARD_DIRS` — wildcard dirs (default `./wildcards`)
-- `FORGEHUB_CHAT_LLM_URL` / `FORGEHUB_CHAT_LLM_MODEL` / `FORGEHUB_CHAT_LLM_KEY` — optional prompt assist (OpenAI-compatible)
+- `FORGEHUB_CHAT_LLM_URL` / `FORGEHUB_CHAT_LLM_MODEL` / `FORGEHUB_CHAT_LLM_KEY` — optional prompt assist (OpenAI-compatible, or `worker://forge` to run on the deployed worker's vision LLM)
 - `FORGEHUB_CHAT_BASE_URL` — optional QwenVL-Mod `/qwenvl/chat` endpoint
 - `FORGEHUB_FRONTEND_DIR` — frontend dist served from `/`
 - `FORGEHUB_NO_WORKFLOW_SYNC` — skip the startup mirror of `workflows/` (and Garage wildcards) from GitHub `main`; use the bundled copies instead
@@ -179,7 +179,7 @@ JSON files in ComfyUI **API format** (`Export API`), with an optional `.meta.jso
 }
 ```
 
-Categories: free-form — use model names so the sidebar groups sensibly (e.g. `LTX 2.5`, `MiniMax H3`, `Qwen Image 2.1`, `Pony`). The sidebar partitions workflows by how they run: `public_endpoint: true` goes under **RunPod Cloud** (sub-grouped by `outputs` modality), workflows with an `endpoint_name` go under **ForgeHub Workers** (live) or **Available** (endpoint not deployed yet), resolved live via a substring match on your endpoint names. Optional meta fields: `endpoint_name` (worker name pattern to bind), `hub_url` (Hub deploy link shown in the missing-endpoint banner), `added_in` (app version → NEW badge), `order` (sort inside the group).
+Categories: free-form — use model names so the sidebar groups sensibly (e.g. `LTX 2.5`, `MiniMax H3`, `Qwen Image 2.1`, `Pony`). The sidebar partitions workflows by how they run: `public_endpoint: true` goes under **RunPod Cloud** (sub-grouped by `outputs` modality), workflows with an `endpoint_name` go under **ForgeHub Workers** (live) or **Available** (endpoint not deployed yet), resolved live via a substring match on your endpoint names. Optional meta fields: `endpoint_name` (worker name pattern to bind), `hub_url` (Hub deploy link shown in the missing-endpoint banner), `added_in` (app version → NEW badge), `order` (sort inside the group), `hide_outputs` (recipe owns the full canvas — the outputs sidebar is hidden; media still lands in Library).
 
 ### RunPod Public Endpoints
 
