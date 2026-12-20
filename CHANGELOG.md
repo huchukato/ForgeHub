@@ -3,6 +3,13 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.6] — 2026-12-20
+
+### Added
+
+- **MCP server at `/mcp`** — ForgeHub is now an [MCP](https://modelcontextprotocol.io) server: any MCP-capable agent (Devin, Claude, Cursor, …) can list workflows and their parameter schemas, submit jobs (with local file-path media upload), poll status, cancel, fetch outputs, manage endpoints and run worker-side ops — same in-process handlers as the app. Point clients at `http://localhost:8484/mcp`; see the README for per-client setup
+- Wildcard tools for agents: `list_wildcards`, `wildcard_values`, `expand_wildcard` (preview a template's expansion with the backend's own engine)
+
 ## [0.4.5] — 2026-12-20
 
 ### Added

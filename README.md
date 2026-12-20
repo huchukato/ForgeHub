@@ -117,11 +117,25 @@ The backend exposes a [Model Context Protocol](https://modelcontextprotocol.io) 
 
 Tools: `list_workflows`, `get_workflow`, `submit_job`, `job_status`, `cancel_job`, `list_outputs`, `list_endpoints`, `hub_updates`, `list_wildcards`, `wildcard_values`, `expand_wildcard`, `runpod_op`.
 
-Client config example (URL only — start ForgeHub first):
+### Install
+
+Start ForgeHub first (the endpoint lives inside its backend), then register the URL in your client:
+
+```bash
+# Devin CLI (user scope → every project)
+devin mcp add forgehub --url http://localhost:8484/mcp --scope user
+
+# Claude Code
+claude mcp add forgehub --transport http http://localhost:8484/mcp
+```
+
+Cursor / other clients — add to `mcp.json` (project `.cursor/mcp.json` or global):
 
 ```json
 { "mcpServers": { "forgehub": { "url": "http://localhost:8484/mcp" } } }
 ```
+
+No auth or extra config needed — the server is local. The endpoint is also available remotely if you run ForgeHub on another machine (`http://<host>:8484/mcp`); keep it on trusted networks only.
 
 ## 🔧 Environment variables
 
