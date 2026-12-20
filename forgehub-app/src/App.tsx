@@ -149,41 +149,24 @@ export default function App() {
     });
   }, []);
 
-  // Two-note completion chime — Web Audio, no asset needed.
-  const playDone = () => {
-    try {
-      const ctx = new AudioContext();
-      [660, 990].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + i * 0.12 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.35);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.12);
-        osc.stop(ctx.currentTime + i * 0.12 + 0.4);
-      });
-    } catch {
-      /* audio blocked — ignore */
-    }
-  };
-
   // Filenames already accounted for — used to spot outputs from jobs
   // submitted outside the app (MCP/API), which have no local poller.
   const knownOutputs = useRef<Set<string>>(new Set());
 
-  // Native notification (works even with muted speakers) + dock bounce.
+  // Native OS notification + dock bounce.
   const notifyDone = (body: string) => {
     try {
-      if (!document.hasFocus() && typeof Notification !== "undefined" && Notification.permission !== "denied") {
-        if (Notification.permission === "granted") new Notification("ForgeHub", { body });
-        else void Notification.requestPermission().then((p) => {
-          if (p === "granted") new Notification("ForgeHub", { body });
-        });
+      const api = (window as { forgehub?: { notify?: (title: string, body: string) => void; bounceDock?: () => void } }).forgehub;
+      if (!document.hasFocus()) {
+        if (api?.notify) api.notify("ForgeHub", body);
+        else if (typeof Notification !== "undefined" && Notification.permission !== "denied") {
+          if (Notification.permission === "granted") new Notification("ForgeHub", { body });
+          else void Notification.requestPermission().then((p) => {
+            if (p === "granted") new Notification("ForgeHub", { body });
+          });
+        }
       }
-      (window as { forgehub?: { bounceDock?: () => void } }).forgehub?.bounceDock?.();
+      api?.bounceDock?.();
     } catch {
       /* non-electron / notifications unavailable */
     }
@@ -725,7 +708,6 @@ export default function App() {
           setOutputs((prev) => [...st.outputs.filter((o) => !prev.some((p) => p.filename === o.filename)), ...prev]);
           setPreviewKey(null); // follow the freshest output
           if (st.texts && Object.keys(st.texts).length) setJobTexts(st.texts);
-          playDone();
           notifyDone(st.outputs.map((o) => o.filename).slice(0, 3).join(", ") || "job done");
         } else if (st.status !== "cancelled") {
           setError(st.error || "Esecuzione fallita");

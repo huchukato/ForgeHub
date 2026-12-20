@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld("forgehub", {
   },
   openExternal: (url: string) => ipcRenderer.send("update:open", url),
   bounceDock: () => ipcRenderer.send("app:bounce"),
+  notify: (title: string, body: string) => ipcRenderer.send("app:notify", { title, body }),
   startDrag: (path: string) => ipcRenderer.send("share:drag", { path }),
   copyImageToClipboard: (path: string) => ipcRenderer.invoke("share:copyImage", { path }),
   revealPath: (path: string) => ipcRenderer.send("share:reveal", { path }),

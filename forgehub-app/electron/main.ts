@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, net, shell } from "electron";
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, net, Notification, shell } from "electron";
 import { zipSync } from "fflate";
 import { ChildProcess, spawn, spawnSync } from "child_process";
 import { autoUpdater } from "electron-updater";
@@ -13,6 +13,7 @@ const BACKEND_URL = "http://127.0.0.1:8484";
 // Pin the userData dir to the historical name: the productName (menu label)
 // must not move the storage and orphan existing users' data.
 app.setPath("userData", path.join(app.getPath("appData"), "forgehub-app"));
+app.setAppUserModelId("com.huchukato.forgehub");
 
 let backendProc: ChildProcess | null = null;
 let win: BrowserWindow | null = null;
@@ -269,6 +270,18 @@ ipcMain.on("update:open", (_e, url) => {
 });
 ipcMain.on("app:bounce", () => {
   app.dock?.bounce("informational");
+});
+ipcMain.on("app:notify", (_e, args?: { title?: string; body?: string }) => {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title: args?.title || "ForgeHub", body: args?.body || "" });
+  n.on("click", () => {
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+  });
+  n.show();
 });
 ipcMain.on("share:drag", (e, args?: { path?: string }) => {
   const p = args?.path;

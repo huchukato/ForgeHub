@@ -167,7 +167,6 @@ _REVIEW_PROMPT = (
     "You are a strict QA reviewer for AI-generated images. Judge the attached "
     "image: anatomy and pose coherence, hands and faces, artifacts, prompt "
     "adherence, composition. Reply with a single JSON object — no preamble — "
-    'whose "message" field contains a JSON-encoded verdict string with keys '
     '{"approved": bool, "score": int (1-10), "issues": ["short issue", ...], '
     '"revised_prompt": "improved English prompt fixing the issues, empty if '
     'approved"}. Score 8 or above means approved.'
@@ -222,10 +221,11 @@ async def review_output(
     img_b64 = base64.b64encode(Path(path).read_bytes()).decode()
     prompt = _REVIEW_PROMPT + (f"\nFocus especially on: {focus}." if focus else "")
     out = await CHAT_PROXY._worker_op({
-        "op": "chat",
+        "op": "complete",
         "backend": "gguf",
-        "model": model or "Qwen3.5-9B-Heretic-Forge-GGUF",
-        "messages": [{"role": "user", "content": prompt}],
+        "model": model or "qwen35-9b-heretic-forge-Q6_K.gguf",
+        "system": prompt,
+        "prompt": "Review the attached image and return the verdict JSON.",
         "images": [img_b64],
         "options": {"temperature": 0.2},
     }, workflow_id)

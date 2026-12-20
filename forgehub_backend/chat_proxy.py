@@ -60,7 +60,7 @@ class ChatProxy:
         workflow_hint: str | None = None,
     ) -> ChatResponse:
         if SETTINGS.chat_llm_url.startswith("worker:"):
-            return await self._chat_worker(request, graph)
+            return await self._chat_worker(request, graph, workflow_hint)
         session = await self._session_or_new()
         if SETTINGS.chat_llm_url:
             return await self._chat_llm(session, request, workflow_hint)
@@ -105,17 +105,26 @@ class ChatProxy:
         self,
         request: ChatRequest,
         graph: dict[str, Any] | None = None,
+        workflow_hint: str | None = None,
     ) -> ChatResponse:
+        system = _system_prompt(request.workflow_id)
+        if workflow_hint:
+            system += (
+                f"\n\nThe user is working on the workflow: {workflow_hint}. "
+                "Tailor prompts to what this workflow generates."
+            )
+        history = "\n".join(
+            f"{msg.role.upper()}: {msg.content}" for msg in request.messages
+        )
         payload: dict[str, Any] = {
-            "op": "chat",
+            "op": "complete",
             "backend": request.backend,
             "model": request.model or SETTINGS.chat_llm_model,
-            "messages": [msg.model_dump() for msg in request.messages],
+            "system": system,
+            "prompt": f"CONVERSATION:\n{history}\n\nRESPONSE:",
             "images": request.images[: SETTINGS.max_chat_images],
             "options": request.options,
         }
-        if graph is not None:
-            payload["graph"] = graph
         out = await self._worker_op(payload, request.workflow_id or "")
         return ChatResponse(**out)
 

@@ -3,6 +3,17 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.8] — 2026-12-20
+
+### Added
+
+- **Real OS notifications** — job-done alerts now go through Electron's main-process `Notification` (reliable on packaged builds, click the notification to bring ForgeHub forward). The Web-Audio chime is gone — the OS plays its own sound
+
+### Fixed
+
+- **Prompt Assist on the Forge worker actually assists** — the worker lane now calls the new `complete` op (`/qwenvl/complete` on the worker's ComfyUI, a plain system+prompt completion path) and prepends ForgeHub's own system prompts, same as the OpenAI-compatible lane. Before, it hit the ComfyUI copilot endpoint, which echoed your message back instead of expanding it (requires worker images ≥ v1.1.9 / v1.3.5 / v1.1.6)
+- `review_output` moved to the same completion lane with a matching response shape — verdicts parse cleanly instead of arriving wrapped in the copilot protocol
+
 ## [0.4.7] — 2026-12-20
 
 ### Added
