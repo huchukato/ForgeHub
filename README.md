@@ -111,6 +111,18 @@ Large video outputs are offloaded to the S3-compatible storage on your network v
 
 The Editor tab is a local NLE on ffmpeg: multi-clip timeline with drag & drop, trim bar, per-segment effects (speed, reverse, volume, fades, Ken Burns for image cards), an audio track, and export to MP4/WebM/GIF/WEBP with optional hardware encoding. Projects save as `.fhproj.json` (structure only — media stays in Outputs) with autosave and restore; **Render & Export** lands in the Outputs library, and both rendered videos and captured frames can be re-injected as inputs of the active workflow, closing the generate → edit → re-generate loop.
 
+## 🤖 MCP server
+
+The backend exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at **`http://localhost:8484/mcp`** (streamable HTTP) — any MCP-capable agent (Devin, Claude, Cursor, …) can drive ForgeHub directly: list workflows and their parameter schemas, submit jobs with local media files, poll status, fetch outputs and run worker-side ops. The tools call the same in-process handlers as the app, so behavior is identical.
+
+Tools: `list_workflows`, `get_workflow`, `submit_job`, `job_status`, `cancel_job`, `list_outputs`, `list_endpoints`, `hub_updates`, `list_wildcards`, `wildcard_values`, `expand_wildcard`, `runpod_op`.
+
+Client config example (URL only — start ForgeHub first):
+
+```json
+{ "mcpServers": { "forgehub": { "url": "http://localhost:8484/mcp" } } }
+```
+
 ## 🔧 Environment variables
 
 - `FORGEHUB_HOST` / `FORGEHUB_PORT` — backend bind (default `0.0.0.0:8484`)

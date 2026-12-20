@@ -16,7 +16,7 @@ import copy
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.background import BackgroundTask
 from fastapi.staticfiles import StaticFiles
 
@@ -67,6 +67,7 @@ from forgehub_backend.models import (
     WorkflowMeta,
 )
 from forgehub_backend.editor_projects import EDITOR_PROJECTS
+from forgehub_backend.mcp_server import mcp, mount_mcp
 from forgehub_backend.video_editor import (
     VIDEO_RENDER_MANAGER,
     detect_hw_encoders,
@@ -102,7 +103,8 @@ async def lifespan(app: FastAPI):
     await asyncio.to_thread(cleanup_stale_temps)
     await asyncio.to_thread(VIDEO_RENDER_MANAGER.cleanup_expired_renders)
     try:
-        yield
+        async with mcp.session_manager.run():
+            yield
     finally:
         VIDEO_RENDER_MANAGER.close()
         await CHAT_PROXY.close()
@@ -126,6 +128,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# MCP clients (Devin, Claude, Cursor) drive ForgeHub through the same handlers.
+mount_mcp(app)
+
+
+@app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
+async def mcp_slash_redirect():
+    # The mounted MCP app serves at "/mcp/" — keep the slash-less form usable.
+    return RedirectResponse(url="/mcp/", status_code=308)
 
 
 def _get_catalog() -> WorkflowCatalog:
