@@ -3,6 +3,23 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.5] — 2026-12-20
+
+### Added
+
+- **Compiled prompts after Make H3 prompt** — like the ComfyUI panel, a successful AI plan now also fetches `director_plan` in the background and shows the final render-part MMH3 prompts inline (requires worker v1.3.0+)
+- Director Next Gen exposes **steps / sampler / scheduler** in the Generation card (defaults 8 / euler / beta57)
+
+### Changed
+
+- `context_names` / `context_descriptions` / idea are real multiline textareas — "one per line" actually works now
+- MMH3 video recipes default to the **beta57** scheduler (PRISM DMAD requirement)
+
+### Fixed
+
+- Reference fields no longer duplicate in the Parameters card when the recipe has images
+- `style_tag` required input added to all QwenVL_Unified nodes — v2.14.x validation failures ("Required input is missing") resolved
+
 ## [0.4.4] — 2026-12-19
 
 ### Added
