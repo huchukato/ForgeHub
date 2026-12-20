@@ -4,7 +4,10 @@ import type { ForgeHubClient, ForgehubBridge, RunpodEndpoint, UpdateInfo } from 
 import { Button, Label, Select, TextInput } from "./ui";
 import { LANGUAGES, Language, format, useLang, useT } from "../i18n";
 
+const FORGE_WORKER_MODEL = "qwen35-9b-heretic-forge-Q6_K.gguf";
+
 const LLM_SERVICES = [
+  { id: "forge-worker", label: "Forge Worker · Heretic Forge Qwen (our VL model)", url: "worker://forge", runpodKey: true },
   { id: "openrouter", label: "OpenRouter", url: "https://openrouter.ai/api/v1" },
   { id: "openai", label: "OpenAI", url: "https://api.openai.com/v1" },
   { id: "groq", label: "Groq", url: "https://api.groq.com/openai/v1" },
@@ -92,6 +95,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
 
   const fetchModels = async (url: string, hasKey = llmKeySet) => {
     if (!url || (serviceNeedsKey() && !hasKey)) { setModels([]); return; }
+    if (url.startsWith("worker:")) { setModels([FORGE_WORKER_MODEL]); return; }
     setModelsLoading(true);
     try {
       setModels(await client.getProviderModels(url));
@@ -109,7 +113,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
       setKeySet(s.runpod_api_key_set);
       setApiKey("");
       const svc = LLM_SERVICES.find((x) => x.url === s.chat_llm_url);
-      const defSvc = LLM_SERVICES.find((x) => x.id === "runpod-glm")!;
+      const defSvc = LLM_SERVICES.find((x) => x.id === "forge-worker")!;
       setService(svc?.id ?? (s.chat_llm_url ? "custom" : "runpod-glm"));
       setLlmUrl(s.chat_llm_url || defSvc.url);
       setLlmModel(s.chat_llm_model);
@@ -141,6 +145,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
     const svc = LLM_SERVICES.find((x) => x.id === id);
     if (svc?.url) {
       setLlmUrl(svc.url);
+      if (svc.url.startsWith("worker:")) setLlmModel(FORGE_WORKER_MODEL);
       fetchModels(svc.url, !serviceNeedsKey(id) || llmKeySet);
     } else {
       setModels([]);

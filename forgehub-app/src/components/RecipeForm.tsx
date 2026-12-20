@@ -447,7 +447,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
         <>
         <Select value={String(v ?? "")} onChange={(e) => setValue(p.key, e.target.value)}>
           {filteredOptions(p).map((o) => {
-            const tag = /^\[[^\]]*\]\s*-\s*/.test(o) ? o.replace(/\s*-.*$/, "") : o;
+            const tag = /^\[[^\]]*\]\s*-\s*/.test(o) ? o.replace(/\s-\s.*$/, "") : o;
             return <option key={o} value={o} title={o}>{tag}</option>;
           })}
         </Select>

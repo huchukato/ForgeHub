@@ -267,6 +267,9 @@ ipcMain.handle("update:install", (_e, args?: { newApp?: string }) => {
 ipcMain.on("update:open", (_e, url) => {
   if (typeof url === "string" && url.startsWith("https://")) shell.openExternal(url);
 });
+ipcMain.on("app:bounce", () => {
+  app.dock?.bounce("informational");
+});
 ipcMain.on("share:drag", (e, args?: { path?: string }) => {
   const p = args?.path;
   if (typeof p !== "string" || !fs.existsSync(p)) return;

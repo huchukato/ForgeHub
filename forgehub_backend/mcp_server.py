@@ -163,6 +163,80 @@ async def expand_wildcard(template: str, count: int = 4, seed: int | None = None
     return await _call(m.preview_wildcards, WildcardPreviewRequest(template=template, count=count, seed=seed))
 
 
+_REVIEW_PROMPT = (
+    "You are a strict QA reviewer for AI-generated images. Judge the attached "
+    "image: anatomy and pose coherence, hands and faces, artifacts, prompt "
+    "adherence, composition. Reply with a single JSON object — no preamble — "
+    'whose "message" field contains a JSON-encoded verdict string with keys '
+    '{"approved": bool, "score": int (1-10), "issues": ["short issue", ...], '
+    '"revised_prompt": "improved English prompt fixing the issues, empty if '
+    'approved"}. Score 8 or above means approved.'
+)
+
+
+def _parse_verdict(message: str) -> dict[str, Any]:
+    import json
+    text = message.strip()
+    first, last = text.find("{"), text.rfind("}")
+    if first >= 0 and last > first:
+        try:
+            data = json.loads(text[first:last + 1])
+            if isinstance(data, dict):
+                return {
+                    "approved": bool(data.get("approved")),
+                    "score": data.get("score"),
+                    "issues": list(data.get("issues") or []),
+                    "revised_prompt": str(data.get("revised_prompt") or ""),
+                }
+        except json.JSONDecodeError:
+            pass
+    return {"approved": None, "score": None, "issues": [], "revised_prompt": ""}
+
+
+@mcp.tool()
+async def review_output(
+    filename: str = "",
+    workflow_id: str = "",
+    focus: str = "",
+    model: str = "",
+) -> dict[str, Any]:
+    """Vision QA on a produced output — the Forge worker's QwenVL (chat op)
+    reviews the image and returns a verdict: approved, score (1-10), issues[],
+    revised_prompt (ready to re-submit when not approved). Pass `filename`
+    from list_outputs (default: newest output); `workflow_id` chooses which
+    endpoint answers (default: the configured Forge endpoint); `focus` narrows
+    the review (e.g. 'hands', 'prompt adherence')."""
+    import os
+    from forgehub_backend import main as m
+    from forgehub_backend.chat_proxy import CHAT_PROXY
+    res = await _call(m.list_outputs)
+    items = res.get("outputs", [])
+    item = next((i for i in items if i.get("filename") == filename), None) if filename else (items[0] if items else None)
+    if not item:
+        raise RuntimeError(f"output '{filename or 'latest'}' not found")
+    path = item.get("path")
+    if not path or not os.path.isfile(path):
+        raise RuntimeError(f"output '{item.get('filename')}' has no readable local path")
+    if Path(path).suffix.lower() not in _IMAGE_SUFFIXES:
+        raise RuntimeError(f"output '{item.get('filename')}' is not an image")
+    img_b64 = base64.b64encode(Path(path).read_bytes()).decode()
+    prompt = _REVIEW_PROMPT + (f"\nFocus especially on: {focus}." if focus else "")
+    out = await CHAT_PROXY._worker_op({
+        "op": "chat",
+        "backend": "gguf",
+        "model": model or "Qwen3.5-9B-Heretic-Forge-GGUF",
+        "messages": [{"role": "user", "content": prompt}],
+        "images": [img_b64],
+        "options": {"temperature": 0.2},
+    }, workflow_id)
+    message = str(out.get("message") or "")
+    verdict = _parse_verdict(message)
+    verdict["filename"] = item.get("filename")
+    verdict["thinking"] = out.get("thinking") or ""
+    verdict["raw_message"] = message
+    return verdict
+
+
 @mcp.tool()
 async def runpod_op(workflow_id: str, op: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run a worker-side op on the workflow's endpoint and wait for the result:

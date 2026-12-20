@@ -38,6 +38,9 @@ class ChatProxy:
         raise RuntimeError(f"ComfyUI {response.status}: {detail or response.reason}")
 
     async def models(self) -> dict[str, list[str]]:
+        if SETTINGS.chat_llm_url.startswith("worker:"):
+            # Static — listing via a worker op would spin up a billable job.
+            return {"models": [SETTINGS.chat_llm_model]}
         session = await self._session_or_new()
         if SETTINGS.chat_llm_url:
             async with session.get(f"{SETTINGS.chat_llm_url}/models") as response:
@@ -56,6 +59,8 @@ class ChatProxy:
         graph: dict[str, Any] | None = None,
         workflow_hint: str | None = None,
     ) -> ChatResponse:
+        if SETTINGS.chat_llm_url.startswith("worker:"):
+            return await self._chat_worker(request, graph)
         session = await self._session_or_new()
         if SETTINGS.chat_llm_url:
             return await self._chat_llm(session, request, workflow_hint)
@@ -95,6 +100,58 @@ class ChatProxy:
             temperature=0.7,
         )
         return ChatResponse(message=content)
+
+    async def _chat_worker(
+        self,
+        request: ChatRequest,
+        graph: dict[str, Any] | None = None,
+    ) -> ChatResponse:
+        payload: dict[str, Any] = {
+            "op": "chat",
+            "backend": request.backend,
+            "model": request.model or SETTINGS.chat_llm_model,
+            "messages": [msg.model_dump() for msg in request.messages],
+            "images": request.images[: SETTINGS.max_chat_images],
+            "options": request.options,
+        }
+        if graph is not None:
+            payload["graph"] = graph
+        out = await self._worker_op(payload, request.workflow_id or "")
+        return ChatResponse(**out)
+
+    async def _worker_op(self, payload: dict[str, Any], workflow_id: str) -> dict[str, Any]:
+        endpoint_id = await self._resolve_worker_endpoint(workflow_id)
+        from forgehub_backend.runpod_client import RunPodClient
+        client = RunPodClient(endpoint_id=endpoint_id)
+        try:
+            job_id = await client.run(payload)
+            status = await client.wait_for_completion(job_id, timeout=300)
+        finally:
+            await client.close()
+        state = status.get("status")
+        if state != "COMPLETED":
+            raise RuntimeError(status.get("error") or f"worker chat {str(state).lower()}")
+        return status.get("output") or {}
+
+    @staticmethod
+    async def _resolve_worker_endpoint(workflow_id: str) -> str:
+        if workflow_id:
+            from forgehub_backend.workflow_catalog import WorkflowCatalog
+            result = WorkflowCatalog().get_workflow(workflow_id)
+            if result:
+                meta = result[1]
+                if meta.endpoint_id:
+                    return meta.endpoint_id
+                if meta.endpoint_name:
+                    from forgehub_backend.runpod_client import list_endpoints
+                    eps = await list_endpoints()
+                    matches = [e for e in eps if meta.endpoint_name.lower() in e.get("name", "").lower()]
+                    if matches:
+                        matches.sort(key=lambda e: e.get("createdAt", ""), reverse=True)
+                        return matches[0]["id"]
+        if SETTINGS.runpod_endpoint_id:
+            return SETTINGS.runpod_endpoint_id
+        raise RuntimeError("worker chat needs a Forge worker endpoint — set it in Settings")
 
     @staticmethod
     def _to_data_url(image_b64: str) -> str:
@@ -141,9 +198,23 @@ class ChatProxy:
         OpenAI-compatible LLM that rejects multimodal payloads (400/422),
         automatically retries once in text-only mode and reports a warning.
         """
-        session = await self._session_or_new()
         clean_images = [img for img in (images or []) if img][: SETTINGS.max_chat_images]
 
+        if SETTINGS.chat_llm_url.startswith("worker:"):
+            options: dict[str, Any] = {"temperature": temperature}
+            if max_tokens is not None:
+                options["max_tokens"] = max_tokens
+            out = await self._worker_op({
+                "op": "chat",
+                "backend": "gguf",
+                "model": model or SETTINGS.chat_llm_model,
+                "messages": messages,
+                "images": clean_images,
+                "options": options,
+            }, "")
+            return str(out.get("message") or ""), bool(clean_images), None
+
+        session = await self._session_or_new()
         if SETTINGS.chat_llm_url:
             key = (
                 SETTINGS.runpod_api_key if "api.runpod.ai" in SETTINGS.chat_llm_url else ""

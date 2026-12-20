@@ -32,6 +32,7 @@ export interface Workflow {
   loras?: boolean;
   checkpoints?: boolean;
   diffusion_models?: boolean;
+  hide_outputs?: boolean;
 }
 
 export interface HubUpdate {

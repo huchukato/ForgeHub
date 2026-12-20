@@ -170,6 +170,25 @@ export default function App() {
     }
   };
 
+  // Filenames already accounted for — used to spot outputs from jobs
+  // submitted outside the app (MCP/API), which have no local poller.
+  const knownOutputs = useRef<Set<string>>(new Set());
+
+  // Native notification (works even with muted speakers) + dock bounce.
+  const notifyDone = (body: string) => {
+    try {
+      if (!document.hasFocus() && typeof Notification !== "undefined" && Notification.permission !== "denied") {
+        if (Notification.permission === "granted") new Notification("ForgeHub", { body });
+        else void Notification.requestPermission().then((p) => {
+          if (p === "granted") new Notification("ForgeHub", { body });
+        });
+      }
+      (window as { forgehub?: { bounceDock?: () => void } }).forgehub?.bounceDock?.();
+    } catch {
+      /* non-electron / notifications unavailable */
+    }
+  };
+
   const fmtElapsed = (s: number) => {
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
@@ -210,6 +229,7 @@ export default function App() {
           try {
             const outs = await client.listOutputs();
             setOutputs(outs);
+            outs.forEach((o) => knownOutputs.current.add(o.filename));
             return;
           } catch {
             await new Promise((r) => window.setTimeout(r, 1000));
@@ -217,6 +237,22 @@ export default function App() {
         }
       })();
     })();
+
+    // Watch for outputs produced by externally-submitted jobs (MCP/API) —
+    // they finish server-side with no local poller to pick them up.
+    const outputsTimer = window.setInterval(async () => {
+      try {
+        const outs = await client.listOutputs();
+        const fresh = outs.filter((o) => !knownOutputs.current.has(o.filename));
+        if (!fresh.length) return;
+        fresh.forEach((o) => knownOutputs.current.add(o.filename));
+        setOutputs((prev) => [...fresh, ...prev.filter((o) => !fresh.some((f) => f.filename === o.filename))]);
+        setPreviewKey(null);
+        notifyDone(fresh.length === 1 ? fresh[0].filename : `${fresh.length} new outputs`);
+      } catch {
+        /* backend unreachable — retry next tick */
+      }
+    }, 15000);
 
     // Worker updates from the Hub — on start and every 10 minutes.
     const refreshHubUpdates = () => {
@@ -229,6 +265,7 @@ export default function App() {
     return () => {
       Object.values(pollers.current).forEach(window.clearInterval);
       window.clearInterval(hubTimer);
+      window.clearInterval(outputsTimer);
     };
   }, [client]);
 
@@ -684,10 +721,12 @@ export default function App() {
         window.clearInterval(pollers.current[jobId]);
         setJobs((prev) => { const { [jobId]: _, ...rest } = prev; return rest; });
         if (st.status === "success") {
-          setOutputs((prev) => [...st.outputs, ...prev]);
+          st.outputs.forEach((o) => knownOutputs.current.add(o.filename));
+          setOutputs((prev) => [...st.outputs.filter((o) => !prev.some((p) => p.filename === o.filename)), ...prev]);
           setPreviewKey(null); // follow the freshest output
           if (st.texts && Object.keys(st.texts).length) setJobTexts(st.texts);
           playDone();
+          notifyDone(st.outputs.map((o) => o.filename).slice(0, 3).join(", ") || "job done");
         } else if (st.status !== "cancelled") {
           setError(st.error || "Esecuzione fallita");
         }
@@ -1052,7 +1091,7 @@ const execute = async () => {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="mx-auto flex max-w-[1440px] items-start gap-6">
             {/* Latest output hero + recent filmstrip — fills the left gutter */}
-            <aside className={appMode === "wildcards" ? "hidden" : "sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]"}>
+            <aside className={appMode === "wildcards" || workflow?.hide_outputs ? "hidden" : "sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]"}>
               <div className="rounded-xl border border-border bg-panel p-3 shadow-[var(--shadow-panel)]">
                 <div className="mb-2 flex items-center justify-between px-1">
                   <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">

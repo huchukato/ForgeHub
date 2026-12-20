@@ -7,6 +7,7 @@
   "outputs": [
     "audio"
   ],
+  "hide_outputs": true,
   "parameters": [
     {
       "key": "text",

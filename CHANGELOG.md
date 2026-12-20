@@ -3,6 +3,20 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.7] — 2026-12-20
+
+### Added
+
+- **Prompt Assist on the Forge worker** — new LLM service "Forge Worker · Heretic Forge Qwen (our VL model)": the Qwen3.5-VL abliterated GGUF already on every worker, reached through the new worker `chat` op. It actually *sees* attached reference images (the text-only presets silently dropped them), never refuses, and costs nothing extra on workers you already pay for. Now the default for new installs
+- **`review_output` MCP tool** — attach a finished job's output to a `chat` op with a QA-reviewer prompt and get a structured verdict `{approved, issues[], revised_prompt}`: closes the generate → review → retry loop for agents
+- **Done notifications** — a macOS Notification (asks permission once, works with muted speakers) plus a dock bounce when a job finishes while the app is unfocused
+- **External job watcher** — outputs produced by jobs submitted outside the app (MCP, API, scripts) are picked up automatically every 15s instead of needing a refresh
+- Per-recipe `hide_outputs` flag — the Audiobook workflow hides the outputs sidebar and lets the reader own the full canvas (the M4B still lands in Outputs/Library)
+
+### Fixed
+
+- Select option tags with a dash inside the brackets (`[Kokoro EN-GB · …]`) were truncated at the dash, showing `[Kokoro EN` — the ` - value` suffix strip now requires spaces around the separator
+
 ## [0.4.6] — 2026-12-20
 
 ### Added

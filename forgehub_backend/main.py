@@ -418,7 +418,7 @@ async def runpod_loras(body: dict[str, Any]):
     if op not in {"lora_list", "lora_repo", "lora_download", "lora_delete",
                   "ckpt_list", "ckpt_repo", "ckpt_download", "ckpt_delete",
                   "dm_list", "dm_download", "dm_delete",
-                  "director_plan", "director_ai"}:
+                  "director_plan", "director_ai", "chat"}:
         raise HTTPException(status_code=400, detail=f"Unsupported op '{op}'")
     payload = {k: v for k, v in body.items() if k not in ("workflow_id", "endpoint_id")}
     if op.startswith("director_") and payload.get("images"):
@@ -435,7 +435,7 @@ async def runpod_loras(body: dict[str, Any]):
         job_id = await client.run(payload)
         # director_ai can cold-load the VLM (first call downloads GBs) — same
         # long timeout as downloads.
-        status = await client.wait_for_completion(job_id, timeout=560 if op.endswith("_download") or op == "director_ai" else 240)
+        status = await client.wait_for_completion(job_id, timeout=560 if op.endswith("_download") or op in ("director_ai", "chat") else 240)
     finally:
         await client.close()
     state = status.get("status")

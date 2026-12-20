@@ -38,6 +38,7 @@ class WorkflowMeta(BaseModel):
     loras: bool = False  # workflow supports the LoRA panel (worker exposes lora_* ops)
     checkpoints: bool = False  # workflow supports the checkpoint picker (worker exposes ckpt_* ops)
     diffusion_models: bool = False  # workflow supports the diffusion-model picker (worker exposes dm_* ops)
+    hide_outputs: bool = False  # recipe UI owns the canvas — outputs sidebar hidden (media still land in Library)
 
 
 class WorkflowListResponse(BaseModel):
