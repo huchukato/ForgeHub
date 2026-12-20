@@ -3,6 +3,16 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.9] — 2026-12-20
+
+### Added
+
+- **Voice clone URL in the Audiobook reader** — the book panel gets the same clone field as the TTS workflow (`clone_url`, qwen3 only): paste a reference-audio URL and it overrides the roster voice, alongside VoiceDesign's `design_instruct`
+
+### Fixed
+
+- **Audiobook reading no longer stalls after 1–2 segments** — two defects in the play chain: `stopReading` paused the audio element but the in-flight `playFile` promise only resolved on `ended`/`error` (dead loop forever), and `stopRef` was shared across runs so a `jumpTo`/restart resurrected the previous loop — two readers then fought over the same audio element. Each run now carries a `runId` (stale loops exit at the first liveness check) and stop resolves the pending `playFile`
+
 ## [0.4.8] — 2026-12-20
 
 ### Added

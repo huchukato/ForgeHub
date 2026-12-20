@@ -69,6 +69,7 @@ export default function ReaderPanel({
   const [language, setLanguage] = useState("it");
   const [speed, setSpeed] = useState(0.9);
   const [designInstruct, setDesignInstruct] = useState("");
+  const [cloneUrl, setCloneUrl] = useState("");
   const [statuses, setStatuses] = useState<Record<number, SegStatus>>({});
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(-1);
@@ -79,6 +80,8 @@ export default function ReaderPanel({
   const [stitching, setStitching] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const stopRef = useRef(true);
+  const runId = useRef(0);
+  const playResolve = useRef<(() => void) | null>(null);
   const doneFiles = useRef(new Map<number, string>());
   const jobs = useRef(new Map<number, Promise<string>>());
   const promptIds = useRef(new Map<number, string>());
@@ -161,6 +164,7 @@ export default function ReaderPanel({
             engine,
             voice,
             design_instruct: engine === "qwen3" ? designInstruct.trim() || undefined : undefined,
+            clone_url: engine === "qwen3" ? cloneUrl.trim() || undefined : undefined,
             language,
             speed,
           });
@@ -195,7 +199,7 @@ export default function ReaderPanel({
       jobs.current.set(i, job);
       return job;
     },
-    [client, voice, engine, language, speed, designInstruct],
+    [client, voice, engine, language, speed, designInstruct, cloneUrl],
   );
 
   const playFile = useCallback(
@@ -203,10 +207,15 @@ export default function ReaderPanel({
       new Promise<void>((resolve) => {
         const audio = audioRef.current;
         if (!audio) return resolve();
+        const done = () => {
+          if (playResolve.current === done) playResolve.current = null;
+          resolve();
+        };
+        playResolve.current = done;
         audio.src = client.abs(url);
-        audio.onended = () => resolve();
-        audio.onerror = () => resolve();
-        audio.play().catch(() => resolve());
+        audio.onended = done;
+        audio.onerror = done;
+        audio.play().catch(done);
       }),
     [client],
   );
@@ -214,10 +223,12 @@ export default function ReaderPanel({
   const startReading = useCallback(
     async (from: number) => {
       if (!book) return;
+      const my = ++runId.current;
+      const alive = () => !stopRef.current && runId.current === my;
       stopRef.current = false;
       setPlaying(true);
       let idx = from;
-      while (!stopRef.current && idx < book.segments.length) {
+      while (alive() && idx < book.segments.length) {
         let filename: string;
         try {
           filename = await ensure(idx, book.segments[idx]);
@@ -225,7 +236,7 @@ export default function ReaderPanel({
           onError(String(e));
           break;
         }
-        if (stopRef.current) break;
+        if (!alive()) break;
         // Look-ahead: start the next segment while this one plays
         if (idx + 1 < book.segments.length) {
           ensure(idx + 1, book.segments[idx + 1]).catch((e) => onError(String(e)));
@@ -234,8 +245,10 @@ export default function ReaderPanel({
         await playFile(filename);
         idx += 1;
       }
-      setPlaying(false);
-      stopRef.current = true;
+      if (runId.current === my) {
+        setPlaying(false);
+        stopRef.current = true;
+      }
     },
     [book, ensure, playFile, onError],
   );
@@ -254,9 +267,12 @@ export default function ReaderPanel({
   );
 
   const stopReading = useCallback((cancel = true) => {
+    runId.current += 1;
     stopRef.current = true;
     setPlaying(false);
     audioRef.current?.pause();
+    playResolve.current?.();
+    playResolve.current = null;
     if (cancel) cancelGenerating();
   }, [cancelGenerating]);
 
@@ -438,16 +454,28 @@ export default function ReaderPanel({
               />
             </label>
             {engine === "qwen3" && (
-              <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
-                Descrivi la voce (opzionale)
-                <input
-                  type="text"
-                  placeholder="es. narratore maschile baritonale, calmo e lento"
-                  className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
-                  value={designInstruct}
-                  onChange={(e) => setDesignInstruct(e.target.value)}
-                />
-              </label>
+              <>
+                <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
+                  Descrivi la voce (opzionale)
+                  <input
+                    type="text"
+                    placeholder="es. narratore maschile baritonale, calmo e lento"
+                    className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                    value={designInstruct}
+                    onChange={(e) => setDesignInstruct(e.target.value)}
+                  />
+                </label>
+                <label className="flex flex-1 min-w-[180px] flex-col gap-1 text-[11px] text-faint">
+                  Voice clone URL (opzionale)
+                  <input
+                    type="text"
+                    placeholder="https://... — reference audio, sovrascrive voice"
+                    className="rounded-lg border border-border bg-panel px-3 py-2 text-[12px] text-text"
+                    value={cloneUrl}
+                    onChange={(e) => setCloneUrl(e.target.value)}
+                  />
+                </label>
+              </>
             )}
             <div className="ml-auto flex gap-2">
               {playing ? (
