@@ -126,6 +126,7 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
       if (out.error) throw new Error(out.error);
       const s = out.suggestion ?? {};
       const notes: string[] = [];
+      let appliedDoc: string | null = null;
       if (typeof s.shots === "string" && s.shots.trim()) {
         let doc = s.shots;
         if (typeof s.look === "string" && s.look.trim()) {
@@ -133,28 +134,65 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
           if (sh.length) doc = writeShotsDoc(sh, { ...r, look: s.look });
         }
         onChange(doc);
+        appliedDoc = doc;
       } else if (Array.isArray(s.shots) && s.shots.length) {
-        onChange(writeShotsDoc(s.shots as NgShot[], typeof s.look === "string" && s.look.trim() ? { look: s.look } : {}));
+        appliedDoc = writeShotsDoc(s.shots as NgShot[], typeof s.look === "string" && s.look.trim() ? { look: s.look } : {});
+        onChange(appliedDoc);
       }
       if (typeof s.soundscape === "string" && s.soundscape) { setValue("9:soundscape", s.soundscape); notes.push("soundscape filled"); }
       if (typeof s.music === "string" && s.music) { setValue("9:music", s.music); notes.push("music filled"); }
       const descs = out.descriptions ?? {};
+      let filledDescs: string[] | undefined;
       if (Object.keys(descs).length && !lines(values["context_descriptions"]).length) {
         const names = lines(values["context_names"]);
-        const ordered = imageFiles.map((_, i) => descs[names[i] ?? `ref${i + 1}`] ?? "");
-        setValue("context_descriptions", ordered.join("\n"));
+        filledDescs = imageFiles.map((_, i) => descs[names[i] ?? `ref${i + 1}`] ?? "");
+        setValue("context_descriptions", filledDescs.join("\n"));
         notes.push("references analyzed");
       }
       if (Array.isArray(s.unknown_mentions) && s.unknown_mentions.length) notes.push(`unknown @mentions: ${(s.unknown_mentions as string[]).join(", ")}`);
       if (Array.isArray(s.unseen_pictures) && s.unseen_pictures.length) notes.push(`unseen pictures: ${(s.unseen_pictures as string[]).join(", ")}`);
       setNotes(notes.length ? notes : ["Plan applied."]);
       setSelected(null);
+      try {
+        await requestPlan({
+          shots: appliedDoc ?? value,
+          descriptions: filledDescs,
+          soundscape: typeof s.soundscape === "string" && s.soundscape ? s.soundscape : undefined,
+          music: typeof s.music === "string" && s.music ? s.music : undefined,
+        });
+      } catch { /* compiled prompts are a nicety — ignore */ }
     } catch (e) {
       onError(String(e));
     } finally {
       setBusy("");
       onDirectorJob?.(jobId, false);
     }
+  };
+
+  const requestPlan = async (p: { shots: string; descriptions?: string[]; soundscape?: string; music?: string }) => {
+    const lines = (v: unknown) => String(v ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean);
+    const out = await client.directorOp<{
+      shots?: { index: number; start_s: number; end_s: number; text: string }[];
+      chunks?: { index: number; start_s: number; end_s: number }[];
+      prompts?: { index: number; prompt: string; mode?: string; source?: string }[];
+      issues?: { code: string; text: string; ref: string }[];
+      error?: string;
+    }>(workflowId!, {
+      op: "director_plan",
+      idea: String(values["9:idea"] ?? ""),
+      shots: p.shots,
+      context_names: lines(values["context_names"]),
+      context_descriptions: p.descriptions ?? lines(values["context_descriptions"]),
+      soundscape: p.soundscape ?? String(values["9:soundscape"] ?? ""),
+      music: p.music ?? String(values["9:music"] ?? ""),
+      project_seconds: secs,
+      width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
+      height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
+    });
+    if (out.error) throw new Error(out.error);
+    setChunks(out.chunks ?? []);
+    setPrompts(out.prompts ?? []);
+    return out;
   };
 
   const previewPlan = async () => {
@@ -164,27 +202,7 @@ export default function ShotsTimeline({ client, workflowId, value, onChange, val
     const jobId = `director-plan-${Date.now()}`;
     onDirectorJob?.(jobId, true);
     try {
-      const out = await client.directorOp<{
-        shots?: { index: number; start_s: number; end_s: number; text: string }[];
-        chunks?: { index: number; start_s: number; end_s: number }[];
-        prompts?: { index: number; prompt: string; mode?: string; source?: string }[];
-        issues?: { code: string; text: string; ref: string }[];
-        error?: string;
-      }>(workflowId, {
-        op: "director_plan",
-        idea: String(values["9:idea"] ?? ""),
-        shots: value,
-        context_names: String(values["context_names"] ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean),
-        context_descriptions: String(values["context_descriptions"] ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean),
-        soundscape: String(values["9:soundscape"] ?? ""),
-        music: String(values["9:music"] ?? ""),
-        project_seconds: secs,
-        width: sizeMatch ? parseInt(sizeMatch[1], 10) : 768,
-        height: sizeMatch ? parseInt(sizeMatch[2], 10) : 1344,
-      });
-      if (out.error) throw new Error(out.error);
-      setChunks(out.chunks ?? []);
-      setPrompts(out.prompts ?? []);
+      const out = await requestPlan({ shots: value });
       const lines: string[] = [];
       if (out.chunks) lines.push(`${out.chunks.length} render part${out.chunks.length === 1 ? "" : "s"}: ${out.chunks.map((c) => `${c.start_s}–${c.end_s}s`).join(", ")}`);
       for (const i of out.issues ?? []) lines.push(`${i.code}${i.ref ? ` (${i.ref})` : ""}: ${i.text}`);
