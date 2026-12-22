@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.10] — 2026-12-22
+
+### Changed
+
+- **Toolchain refresh** — Vite 8 (Rolldown) + @vitejs/plugin-react 6, Electron 44.13.3, electron-builder 26.18, lucide-react 1.95, Tailwind 4.3.5 and assorted patch updates; clears the open Vite 5 advisories
+
 ## [0.4.9] — 2026-12-20
 
 ### Added
