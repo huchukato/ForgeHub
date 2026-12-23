@@ -9,6 +9,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - Running cost in the jobs bar — live `~$` while generating, and the bar lingers ~5s on completion showing the final job cost
 - Image editor (inpaint/outpaint) JobCard uses the same real progress when the worker supports it, with the ~3 min estimate as fallback
 - MMH3 workflows: `ref_image_size` selectable (match fast / max fidelity), default `match`
+- Image editor: resize image dialog (click the WxH indicator in the top bar) — aspect-locked W/H, long-side presets (768/1024/1536/2048)
 
 ## [0.5.0] — 2026-12-23
 

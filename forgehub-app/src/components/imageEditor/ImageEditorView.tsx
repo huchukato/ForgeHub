@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  FolderOpen, Redo2, Save, Undo2, ZoomIn, ZoomOut, Maximize, FilePlus2, Loader2, Images, X,
+  FolderOpen, Redo2, Save, Undo2, ZoomIn, ZoomOut, Maximize, FilePlus2, Loader2, Images, X, Link2, Unlink2,
 } from "lucide-react";
 import type { OutputFile } from "../../api";
 import ModeSwitcher, { type AppMode } from "../ModeSwitcher";
@@ -78,6 +78,7 @@ export default function ImageEditorView({ mode, onModeChange, seed, onSeedConsum
   const [saving, setSaving] = useState(false);
   const [seedDone, setSeedDone] = useState<OutputFile | null>(null);
   const [browse, setBrowse] = useState<"loading" | OutputFile[] | null>(null);
+  const [resizeDlg, setResizeDlg] = useState<{ w: number; h: number; lock: boolean } | null>(null);
 
   const openBrowse = () => {
     setBrowse("loading");
@@ -362,9 +363,13 @@ export default function ImageEditorView({ mode, onModeChange, seed, onSeedConsum
         </div>
         <div className="flex items-center gap-2 text-[11px] text-muted">
           {doc && (
-            <span className="font-mono text-[10px] text-faint">
+            <button
+              onClick={() => setResizeDlg({ w: doc.w, h: doc.h, lock: true })}
+              title={t.ieResizeImage}
+              className="rounded px-1 font-mono text-[10px] text-faint hover:bg-panel-hover hover:text-text"
+            >
               {doc.w}×{doc.h}
-            </span>
+            </button>
           )}
           {fileName && <span className="max-w-40 truncate">{fileName}</span>}
         </div>
@@ -466,6 +471,78 @@ export default function ImageEditorView({ mode, onModeChange, seed, onSeedConsum
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {resizeDlg && doc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setResizeDlg(null)}>
+          <div className="w-72 rounded-xl border border-border bg-panel p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium">{t.ieResizeImage}</span>
+              <button onClick={() => setResizeDlg(null)} className="text-muted hover:text-text"><X size={15} /></button>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="flex flex-1 items-center gap-1.5">
+                <span className="text-[9px] uppercase tracking-wide text-faint">W</span>
+                <input
+                  type="number" min={1} max={MAX_CANVAS} value={resizeDlg.w}
+                  onChange={(e) => {
+                    const w = Math.max(1, Math.round(Number(e.target.value) || 1));
+                    setResizeDlg((r) => r && { ...r, w, h: r.lock ? Math.max(1, Math.round(w / (doc.w / doc.h))) : r.h });
+                  }}
+                  className="w-full rounded-lg border border-border bg-bg px-2 py-1 font-mono text-[11px] text-text outline-none focus:border-accent"
+                />
+              </label>
+              <button
+                onClick={() => setResizeDlg((r) => r && { ...r, lock: !r.lock })}
+                title={t.ieAspectLock}
+                className={`rounded-lg border p-1.5 ${resizeDlg.lock ? "border-accent text-accent" : "border-border text-faint hover:text-muted"}`}
+              >
+                {resizeDlg.lock ? <Link2 size={12} /> : <Unlink2 size={12} />}
+              </button>
+              <label className="flex flex-1 items-center gap-1.5">
+                <span className="text-[9px] uppercase tracking-wide text-faint">H</span>
+                <input
+                  type="number" min={1} max={MAX_CANVAS} value={resizeDlg.h}
+                  onChange={(e) => {
+                    const h = Math.max(1, Math.round(Number(e.target.value) || 1));
+                    setResizeDlg((r) => r && { ...r, h, w: r.lock ? Math.max(1, Math.round(h * (doc.w / doc.h))) : r.w });
+                  }}
+                  className="w-full rounded-lg border border-border bg-bg px-2 py-1 font-mono text-[11px] text-text outline-none focus:border-accent"
+                />
+              </label>
+            </div>
+            <div className="mt-2 flex items-center gap-1">
+              <span className="text-[9px] uppercase tracking-wide text-faint">{t.ieLongSide}</span>
+              {[768, 1024, 1536, 2048].map((px) => (
+                <button
+                  key={px}
+                  onClick={() => {
+                    const s = px / Math.max(doc.w, doc.h);
+                    setResizeDlg((r) => r && { ...r, w: Math.round(doc.w * s), h: Math.round(doc.h * s) });
+                  }}
+                  className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted hover:border-accent hover:text-text"
+                >
+                  {px}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex justify-end gap-2">
+              <button
+                onClick={() => setResizeDlg(null)}
+                className="rounded-lg border border-border px-3 py-1 text-[11px] text-muted hover:bg-panel-hover hover:text-text"
+              >
+                {t.cancel}
+              </button>
+              <button
+                onClick={() => { if (editor.resizeImage(resizeDlg.w, resizeDlg.h)) setResizeDlg(null); }}
+                disabled={resizeDlg.w === doc.w && resizeDlg.h === doc.h}
+                className="rounded-lg bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
+              >
+                {t.ieResizeApply}
+              </button>
+            </div>
           </div>
         </div>
       )}

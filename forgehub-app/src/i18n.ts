@@ -320,6 +320,10 @@ export interface Translations {
   ieFxPreset: string;
   ieFxAmount: string;
   ieCropApply: string;
+  ieResizeImage: string;
+  ieResizeApply: string;
+  ieAspectLock: string;
+  ieLongSide: string;
   ieFont: string;
   ieSize: string;
   ieHardness: string;
@@ -849,6 +853,10 @@ export const translations: Record<Language, Translations> = {
     ieFxPreset: "Preset…",
     ieFxAmount: "Amount",
     ieCropApply: "Apply crop",
+    ieResizeImage: "Resize image",
+    ieResizeApply: "Resize",
+    ieAspectLock: "Lock aspect ratio",
+    ieLongSide: "Long side",
     ieFont: "Font",
     ieSize: "Size",
     ieHardness: "Hardness",
@@ -1374,6 +1382,10 @@ export const translations: Record<Language, Translations> = {
     ieFxPreset: "Preset…",
     ieFxAmount: "Intensità",
     ieCropApply: "Applica ritaglio",
+    ieResizeImage: "Ridimensiona immagine",
+    ieResizeApply: "Ridimensiona",
+    ieAspectLock: "Mantieni proporzioni",
+    ieLongSide: "Lato lungo",
     ieFont: "Carattere",
     ieSize: "Dimensione",
     ieHardness: "Durezza",
@@ -1899,6 +1911,10 @@ export const translations: Record<Language, Translations> = {
     ieFxPreset: "Preset…",
     ieFxAmount: "Intensidad",
     ieCropApply: "Aplicar recorte",
+    ieResizeImage: "Redimensionar imagen",
+    ieResizeApply: "Redimensionar",
+    ieAspectLock: "Bloquear proporción",
+    ieLongSide: "Lado largo",
     ieFont: "Fuente",
     ieSize: "Tamaño",
     ieHardness: "Dureza",

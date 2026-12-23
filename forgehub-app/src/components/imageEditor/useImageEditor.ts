@@ -1276,6 +1276,36 @@ export function useImageEditor() {
     [bump, syncHistoryFlags],
   );
 
+  const resizeImage = useCallback(
+    (nw: number, nh: number): boolean => {
+      const d = docRef.current;
+      if (!d) return false;
+      nw = Math.round(nw); nh = Math.round(nh);
+      if (nw < 1 || nh < 1 || nw > MAX_CANVAS || nh > MAX_CANVAS) return false;
+      const sx = nw / d.w, sy = nh / d.h, fs = (sx + sy) / 2;
+      const resized = layersRef.current.map((layer) => {
+        const c = makeLayerCanvas(nw, nh);
+        c.getContext("2d")?.drawImage(layer.canvas, 0, 0, nw, nh);
+        const nl: Layer = { ...layer, canvas: c, fxSrc: undefined, fxKey: undefined };
+        if (nl.text) nl.text = { ...nl.text, x: nl.text.x * sx, y: nl.text.y * sy, size: Math.max(1, Math.round(nl.text.size * fs)) };
+        return nl;
+      });
+      layersRef.current = resized;
+      setLayers(resized);
+      setDoc({ w: nw, h: nh });
+      tempRef.current = null;
+      selMaskRef.current = null;
+      setCropRect(null);
+      setSelection(null);
+      undoStack.current = [];
+      redoStack.current = [];
+      syncHistoryFlags();
+      bump();
+      return true;
+    },
+    [bump, syncHistoryFlags],
+  );
+
   const layerBlob = useCallback(
     (id: string): Promise<Blob | null> => {
       const layer = layersRef.current.find((l) => l.id === id);
@@ -1299,7 +1329,7 @@ export function useImageEditor() {
     transformBox, startTransform, moveTransform, applyTransform,
     replaceLayerFromBlob, layerBlob, hasContent: layers.length > 0,
     selection, setSelection, layerRenderCanvas, setLayerFx, setLayerFxAmt, applyFxPreset,
-    insertImageLayer, resizeCanvas, selPreview, selPath, selMask: selMaskRef, selMaskRev: maskRev,
+    insertImageLayer, resizeCanvas, resizeImage, selPreview, selPath, selMask: selMaskRef, selMaskRev: maskRev,
   };
 }
 
