@@ -9,7 +9,7 @@ import { useImageEditor } from "./useImageEditor";
 import CanvasStage from "./CanvasStage";
 import ToolsPanel, { OptionsBar } from "./ToolsPanel";
 import LayersPanel from "./LayersPanel";
-import JobCard from "../JobCard";
+import JobCard, { JobProgress } from "../JobCard";
 import { MAX_CANVAS } from "./types";
 
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
   onSeedConsumed: () => void;
   onSave: (blob: Blob, name: string) => Promise<void>;
   onRemoveBg: (blob: Blob, model: string) => Promise<Blob>;
-  onGenerate?: (blob: Blob, prompt: string, size: string, auto?: boolean, onState?: (remote: string) => void) => Promise<Blob>;
+  onGenerate?: (blob: Blob, prompt: string, size: string, auto?: boolean, onState?: (remote: string, progress?: JobProgress | null) => void) => Promise<Blob>;
   onListOutputs: () => Promise<OutputFile[]>;
   onOutputsChanged: () => void;
   onNotify: (msg: string) => void;
@@ -199,14 +199,14 @@ export default function ImageEditorView({ mode, onModeChange, seed, onSeedConsum
   };
 
   const [genBusy, setGenBusy] = useState(false);
-  const [genJob, setGenJob] = useState<{ remote: string; startedAt: number } | null>(null);
+  const [genJob, setGenJob] = useState<{ remote: string; startedAt: number; progress?: JobProgress | null } | null>(null);
   const [, setGenTick] = useState(0);
   useEffect(() => {
     if (!genJob) return;
     const i = window.setInterval(() => setGenTick((x) => x + 1), 1000);
     return () => window.clearInterval(i);
   }, [genJob]);
-  const genState = (remote: string) => setGenJob((j) => (j ? { ...j, remote } : j));
+  const genState = (remote: string, progress?: JobProgress | null) => setGenJob((j) => (j ? { ...j, remote, progress } : j));
   const genStart = () => setGenJob({ remote: "IN_QUEUE", startedAt: Date.now() });
 
   const canvasToBlob = (c: HTMLCanvasElement): Promise<Blob> =>
@@ -423,7 +423,7 @@ export default function ImageEditorView({ mode, onModeChange, seed, onSeedConsum
           )}
           {genJob && (
             <div className="absolute left-1/2 top-4 z-10 w-72 -translate-x-1/2">
-              <JobCard remoteState={genJob.remote} elapsedS={Math.floor((Date.now() - genJob.startedAt) / 1000)} />
+              <JobCard remoteState={genJob.remote} elapsedS={Math.floor((Date.now() - genJob.startedAt) / 1000)} progress={genJob.progress} />
             </div>
           )}
           {busy && hasDoc && (

@@ -16,6 +16,7 @@ import type { AppMode } from "./components/ModeSwitcher";
 import WildcardManagerModal from "./components/wildcards/WildcardManagerModal";
 import VideoEditorView from "./components/editor/VideoEditorView";
 import ImageEditorView from "./components/imageEditor/ImageEditorView";
+import { stageLabel } from "./components/JobCard";
 import RestoreProjectConfirmModal from "./components/editor/RestoreProjectConfirmModal";
 import { isAudioFile } from "./components/OutputThumb";
 import {
@@ -76,7 +77,7 @@ export default function App() {
     try { localStorage.setItem("fh_wildcard_pins", JSON.stringify(pins)); } catch { /* quota */ }
   }, [pins]);
 
-  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number }>>({});
+  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; progress?: { pct: number; stage?: string } | null; cost?: number | null }>>({});
   const pollers = useRef<Record<string, number>>({});
   const batchRef = useRef<{ remaining: number; maxInFlight: number; params: Record<string, unknown>; images: string[]; video?: string } | null>(null);
   const inFlightRef = useRef(0);
@@ -767,13 +768,18 @@ export default function App() {
         const st = await client.getExecutionStatus(jobId);
         if (st.status === "running") {
           setJobs((prev) =>
-            prev[jobId] ? { ...prev, [jobId]: { ...prev[jobId], state: st.remote_status ?? "RUNNING" } } : prev,
+            prev[jobId] ? { ...prev, [jobId]: { ...prev[jobId], state: st.remote_status ?? "RUNNING", progress: st.progress, cost: st.cost_usd } } : prev,
           );
           return;
         }
         window.clearInterval(pollers.current[jobId]);
-        setJobs((prev) => { const { [jobId]: _, ...rest } = prev; return rest; });
         if (st.status === "success") {
+          setJobs((prev) =>
+            prev[jobId] ? { ...prev, [jobId]: { ...prev[jobId], state: "DONE", cost: st.cost_usd ?? prev[jobId].cost, progress: { pct: 100 } } } : prev,
+          );
+          window.setTimeout(() => {
+            setJobs((prev) => { const { [jobId]: _, ...rest } = prev; return rest; });
+          }, 5000);
           st.outputs.forEach((o) => knownOutputs.current.add(o.filename));
           setOutputs((prev) => [...st.outputs.filter((o) => !prev.some((p) => p.filename === o.filename)), ...prev]);
           setOutputsTotal((n) => n + st.outputs.length);
@@ -781,8 +787,11 @@ export default function App() {
           setPreviewKey(null); // follow the freshest output
           if (st.texts && Object.keys(st.texts).length) setJobTexts(st.texts);
           notifyDone(st.outputs.map((o) => o.filename).slice(0, 3).join(", ") || "job done");
-        } else if (st.status !== "cancelled") {
-          setError(st.error || "Esecuzione fallita");
+        } else {
+          setJobs((prev) => { const { [jobId]: _, ...rest } = prev; return rest; });
+          if (st.status !== "cancelled") {
+            setError(st.error || "Esecuzione fallita");
+          }
         }
         onDone?.();
       } catch (e) {
@@ -901,7 +910,7 @@ const execute = async () => {
             for (;;) {
               await new Promise((r) => setTimeout(r, 2000));
               const st = await client.getExecutionStatus(prompt_id);
-              if (st.status === "running") onState?.(st.remote_status ?? "RUNNING");
+              if (st.status === "running") onState?.(st.remote_status ?? "RUNNING", st.progress);
               if (st.status === "success") {
                 const img = (st.outputs ?? []).find((o) => o.media_type === "image" || /\.(png|jpe?g|webp)$/i.test(o.filename)) ?? st.outputs?.[0];
                 if (!img?.url) throw new Error("no output image");
@@ -1116,7 +1125,17 @@ const execute = async () => {
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" style={{ animation: "fh-pulse 1.6s ease-in-out infinite" }} />
                 {Object.keys(jobs).length} job{Object.keys(jobs).length > 1 ? "s" : ""} —{" "}
-                {Object.values(jobs).some((j) => j.state === "IN_PROGRESS") ? t.jobsGenerating : t.jobsQueued}
+                {Object.values(jobs).some((j) => j.state === "DONE") ? t.jobsDone : Object.values(jobs).some((j) => j.state === "IN_PROGRESS") ? t.jobsGenerating : t.jobsQueued}
+                {(() => {
+                  const vals = Object.values(jobs);
+                  const done = vals.some((j) => j.state === "DONE");
+                  const live = vals.map((j) => j.progress).find((x) => x?.pct != null);
+                  const cost = vals.map((j) => j.cost).find((c) => c != null);
+                  const parts: string[] = [];
+                  if (live && !done) parts.push(`${stageLabel(live.stage)} ${live.pct}%`);
+                  if (cost != null) parts.push(`${done ? "" : "~"}$${cost.toFixed(3)}`);
+                  return parts.length ? ` · ${parts.join(" · ")}` : "";
+                })()}
               </span>
               <span className="flex items-center gap-2">
                 <span className="tabular-nums">
@@ -1133,12 +1152,16 @@ const execute = async () => {
               </span>
             </div>
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
-              <div className="relative h-full w-full">
-                <div
-                  className="absolute h-full w-1/3 rounded-full bg-gradient-to-r from-accent to-magenta"
-                  style={{ animation: "fh-shimmer 1.8s ease-in-out infinite" }}
-                />
-              </div>
+              {(() => { const p = Object.values(jobs).map((j) => j.progress).find((x) => x?.pct != null); return p ? (
+                <div className="h-full rounded-full bg-gradient-to-r from-accent to-magenta transition-[width] duration-500" style={{ width: `${Math.min(100, p.pct)}%` }} />
+              ) : (
+                <div className="relative h-full w-full">
+                  <div
+                    className="absolute h-full w-1/3 rounded-full bg-gradient-to-r from-accent to-magenta"
+                    style={{ animation: "fh-shimmer 1.8s ease-in-out infinite" }}
+                  />
+                </div>
+              ); })()}
             </div>
           </div>
         )}

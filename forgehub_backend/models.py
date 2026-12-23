@@ -120,6 +120,7 @@ class ExecutionStatus(BaseModel):
     remote_status: str | None = None
     elapsed_ms: int | None = None
     cost_usd: float | None = None
+    progress: dict | None = None  # live worker progress: {pct, stage, step, of, done, total}
 
 
 class BookSegment(BaseModel):

@@ -210,12 +210,14 @@ class RunPodServerlessBackend:
         if state in ("IN_QUEUE", "IN_PROGRESS"):
             # delayTime goes negative on warm workers (a job that skips the queue), and would eat the execution time.
             elapsed = max(int(result.get("delayTime") or 0), 0) + int(result.get("executionTime") or 0)
+            out = result.get("output")
             return ExecutionStatus(
                 prompt_id=job_id,
                 status="running",
                 remote_status=state,
                 elapsed_ms=elapsed,
                 cost_usd=self._cost(job_id, elapsed),
+                progress=out if isinstance(out, dict) and "pct" in out else None,
             )
         if state == "CANCELLED":
             return ExecutionStatus(prompt_id=job_id, status="cancelled")

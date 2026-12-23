@@ -291,6 +291,7 @@ export interface ExecutionStatus {
   remote_status?: string;
   elapsed_ms?: number;
   cost_usd?: number | null;
+  progress?: { pct: number; stage?: string; step?: number; of?: number; done?: number; total?: number } | null;
 }
 
 export class ForgeHubClient {

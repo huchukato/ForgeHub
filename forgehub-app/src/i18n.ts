@@ -39,6 +39,7 @@ export interface Translations {
   library: string;
   jobsGenerating: string;
   jobsQueued: string;
+  jobsDone: string;
   batchRepeat: string;
   batchConfirm: string;
   batchTitle: string;
@@ -648,6 +649,7 @@ export const translations: Record<Language, Translations> = {
     library: "Library",
     jobsGenerating: "generating",
     jobsQueued: "queued / cold start",
+    jobsDone: "done",
     batchRepeat: "Repeat count (1-500)",
     batchConfirm: "Submit {0} jobs?",
     batchTitle: "Batch execution",
@@ -1172,6 +1174,7 @@ export const translations: Record<Language, Translations> = {
     library: "Libreria",
     jobsGenerating: "in generazione",
     jobsQueued: "in coda / cold start",
+    jobsDone: "completato",
     batchRepeat: "Ripetizioni (1-500)",
     batchConfirm: "Inviare {0} job?",
     batchTitle: "Esecuzione batch",
@@ -1696,6 +1699,7 @@ export const translations: Record<Language, Translations> = {
     library: "Biblioteca",
     jobsGenerating: "generando",
     jobsQueued: "en cola / cold start",
+    jobsDone: "completado",
     batchRepeat: "Repeticiones (1-500)",
     batchConfirm: "¿Enviar {0} trabajos?",
     batchTitle: "Ejecución por lotes",
