@@ -62,8 +62,8 @@
   "92:132": {
     "inputs": {
       "steps": 30,
-      "cfg": 4.5,
-      "sampler_name": "euler_ancestral",
+      "cfg": 5,
+      "sampler_name": "euler_smea_dy",
       "scheduler": "karras",
       "denoise": 1,
       "image_output": "Hide",
@@ -110,13 +110,13 @@
   },
   "92:135": {
     "inputs": {
-      "guide_size": 512,
+      "guide_size": 768,
       "guide_size_for": true,
-      "max_size": 768,
+      "max_size": 1024,
       "seed": 125386391505338,
       "steps": 20,
       "cfg": 7,
-      "sampler_name": "euler",
+      "sampler_name": "dpmpp_2m",
       "scheduler": "simple",
       "denoise": 0.35,
       "feather": 5,
@@ -164,7 +164,7 @@
       "rescale_after_model": true,
       "rescale_method": "lanczos",
       "rescale": "by percentage",
-      "percent": 50,
+      "percent": 37,
       "width": 1024,
       "height": 1024,
       "longer_side": 1024,
@@ -184,10 +184,10 @@
   },
   "92:153": {
     "inputs": {
-      "steps": 12,
+      "steps": 16,
       "cfg": 6,
-      "sampler_name": "euler",
-      "scheduler": "simple",
+      "sampler_name": "euler_ancestral",
+      "scheduler": "karras",
       "denoise": 0.4,
       "image_output": "Hide",
       "link_id": 0,

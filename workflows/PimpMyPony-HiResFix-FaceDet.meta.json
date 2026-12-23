@@ -69,20 +69,23 @@
       "label": "CFG",
       "type": "float",
       "target": "node",
-      "default": 6
+      "default": 5
     },
     {
       "key": "92:132:sampler_name",
       "label": "Sampler",
       "type": "select",
       "target": "node",
-      "default": "euler_ancestral",
+      "default": "euler_smea_dy",
       "options": [
         "dpmpp_2m_sde",
         "dpmpp_2m",
         "dpmpp_3m_sde",
         "euler",
-        "euler_ancestral"
+        "euler_ancestral",
+        "euler_dy",
+        "euler_smea_dy",
+        "sample_Kohaku_LoNyu_Yog"
       ]
     },
     {
@@ -101,7 +104,7 @@
     },
     {
       "key": "enable_hires",
-      "label": "Hires fix (4x → lanczos 50% + refine)",
+      "label": "Hires fix (4x → lanczos 37% + refine)",
       "type": "select",
       "target": "job",
       "default": "on",
