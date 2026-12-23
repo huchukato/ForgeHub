@@ -249,7 +249,13 @@ class RunPodServerlessBackend:
                 else {"filename": "output.png", "b64": v}
                 for v in results
             ]
-        texts = {k: str(v) for k, v in (job_out.get("texts") or {}).items()}
+        texts: dict[str, str] = {}
+        raw_texts = [(k, str(v).strip()) for k, v in (job_out.get("texts") or {}).items() if str(v).strip()]
+        for k, sv in raw_texts:
+            if any(sv != other and sv in other for _, other in raw_texts):
+                continue
+            if sv not in {t for t in texts.values()}:
+                texts[k] = sv
         job_meta = self._job_meta.pop(job_id, {}) or {}
         meta = {
             "app": "forgehub",
@@ -305,8 +311,9 @@ class RunPodServerlessBackend:
             )
         for saved in saved_paths:
             expanded = (read_output_meta(saved) or {}).get("prompt_expanded")
-            if isinstance(expanded, str) and expanded.strip():
-                texts.setdefault("Expanded prompt", expanded)
+            if isinstance(expanded, str) and expanded.strip() \
+                    and not any(expanded.strip() in t or t in expanded.strip() for t in texts.values()):
+                texts["Expanded prompt"] = expanded
                 break
         return ExecutionStatus(
                 prompt_id=job_id, status="success", outputs=outputs, texts=texts, cost_usd=cost)

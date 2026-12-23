@@ -3,6 +3,17 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.4.11] — 2026-12-23
+
+### Changed
+
+- **Job progress bar shows elapsed time only** — the live ~$ estimate never ticked while the job ran; final cost is still embedded in each output's metadata and shown in the media lightbox
+
+### Fixed
+
+- **Duplicate expanded-prompt cards in job results** — ShowText cards whose text is identical to, or contained in, another card are dropped (the fuller version wins), and the backend no longer adds an "Expanded prompt" card that duplicates one already returned by the workflow
+- **LTX 2.5 I2VA-T2VA workflow** — stale scene-specific negative replaced with the generic quality negative (same fix as FL2VA / Loop-ABCBA)
+
 ## [0.4.10] — 2026-12-22
 
 ### Changed

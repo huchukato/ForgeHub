@@ -75,7 +75,7 @@ export default function App() {
     try { localStorage.setItem("fh_wildcard_pins", JSON.stringify(pins)); } catch { /* quota */ }
   }, [pins]);
 
-  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; cost?: number | null }>>({});
+  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number }>>({});
   const pollers = useRef<Record<string, number>>({});
   const batchRef = useRef<{ remaining: number; maxInFlight: number; params: Record<string, unknown>; images: string[]; video?: string } | null>(null);
   const inFlightRef = useRef(0);
@@ -697,7 +697,7 @@ export default function App() {
         const st = await client.getExecutionStatus(jobId);
         if (st.status === "running") {
           setJobs((prev) =>
-            prev[jobId] ? { ...prev, [jobId]: { ...prev[jobId], state: st.remote_status ?? "RUNNING", cost: st.cost_usd ?? prev[jobId].cost } } : prev,
+            prev[jobId] ? { ...prev, [jobId]: { ...prev[jobId], state: st.remote_status ?? "RUNNING" } } : prev,
           );
           return;
         }
@@ -1046,7 +1046,6 @@ const execute = async () => {
               <span className="flex items-center gap-2">
                 <span className="tabular-nums">
                   {fmtElapsed(Math.max(...Object.values(jobs).map((j) => Math.floor((now - j.startedAt) / 1000))))}
-                  {(() => { const c = Math.max(...Object.values(jobs).map((j) => j.cost ?? 0)); return c > 0 ? ` · ~$${c.toFixed(3)}` : ""; })()}
                 </span>
                 <button
                   onClick={stopJobs}
