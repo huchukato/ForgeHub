@@ -356,7 +356,7 @@
         "105:107",
         1
       ],
-      "ref_image_size": "max",
+      "ref_image_size": "match",
       "clip": [
         "105:13",
         0

@@ -103,6 +103,17 @@
         "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
         "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
       ]
+    },
+    {
+      "key": "14:ref_image_size",
+      "label": "Reference image size (match fast / max fidelity)",
+      "type": "select",
+      "target": "node",
+      "default": "match",
+      "options": [
+        "match",
+        "max"
+      ]
     }
   ],
   "endpoint_name": "MiniMax H3",

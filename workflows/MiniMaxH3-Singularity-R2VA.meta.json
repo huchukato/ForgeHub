@@ -198,6 +198,17 @@
       "parent": "upscale"
     },
     {
+      "key": "105:224:ref_image_size",
+      "label": "Reference image size (match fast / max fidelity)",
+      "type": "select",
+      "target": "node",
+      "default": "match",
+      "options": [
+        "match",
+        "max"
+      ]
+    },
+    {
       "key": "126:format",
       "label": "Video format",
       "type": "select",

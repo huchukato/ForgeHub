@@ -91,7 +91,7 @@
       "turbo_lora_fl2va": "none",
       "turbo_lora_ref2va": "none",
       "resize_method": "crop",
-      "ref_image_size": "max",
+      "ref_image_size": "match",
       "prompt_override": "",
       "resume": true,
       "resume_delete_done": true,

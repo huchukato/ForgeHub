@@ -206,6 +206,17 @@
         "beta57",
         "ddim_uniform"
       ]
+    },
+    {
+      "key": "9:ref_image_size",
+      "label": "Reference image size (match fast / max fidelity)",
+      "type": "select",
+      "target": "node",
+      "default": "match",
+      "options": [
+        "match",
+        "max"
+      ]
     }
   ],
   "endpoint_name": "MiniMax H3",
