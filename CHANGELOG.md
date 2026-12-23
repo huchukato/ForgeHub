@@ -3,6 +3,13 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.1] — 2026-12-23
+
+- Live execution progress — workers open a ComfyUI `/ws` channel per job and forward node/step progress; the jobs bar now shows a real percent plus the running stage (sampling, upscale, interpolation, encode) instead of a shimmer
+- Running cost in the jobs bar — live `~$` while generating, and the bar lingers ~5s on completion showing the final job cost
+- Image editor (inpaint/outpaint) JobCard uses the same real progress when the worker supports it, with the ~3 min estimate as fallback
+- MMH3 workflows: `ref_image_size` selectable (match fast / max fidelity), default `match`
+
 ## [0.5.0] — 2026-12-23
 
 ### Added
