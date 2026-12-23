@@ -32,6 +32,7 @@ from forgehub_backend.files import (
     read_output_file,
     save_uploaded_b64,
     save_uploaded_image,
+    thumb_url,
     thumbnail_path,
 )
 from forgehub_backend.models import (
@@ -911,35 +912,77 @@ async def cancel_execution(prompt_id: str):
     return {"ok": True}
 
 
+_VIDEO_EXTS = (".mp4", ".webm", ".mov")
+_AUDIO_EXTS = (".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac")
+
+
+def _output_kind(name: str) -> str:
+    lower = name.lower()
+    if lower.endswith(_VIDEO_EXTS):
+        return "video"
+    if lower.endswith(_AUDIO_EXTS):
+        return "audio"
+    return "image"
+
+
 @app.get("/outputs")
-async def list_outputs():
+async def list_outputs(
+    limit: int = 200,
+    offset: int = 0,
+    kind: str | None = None,
+):
+    limit = max(1, min(int(limit), SETTINGS.max_outputs_limit))
+    offset = max(0, int(offset))
+    kind_norm = (kind or "").strip().lower()
+    if kind_norm in ("", "all"):
+        kind_norm = ""
+
     base = SETTINGS.storage_dir / "outputs"
     if not base.is_dir():
-        return {"outputs": []}
-    items = []
-    for p in sorted(base.rglob("*"), key=lambda x: x.stat().st_mtime, reverse=True):
+        return {"outputs": [], "total": 0, "limit": limit, "offset": offset, "has_more": False}
+
+    candidates: list[tuple[Path, Any]] = []
+    for p in base.rglob("*"):
         if not p.is_file() or p.name.startswith(".") or is_sidecar_filename(p.name):
             continue
+        if kind_norm and _output_kind(p.name) != kind_norm:
+            continue
+        try:
+            candidates.append((p, p.stat()))
+        except OSError:
+            continue
+
+    candidates.sort(key=lambda pair: pair[1].st_mtime, reverse=True)
+    total = len(candidates)
+    page = candidates[offset : offset + limit]
+
+    items = []
+    for p, stat in page:
         rel = p.relative_to(base)
-        is_vid = p.suffix.lower() in (".mp4", ".webm", ".mov")
+        sub = rel.parent.as_posix() if str(rel.parent) != "." else ""
+        qs = f"?subfolder={quote(sub)}" if sub else ""
+        is_vid = p.suffix.lower() in _VIDEO_EXTS
         item = {
             "filename": p.name,
-            "subfolder": str(rel.parent) if str(rel.parent) != "." else "",
+            "subfolder": sub,
             "type": "output",
-            "url": f"/outputs/{quote(p.name)}" + (f"?subfolder={rel.parent}" if str(rel.parent) != "." else ""),
+            "url": f"/outputs/{quote(p.name)}{qs}",
             "path": str(p),
-            "size": p.stat().st_size,
-            "mtime": p.stat().st_mtime,
+            "size": stat.st_size,
+            "mtime": stat.st_mtime,
             "has_editor_project": is_vid and find_project_path_for(p) is not None,
         }
-        if p.suffix.lower() in (".mp4", ".webm", ".mov", ".png", ".jpg", ".jpeg", ".webp", ".gif"):
-            item["thumb"] = f"/outputs/{quote(p.name)}/thumb" + (
-                f"?subfolder={rel.parent}" if str(rel.parent) != "." else ""
-            )
+        t_url = thumb_url(p.name, sub)
+        if t_url:
+            item["thumb"] = t_url
         items.append(item)
-        if len(items) >= 200:
-            break
-    return {"outputs": items}
+    return {
+        "outputs": items,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": (offset + len(items)) < total,
+    }
 
 
 @app.post("/outputs/zip")
@@ -1138,7 +1181,7 @@ async def segment_proxy(filename: str):
 @app.get("/outputs/{filename}/thumb")
 async def output_thumb(filename: str, subfolder: str = ""):
     try:
-        thumb = thumbnail_path(filename, subfolder)
+        thumb = await asyncio.to_thread(thumbnail_path, filename, subfolder)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Output not found")
     if thumb is None:

@@ -27,6 +27,9 @@ export interface Translations {
   // App chrome
   execute: string;
   outputsTitle: string;
+  hideOutputs: string;
+  showOutputs: string;
+  outputsHiddenNotice: string;
   filter_all: string;
   filter_image: string;
   filter_video: string;
@@ -363,6 +366,14 @@ export interface Translations {
   setCurrentFrame: string;
   setLastFrame: string;
   useAsRef: string;
+  galleryModeLabel: string;
+  galleryModeContinuous: string;
+  galleryModePaged: string;
+  galleryPageSize: string;
+  loadMore: string;
+  pageOf: string;
+  prevPage: string;
+  nextPage: string;
 
   // Settings
   runpodServerless: string;
@@ -625,6 +636,9 @@ export const translations: Record<Language, Translations> = {
 
     execute: "Execute",
     outputsTitle: "Outputs",
+    hideOutputs: "Hide outputs",
+    showOutputs: "Show outputs",
+    outputsHiddenNotice: "Output media hidden",
     filter_all: "All",
     filter_image: "Images",
     filter_video: "Videos",
@@ -880,6 +894,14 @@ export const translations: Record<Language, Translations> = {
     setCurrentFrame: "Set current frame",
     setLastFrame: "Set last frame as reference",
     useAsRef: "Use as reference",
+    galleryModeLabel: "Outputs gallery",
+    galleryModeContinuous: "Continuous list",
+    galleryModePaged: "Paged",
+    galleryPageSize: "Items per page",
+    loadMore: "Load more ({0} remaining)",
+    pageOf: "Page {0} / {1}",
+    prevPage: "Prev",
+    nextPage: "Next",
 
     runpodServerless: "RunPod Serverless",
     apiKey: "API Key",
@@ -1138,6 +1160,9 @@ export const translations: Record<Language, Translations> = {
 
     execute: "Genera",
     outputsTitle: "Output",
+    hideOutputs: "Nascondi output",
+    showOutputs: "Mostra output",
+    outputsHiddenNotice: "Media output nascosti",
     filter_all: "Tutti",
     filter_image: "Immagini",
     filter_video: "Video",
@@ -1393,6 +1418,14 @@ export const translations: Record<Language, Translations> = {
     setCurrentFrame: "Usa frame corrente",
     setLastFrame: "Usa ultimo frame come riferimento",
     useAsRef: "Usa come riferimento",
+    galleryModeLabel: "Galleria output",
+    galleryModeContinuous: "Lista continua",
+    galleryModePaged: "Paginata",
+    galleryPageSize: "Elementi per pagina",
+    loadMore: "Carica altri ({0} rimanenti)",
+    pageOf: "Pagina {0} / {1}",
+    prevPage: "Prec",
+    nextPage: "Succ",
 
     runpodServerless: "RunPod Serverless",
     apiKey: "API Key",
@@ -1651,6 +1684,9 @@ export const translations: Record<Language, Translations> = {
 
     execute: "Generar",
     outputsTitle: "Salidas",
+    hideOutputs: "Ocultar salidas",
+    showOutputs: "Mostrar salidas",
+    outputsHiddenNotice: "Medios de salida ocultos",
     filter_all: "Todo",
     filter_image: "Imágenes",
     filter_video: "Vídeos",
@@ -1906,6 +1942,14 @@ export const translations: Record<Language, Translations> = {
     setCurrentFrame: "Usar fotograma actual",
     setLastFrame: "Usar último fotograma como referencia",
     useAsRef: "Usar como referencia",
+    galleryModeLabel: "Galería de salidas",
+    galleryModeContinuous: "Lista continua",
+    galleryModePaged: "Paginada",
+    galleryPageSize: "Elementos por página",
+    loadMore: "Cargar más ({0} restantes)",
+    pageOf: "Página {0} / {1}",
+    prevPage: "Ant",
+    nextPage: "Sig",
 
     runpodServerless: "RunPod Serverless",
     apiKey: "API Key",

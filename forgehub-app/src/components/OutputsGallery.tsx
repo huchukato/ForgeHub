@@ -1,14 +1,23 @@
-import { Brush, Check, Download, FileArchive, Film, ImageDown, Images, ListChecks, Music, Music2, Play, Scissors, Share2, Trash2, X } from "lucide-react";
-import { useState } from "react";
-import type { ForgehubBridge, OutputFile } from "../api";
-import { useT } from "../i18n";
+import { Brush, Check, ChevronLeft, ChevronRight, Download, Eye, EyeOff, FileArchive, Film, ImageDown, Images, ListChecks, Loader2, Music, Music2, Scissors, Share2, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ForgeHubClient, ForgehubBridge, OutputFile } from "../api";
+import { format, useT } from "../i18n";
 import OutputLightbox from "./OutputLightbox";
+import OutputThumb, { isAudioFile, isVideoFile } from "./OutputThumb";
 import ShareMenu, { shareBridge } from "./ShareMenu";
 
+export type GalleryPaginationMode = "continuous" | "paged";
+export const GALLERY_PAGE_SIZES = [40, 100, 200, 500] as const;
+
 interface Props {
-  outputs: OutputFile[];
+  client: ForgeHubClient;
   open: boolean;
   onClose: () => void;
+  paginationMode?: GalleryPaginationMode;
+  pageSize?: number;
+  refreshToken?: number;
+  mediaHidden?: boolean;
+  onToggleMediaHidden?: () => void;
   canReference?: boolean;
   referenceKinds?: { image?: boolean; audio?: boolean; video?: boolean };
   onUseAsInput?: (file: File, remoteUrl?: string) => Promise<void>;
@@ -22,16 +31,8 @@ interface Props {
   onEditImage?: (o: OutputFile) => void;
 }
 
-function isVideo(name: string) {
-  return /\.(mp4|webm|mov)$/i.test(name);
-}
-
-function isAudio(name: string) {
-  return /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(name);
-}
-
 function kindOf(o: OutputFile) {
-  return isVideo(o.filename) ? "video" : isAudio(o.filename) ? "audio" : "image";
+  return isVideoFile(o.filename) ? "video" : isAudioFile(o.filename) ? "audio" : "image";
 }
 
 function fmtSize(bytes?: number) {
@@ -43,9 +44,35 @@ function keyOf(o: OutputFile) {
   return `${o.subfolder}/${o.filename}`;
 }
 
-export default function OutputsGallery({ outputs, open, onClose, canReference, referenceKinds, onUseAsInput, onDelete, onChanged, editorSourceKeys, onAddVideosToEditor, onEditVideos, onUseAudioInEditor, onRestoreEditorProject, onEditImage }: Props) {
+export default function OutputsGallery({
+  client,
+  open,
+  onClose,
+  paginationMode = "continuous",
+  pageSize = 100,
+  refreshToken = 0,
+  mediaHidden = false,
+  onToggleMediaHidden,
+  canReference,
+  referenceKinds,
+  onUseAsInput,
+  onDelete,
+  onChanged,
+  editorSourceKeys,
+  onAddVideosToEditor,
+  onEditVideos,
+  onUseAudioInEditor,
+  onRestoreEditorProject,
+  onEditImage,
+}: Props) {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "image" | "video" | "audio">("all");
+  const [items, setItems] = useState<OutputFile[]>([]);
+  const [total, setTotal] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [lightbox, setLightbox] = useState<OutputFile | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
@@ -56,9 +83,102 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
   const [share, setShare] = useState<{ o: OutputFile; anchor: DOMRect } | null>(null);
   const bridge = shareBridge() as ForgehubBridge | undefined;
 
-  const visible = filter === "all" ? outputs : outputs.filter((o) => kindOf(o) === filter);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const reqIdRef = useRef(0);
+
+  // Reset page when filter, pagination mode, or page size changes.
+  useEffect(() => {
+    setPage(0);
+    setSelected(new Set());
+  }, [filter, paginationMode, pageSize]);
+
+  const fetchPage = useCallback(
+    async (targetPage: number, append: boolean) => {
+      const reqId = ++reqIdRef.current;
+      if (append) setLoadingMore(true);
+      else setLoading(true);
+      try {
+        const offset = targetPage * pageSize;
+        const res = await client.listOutputsPage({
+          limit: pageSize,
+          offset,
+          kind: filter,
+        });
+        if (reqId !== reqIdRef.current) return;
+
+        // If deletions emptied a paged tail page, bounce back to the last non-empty page.
+        if (!append && paginationMode === "paged" && targetPage > 0 && res.outputs.length === 0 && res.total > 0) {
+          const lastPage = Math.max(0, Math.ceil(res.total / pageSize) - 1);
+          setPage(lastPage);
+          return;
+        }
+
+        setTotal(res.total);
+        setHasMore(res.has_more);
+        if (append) {
+          setItems((prev) => {
+            const seen = new Set(prev.map(keyOf));
+            return [...prev, ...res.outputs.filter((o) => !seen.has(keyOf(o)))];
+          });
+        } else {
+          setItems(res.outputs);
+        }
+      } catch {
+        /* ignore transient errors */
+      } finally {
+        if (reqId === reqIdRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [client, filter, pageSize, paginationMode]
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    void fetchPage(paginationMode === "paged" ? page : 0, false);
+  }, [open, filter, paginationMode, pageSize, page, refreshToken, fetchPage]);
 
   if (!open) return null;
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(page, totalPages - 1);
+  const rangeStart = total === 0 ? 0 : paginationMode === "paged" ? currentPage * pageSize + 1 : 1;
+  const rangeEnd = paginationMode === "paged" ? currentPage * pageSize + items.length : items.length;
+  const remaining = Math.max(0, total - items.length);
+
+  async function handleLoadMore() {
+    if (loadingMore || !hasMore) return;
+    const reqId = ++reqIdRef.current;
+    setLoadingMore(true);
+    try {
+      const res = await client.listOutputsPage({
+        limit: pageSize,
+        offset: items.length,
+        kind: filter,
+      });
+      if (reqId !== reqIdRef.current) return;
+      setTotal(res.total);
+      setHasMore(res.has_more);
+      setItems((prev) => {
+        const seen = new Set(prev.map(keyOf));
+        return [...prev, ...res.outputs.filter((o) => !seen.has(keyOf(o)))];
+      });
+    } catch {
+      /* ignore */
+    } finally {
+      if (reqId === reqIdRef.current) setLoadingMore(false);
+    }
+  }
+
+  function goToPage(nextPage: number) {
+    const clamped = Math.max(0, Math.min(nextPage, totalPages - 1));
+    if (clamped === page) return;
+    setSelected(new Set());
+    setPage(clamped);
+    scrollRef.current?.scrollTo({ top: 0 });
+  }
 
   async function useAsInput(e: React.MouseEvent | null, o: OutputFile) {
     e?.stopPropagation();
@@ -77,6 +197,8 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
     try {
       await onDelete?.(o);
       if (lightbox?.filename === o.filename) setLightbox(null);
+      setItems((prev) => prev.filter((item) => keyOf(item) !== keyOf(o)));
+      setTotal((n) => Math.max(0, n - 1));
       onChanged?.();
     } catch {
       /* ignore */
@@ -101,12 +223,12 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
 
   function toggleSelectAll() {
     setSelected((prev) =>
-      prev.size === outputs.length ? new Set() : new Set(outputs.map(keyOf)),
+      prev.size === items.length ? new Set() : new Set(items.map(keyOf)),
     );
   }
 
   async function downloadSelected(asZip: boolean) {
-    const targets = outputs.filter((o) => selected.has(keyOf(o)));
+    const targets = items.filter((o) => selected.has(keyOf(o)));
     if (!targets.length) return;
     setBatchError("");
     setBatchDownloading(true);
@@ -137,7 +259,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
   }
 
   async function removeSelected() {
-    const targets = outputs.filter((o) => selected.has(keyOf(o)));
+    const targets = items.filter((o) => selected.has(keyOf(o)));
     if (!targets.length) return;
     if (!window.confirm(`Delete ${targets.length} output${targets.length > 1 ? "s" : ""}?`)) return;
     setBatchDeleting(true);
@@ -152,6 +274,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
       }
       onChanged?.();
       exitSelect();
+      await fetchPage(paginationMode === "paged" ? currentPage : 0, false);
     } finally {
       setBatchDeleting(false);
     }
@@ -162,7 +285,12 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-[13px] font-semibold tracking-tight">
           <Images size={14} className="text-accent" /> {t.outputsTitle}
-          <span className="rounded-md border border-border bg-panel px-1.5 text-[10px] tabular-nums text-muted">{visible.length}</span>
+          <span
+            className="rounded-md border border-border bg-panel px-1.5 text-[10px] tabular-nums text-muted"
+            title={total > 0 ? `${rangeStart}–${rangeEnd} / ${total}` : "0"}
+          >
+            {total > items.length ? `${rangeStart}–${rangeEnd}/${total}` : total}
+          </span>
           <span className="ml-1 flex items-center gap-0.5 rounded-md border border-border bg-bg-elev/60 p-1">
             {([["all", Images], ["image", ImageDown], ["video", Film], ["audio", Music]] as const).map(([k, Icon]) => (
               <button
@@ -189,21 +317,47 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
           <button onClick={onClose} className="rounded-md p-1.5 text-muted transition-colors hover:bg-panel-hover hover:text-text"><X size={15} /></button>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-3">
-      {outputs.length === 0 && (
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3">
+      {mediaHidden && items.length > 0 && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-border bg-panel/60 px-3 py-2 text-[11px] text-muted">
+          <span className="flex items-center gap-1.5">
+            <EyeOff size={13} className="text-accent" />
+            {t.outputsHiddenNotice}
+          </span>
+          {onToggleMediaHidden && (
+            <button
+              onClick={onToggleMediaHidden}
+              className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[10px] font-medium text-text transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <Eye size={11} />
+              {t.showOutputs}
+            </button>
+          )}
+        </div>
+      )}
+
+      {loading && items.length === 0 && (
+        <div className="flex items-center justify-center gap-2 py-12 text-[12px] text-muted">
+          <Loader2 size={14} className="animate-spin" />
+          {t.loadingMore}
+        </div>
+      )}
+
+      {!loading && items.length === 0 && (
         <div className="rounded-xl border border-dashed border-border-strong bg-panel/40 p-6 text-center text-[12px] text-faint">
           {t.outputsEmptyLib}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        {visible.map((o, i) => {
+
+      <div className={`grid grid-cols-2 gap-2 ${loading ? "opacity-60 transition-opacity" : ""}`}>
+        {items.map((o) => {
           const isSel = selected.has(keyOf(o));
-          const isVid = isVideo(o.filename);
-          const isAud = isAudio(o.filename);
+          const isVid = isVideoFile(o.filename);
+          const isAud = isAudioFile(o.filename);
           const inEditor = isVid && Boolean(editorSourceKeys?.has(keyOf(o)));
           return (
           <div
-            key={`${o.filename}-${i}`}
+            key={keyOf(o)}
             className={`group relative aspect-video overflow-hidden rounded-lg border bg-bg transition-all duration-150 ${
               isSel
                 ? "border-accent ring-1 ring-accent shadow-[0_0_14px_rgb(124_92_255/0.25)]"
@@ -211,35 +365,26 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
             }`}
           >
             <button
-              onClick={() => (selecting ? toggleSelect(o) : setLightbox(o))}
-              draggable={Boolean(o.path && bridge?.startDrag)}
+              onClick={() => (selecting ? toggleSelect(o) : !mediaHidden && setLightbox(o))}
+              draggable={Boolean(o.path && bridge?.startDrag) && !mediaHidden}
               onDragStart={(e) => {
                 if (!o.path || !bridge?.startDrag) return;
                 e.preventDefault();
                 bridge.startDrag(o.path);
               }}
-              className="block h-full w-full"
+              className={`block h-full w-full ${mediaHidden && !selecting ? "cursor-default" : ""}`}
             >
-              {o.thumb ? (
-                <img src={o.thumb} alt={o.filename} className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]" loading="lazy" />
-              ) : isVideo(o.filename) ? (
-                <div className="flex h-full w-full items-center justify-center text-muted">
-                  <Film size={20} />
-                </div>
-              ) : isAudio(o.filename) ? (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1.5 text-muted">
-                  <Music size={18} />
-                  <span className="w-full truncate text-center text-[8px] text-faint">{o.filename}</span>
+              {mediaHidden ? (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-muted">
+                  <EyeOff size={16} className="text-faint" />
+                  <span className="w-full truncate text-center font-mono text-[9px] text-faint">{o.filename}</span>
                 </div>
               ) : (
-                <img src={o.url} alt={o.filename} className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]" loading="lazy" />
-              )}
-              {isVideo(o.filename) && !selecting && (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="rounded-full bg-black/60 p-2 text-text backdrop-blur-sm">
-                    <Play size={14} />
-                  </span>
-                </span>
+                <OutputThumb
+                  output={o}
+                  showPlayOverlay={!selecting}
+                  imgClassName="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                />
               )}
             </button>
             {selecting && (
@@ -307,7 +452,7 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
                     <Music2 size={11} />
                   </button>
                 )}
-                {canReference && (referenceKinds ? !!referenceKinds[kindOf(o)] : !isVideo(o.filename)) && (
+                {canReference && (referenceKinds ? !!referenceKinds[kindOf(o)] : !isVideoFile(o.filename)) && (
                   <button
                     onClick={(e) => useAsInput(e, o)}
                     className="pointer-events-auto rounded-md bg-black/60 p-1 text-white/80 backdrop-blur-sm transition-colors hover:text-accent"
@@ -364,22 +509,64 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
           );
         })}
       </div>
+
+      {/* Continuous mode: load more button */}
+      {paginationMode === "continuous" && hasMore && (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            disabled={loadingMore}
+            onClick={() => void handleLoadMore()}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-[11px] font-semibold text-muted transition-colors hover:border-accent/60 hover:bg-panel-hover hover:text-text disabled:opacity-50"
+          >
+            {loadingMore && <Loader2 size={12} className="animate-spin" />}
+            {loadingMore ? t.loadingMore : format(t.loadMore, remaining)}
+          </button>
+        </div>
+      )}
       </div>
+
+      {/* Paged mode: page navigation bar */}
+      {paginationMode === "paged" && total > pageSize && (
+        <div className="flex items-center justify-between gap-2 border-t border-border bg-panel/60 px-4 py-2 text-[11px] text-muted">
+          <button
+            type="button"
+            disabled={currentPage <= 0 || loading}
+            onClick={() => goToPage(currentPage - 1)}
+            className="flex items-center gap-1 rounded-md border border-border px-2 py-1 font-medium transition-colors hover:border-border-strong hover:text-text disabled:opacity-40"
+          >
+            <ChevronLeft size={12} />
+            {t.prevPage}
+          </button>
+          <span className="font-mono text-[10px] tabular-nums">
+            {format(t.pageOf, currentPage + 1, totalPages)}
+          </span>
+          <button
+            type="button"
+            disabled={currentPage >= totalPages - 1 || loading}
+            onClick={() => goToPage(currentPage + 1)}
+            className="flex items-center gap-1 rounded-md border border-border px-2 py-1 font-medium transition-colors hover:border-border-strong hover:text-text disabled:opacity-40"
+          >
+            {t.nextPage}
+            <ChevronRight size={12} />
+          </button>
+        </div>
+      )}
 
       {selecting && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-panel/60 px-4 py-2.5">
           <button
             onClick={toggleSelectAll}
-            title={selected.size === outputs.length ? t.deselectAll : t.selectAll}
+            title={selected.size === items.length && items.length > 0 ? t.deselectAll : t.selectAll}
             className="flex items-center rounded-lg border border-border p-1.5 text-muted transition-colors hover:border-accent/50 hover:text-text"
           >
             <ListChecks size={12} />
           </button>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium tabular-nums text-muted">{selected.size}</span>
-            {onAddVideosToEditor && outputs.some((o) => selected.has(keyOf(o)) && !isAudio(o.filename)) && (
+            {onAddVideosToEditor && items.some((o) => selected.has(keyOf(o)) && !isAudioFile(o.filename)) && (
               <button
-                onClick={() => onAddVideosToEditor(outputs.filter((o) => selected.has(keyOf(o)) && !isAudio(o.filename)))}
+                onClick={() => onAddVideosToEditor(items.filter((o) => selected.has(keyOf(o)) && !isAudioFile(o.filename)))}
                 className="flex items-center rounded-lg border border-accent/40 bg-accent/15 p-1.5 text-accent transition-colors hover:bg-accent/25"
                 title={t.cardAddToEditor}
               >
@@ -427,14 +614,18 @@ export default function OutputsGallery({ outputs, open, onClose, canReference, r
       )}
 
       <OutputLightbox
-        output={lightbox}
-        outputs={outputs}
+        output={mediaHidden ? null : lightbox}
+        outputs={items}
         onClose={() => setLightbox(null)}
         onNavigate={setLightbox}
         canReference={canReference}
+        referenceKinds={referenceKinds}
         onUseAsInput={onUseAsInput}
         onDelete={onDelete}
-        onChanged={onChanged}
+        onChanged={() => {
+          onChanged?.();
+          void fetchPage(paginationMode === "paged" ? currentPage : 0, false);
+        }}
         onEditVideo={onEditVideos ? (o) => onEditVideos([o]) : undefined}
         onUseAudioInEditor={onUseAudioInEditor}
         onRestoreEditorProject={onRestoreEditorProject}

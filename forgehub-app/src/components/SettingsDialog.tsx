@@ -1,6 +1,7 @@
 import { HardDrive, MessageSquare, RefreshCw, Settings, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ForgeHubClient, ForgehubBridge, RunpodEndpoint, UpdateInfo } from "../api";
+import { GALLERY_PAGE_SIZES, GalleryPaginationMode } from "./OutputsGallery";
 import { Button, Label, Select, TextInput } from "./ui";
 import { LANGUAGES, Language, format, useLang, useT } from "../i18n";
 
@@ -30,9 +31,13 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onSaved: (endpointId: string) => void;
+  galleryMode: GalleryPaginationMode;
+  onGalleryModeChange: (mode: GalleryPaginationMode) => void;
+  galleryPageSize: number;
+  onGalleryPageSizeChange: (size: number) => void;
 }
 
-export default function SettingsDialog({ client, open, onClose, onSaved }: Props) {
+export default function SettingsDialog({ client, open, onClose, onSaved, galleryMode, onGalleryModeChange, galleryPageSize, onGalleryPageSizeChange }: Props) {
   const t = useT();
   const { lang, setLang } = useLang();
   const [endpointId, setEndpointId] = useState("");
@@ -182,6 +187,34 @@ export default function SettingsDialog({ client, open, onClose, onSaved }: Props
           >
             {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </Select>
+        </div>
+
+        <div className="mb-5 space-y-2 rounded-lg border border-border bg-panel px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+              {t.galleryModeLabel}
+            </span>
+            <Select
+              value={galleryMode}
+              onChange={(e) => onGalleryModeChange(e.target.value as GalleryPaginationMode)}
+              className="w-44 py-1 text-[12px]"
+            >
+              <option value="continuous">{t.galleryModeContinuous}</option>
+              <option value="paged">{t.galleryModePaged}</option>
+            </Select>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] text-muted">{t.galleryPageSize}</span>
+            <Select
+              value={String(galleryPageSize)}
+              onChange={(e) => onGalleryPageSizeChange(Number(e.target.value))}
+              className="w-28 py-1 font-mono text-[12px]"
+            >
+              {GALLERY_PAGE_SIZES.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </Select>
+          </div>
         </div>
 
         {bridge?.checkForUpdates && (

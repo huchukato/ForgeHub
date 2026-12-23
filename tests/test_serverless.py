@@ -65,6 +65,9 @@ async def test_serverless_status_saves_outputs(tmp_path, monkeypatch):
     st = await backend.status("job-123")
     assert st.status == "success"
     assert st.outputs[0].filename == "out.mp4"
+    assert st.outputs[0].thumb == "/outputs/out.mp4/thumb"
+    assert st.outputs[0].size == len(b"fakevideo")
+    assert st.outputs[0].mtime is not None
     assert read_output_file("out.mp4") == b"fakevideo"
 
 

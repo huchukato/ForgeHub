@@ -1,12 +1,13 @@
-import { Check, Download, Expand, ExternalLink, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
+import { Check, Download, Expand, ExternalLink, Eye, EyeOff, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
 import { withReferral } from "./utils/hubUrl";
 import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
 import ChatDrawer from "./components/ChatDrawer";
 import OnboardingWizard from "./components/OnboardingWizard";
-import OutputsGallery from "./components/OutputsGallery";
+import OutputsGallery, { GALLERY_PAGE_SIZES, GalleryPaginationMode } from "./components/OutputsGallery";
 import OutputLightbox from "./components/OutputLightbox";
+import OutputThumb, { isVideoFile } from "./components/OutputThumb";
 import RecipeForm from "./components/RecipeForm";
 import ReaderPanel from "./components/ReaderPanel";
 import SettingsDialog from "./components/SettingsDialog";
@@ -112,6 +113,49 @@ export default function App() {
   const [now, setNow] = useState(Date.now());
 
   const [outputs, setOutputs] = useState<OutputFile[]>([]);
+  const [outputsTotal, setOutputsTotal] = useState(0);
+  const [outputsRefreshToken, setOutputsRefreshToken] = useState(0);
+  const [galleryMode, setGalleryModeState] = useState<GalleryPaginationMode>(() => {
+    try {
+      return localStorage.getItem("forgehub.outputsPaginationMode") === "paged" ? "paged" : "continuous";
+    } catch {
+      return "continuous";
+    }
+  });
+  const [galleryPageSize, setGalleryPageSizeState] = useState<number>(() => {
+    try {
+      const raw = Number(localStorage.getItem("forgehub.outputsPageSize"));
+      return (GALLERY_PAGE_SIZES as readonly number[]).includes(raw) ? raw : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const setGalleryMode = useCallback((mode: GalleryPaginationMode) => {
+    setGalleryModeState(mode);
+    try {
+      localStorage.setItem("forgehub.outputsPaginationMode", mode);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const setGalleryPageSize = useCallback((size: number) => {
+    setGalleryPageSizeState(size);
+    try {
+      localStorage.setItem("forgehub.outputsPageSize", String(size));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const refreshHeroOutputs = useCallback(async () => {
+    try {
+      const res = await client.listOutputsPage({ limit: 50, offset: 0 });
+      if (!mountedRef.current) return;
+      setOutputs(res.outputs);
+      setOutputsTotal(res.total);
+    } catch {
+      /* ignore */
+    }
+  }, [client]);
   const [jobTexts, setJobTexts] = useState<Record<string, string>>({});
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [heroDims, setHeroDims] = useState<{ w: number; h: number } | null>(null);
@@ -119,7 +163,30 @@ export default function App() {
   const [onboarding, setOnboarding] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [outputsHidden, setOutputsHidden] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("forgehub.outputsHidden") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [heroLightbox, setHeroLightbox] = useState<OutputFile | null>(null);
+
+  const toggleOutputsHidden = () => {
+    setOutputsHidden((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("forgehub.outputsHidden", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      if (next) {
+        setGalleryOpen(false);
+        setHeroLightbox(null);
+      }
+      return next;
+    });
+  };
   const [update, setUpdate] = useState<(UpdateInfo & { phase?: "ready" | "downloading" | "done"; percent?: number; err?: string }) | null>(null);
   const [endpointNames, setEndpointNames] = useState<string[] | null>(null);
   const [whatsNew, setWhatsNew] = useState<string[]>([]);
@@ -210,9 +277,10 @@ export default function App() {
       (async () => {
         for (let i = 0; i < 6; i++) {
           try {
-            const outs = await client.listOutputs();
-            setOutputs(outs);
-            outs.forEach((o) => knownOutputs.current.add(o.filename));
+            const res = await client.listOutputsPage({ limit: 50, offset: 0 });
+            setOutputs(res.outputs);
+            setOutputsTotal(res.total);
+            res.outputs.forEach((o) => knownOutputs.current.add(o.filename));
             return;
           } catch {
             await new Promise((r) => window.setTimeout(r, 1000));
@@ -225,11 +293,13 @@ export default function App() {
     // they finish server-side with no local poller to pick them up.
     const outputsTimer = window.setInterval(async () => {
       try {
-        const outs = await client.listOutputs();
-        const fresh = outs.filter((o) => !knownOutputs.current.has(o.filename));
+        const res = await client.listOutputsPage({ limit: 50, offset: 0 });
+        const fresh = res.outputs.filter((o) => !knownOutputs.current.has(o.filename));
         if (!fresh.length) return;
         fresh.forEach((o) => knownOutputs.current.add(o.filename));
         setOutputs((prev) => [...fresh, ...prev.filter((o) => !fresh.some((f) => f.filename === o.filename))]);
+        setOutputsTotal(res.total);
+        setOutputsRefreshToken((n) => n + 1);
         setPreviewKey(null);
         notifyDone(fresh.length === 1 ? fresh[0].filename : `${fresh.length} new outputs`);
       } catch {
@@ -706,6 +776,8 @@ export default function App() {
         if (st.status === "success") {
           st.outputs.forEach((o) => knownOutputs.current.add(o.filename));
           setOutputs((prev) => [...st.outputs.filter((o) => !prev.some((p) => p.filename === o.filename)), ...prev]);
+          setOutputsTotal((n) => n + st.outputs.length);
+          setOutputsRefreshToken((n) => n + 1);
           setPreviewKey(null); // follow the freshest output
           if (st.texts && Object.keys(st.texts).length) setJobTexts(st.texts);
           notifyDone(st.outputs.map((o) => o.filename).slice(0, 3).join(", ") || "job done");
@@ -906,13 +978,16 @@ const execute = async () => {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {appMode === "workflows" && ([
-              { icon: <Images size={17} />, title: t.outputsTitle, active: galleryOpen, onClick: () => setGalleryOpen((o) => !o) },
-              { icon: <MessageSquare size={17} />, title: t.promptAssist, active: chatOpen, onClick: () => setChatOpen((o) => !o) },
+              { id: "outputs-visibility", icon: outputsHidden ? <EyeOff size={17} /> : <Eye size={17} />, title: outputsHidden ? t.showOutputs : t.hideOutputs, active: outputsHidden, onClick: toggleOutputsHidden },
+              { id: "gallery", icon: <Images size={17} />, title: t.outputsTitle, active: galleryOpen, onClick: () => setGalleryOpen((o) => !o) },
+              { id: "chat", icon: <MessageSquare size={17} />, title: t.promptAssist, active: chatOpen, onClick: () => setChatOpen((o) => !o) },
             ]).map((b) => (
               <button
-                key={b.title}
+                key={b.id}
                 onClick={b.onClick}
                 title={b.title}
+                aria-label={b.title}
+                aria-pressed={b.active}
                 className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
                   b.active
                     ? "border-accent/60 bg-accent/10 text-accent shadow-[0_0_14px_rgb(124_92_255/0.18)]"
@@ -1072,7 +1147,7 @@ const execute = async () => {
         <main className="flex-1 overflow-y-auto p-6">
           <div className="mx-auto flex max-w-[1440px] items-start gap-6">
             {/* Latest output hero + recent filmstrip — fills the left gutter */}
-            <aside className={appMode === "wildcards" || workflow?.hide_outputs ? "hidden" : "sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]"}>
+            <aside className={appMode === "wildcards" || workflow?.hide_outputs || outputsHidden ? "hidden" : "sticky top-0 hidden w-[460px] shrink-0 xl:block 2xl:w-[540px]"}>
               <div className="rounded-xl border border-border bg-panel p-3 shadow-[var(--shadow-panel)]">
                 <div className="mb-2 flex items-center justify-between px-1">
                   <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -1095,13 +1170,21 @@ const execute = async () => {
                   <>
                     {(() => {
                       const hero = outputs.find((o) => `${o.subfolder}/${o.filename}` === previewKey) ?? outputs[0];
-                      const heroVideo = /\.(mp4|webm|mov)$/i.test(hero.filename);
-                      const heroAudio = /\.(wav|mp3|flac|ogg)$/i.test(hero.filename);
+                      const heroVideo = isVideoFile(hero.filename);
+                      const heroAudio = isAudioFile(hero.filename);
                       return (
                         <div className="overflow-hidden rounded-lg border border-border bg-bg">
                           {heroVideo ? (
                             <div className="relative">
-                              <video src={hero.url} controls onLoadedMetadata={(e) => setHeroDims({ w: e.currentTarget.videoWidth, h: e.currentTarget.videoHeight })} className="max-h-[68vh] w-full object-contain" />
+                              <video
+                                key={heroKey}
+                                src={hero.url}
+                                poster={hero.thumb}
+                                preload="metadata"
+                                controls
+                                onLoadedMetadata={(e) => setHeroDims({ w: e.currentTarget.videoWidth, h: e.currentTarget.videoHeight })}
+                                className="max-h-[68vh] w-full object-contain"
+                              />
                               <button
                                 onClick={() => setHeroLightbox(hero)}
                                 title={hero.filename}
@@ -1150,33 +1233,28 @@ const execute = async () => {
                         {outputs.slice(0, 8).map((o) => {
                           const k = `${o.subfolder}/${o.filename}`;
                           const active = k === (previewKey ?? `${outputs[0].subfolder}/${outputs[0].filename}`);
-                          const isAudio = /\.(wav|mp3|flac|ogg)$/i.test(o.filename);
                           return (
                             <button
                               key={k}
                               onClick={() => setPreviewKey(k)}
                               title={o.filename}
-                              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-md border transition-all duration-150 ${
+                              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-md border bg-bg transition-all duration-150 ${
                                 active
                                   ? "border-accent ring-1 ring-accent shadow-[0_0_10px_rgb(124_92_255/0.35)]"
                                   : "border-border opacity-70 hover:opacity-100 hover:border-border-strong"
                               }`}
                             >
-                              {isAudio ? (
-                                <span className="flex h-full w-full items-center justify-center text-muted"><Music size={14} /></span>
-                              ) : (
-                                <img src={o.thumb ?? o.url} alt={o.filename} loading="lazy" className="h-full w-full object-cover" />
-                              )}
+                              <OutputThumb output={o} compact />
                             </button>
                           );
                         })}
-                        {outputs.length > 8 && (
+                        {Math.max(outputsTotal, outputs.length) > 8 && (
                           <button
                             onClick={() => setGalleryOpen(true)}
                             title={t.library}
                             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-dashed border-border text-[10px] font-semibold text-muted transition-colors hover:border-accent/60 hover:text-accent"
                           >
-                            +{outputs.length - 8}
+                            +{Math.max(outputsTotal, outputs.length) - 8}
                           </button>
                         )}
                       </div>
@@ -1289,14 +1367,19 @@ const execute = async () => {
       )}
 
       <OutputsGallery
-        outputs={outputs}
+        client={client}
         open={galleryOpen}
         onClose={() => setGalleryOpen(false)}
+        paginationMode={galleryMode}
+        pageSize={galleryPageSize}
+        refreshToken={outputsRefreshToken}
+        mediaHidden={outputsHidden}
+        onToggleMediaHidden={toggleOutputsHidden}
         canReference={!!(imageParam || audioParam || videoParam)}
         referenceKinds={{ image: !!imageParam, audio: !!audioParam, video: !!videoParam }}
         onUseAsInput={useAsInput}
         onDelete={(o) => client.deleteOutput(o)}
-        onChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+        onChanged={() => void refreshHeroOutputs()}
         editorSourceKeys={editorSourceKeys}
         onAddVideosToEditor={(videos) => addVideosToEditor(videos)}
         onEditVideos={openVideosInEditor}
@@ -1314,7 +1397,10 @@ const execute = async () => {
         referenceKinds={{ image: !!imageParam, audio: !!audioParam, video: !!videoParam }}
         onUseAsInput={useAsInput}
         onDelete={(o) => client.deleteOutput(o)}
-        onChanged={() => client.listOutputs().then(setOutputs).catch(() => {})}
+        onChanged={() => {
+          void refreshHeroOutputs();
+          setOutputsRefreshToken((n) => n + 1);
+        }}
         onEditVideo={(o) => openVideosInEditor([o])}
         onUseAudioInEditor={(a) => void useAudioInEditor(a)}
         onRestoreEditorProject={restoreProjectFromOutput}
@@ -1396,6 +1482,10 @@ const execute = async () => {
         onSaved={(id) => {
           setEndpointId(id);
         }}
+        galleryMode={galleryMode}
+        onGalleryModeChange={setGalleryMode}
+        galleryPageSize={galleryPageSize}
+        onGalleryPageSizeChange={setGalleryPageSize}
       />
     </div>
     </LangContext.Provider>

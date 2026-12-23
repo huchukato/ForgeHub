@@ -40,6 +40,7 @@ class Settings:
         # Local storage for serverless outputs and uploads (base64 payloads
         # have no ComfyUI filesystem behind them).
         self.storage_dir = Path(os.getenv("FORGEHUB_STORAGE_DIR", "data/storage"))
+        self.max_outputs_limit = max(50, int(os.getenv("FORGEHUB_MAX_OUTPUTS_LIMIT", "500")))
         # Optional chat/prompt-assist endpoint. In serverless mode there is no
         # persistent ComfyUI, so chat is disabled unless this points somewhere
         # (e.g. a running pod exposing /qwenvl/chat).
