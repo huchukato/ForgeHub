@@ -3,6 +3,20 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.0] — 2026-12-23
+
+### Added
+
+- **Paginated outputs gallery** — the outputs drawer now loads from the backend in pages instead of pulling the whole library at once. Two modes in Settings → Outputs gallery: "Continuous list" (a "Load more" button keeps appending) or "Paged" (Prev/Next bar with page X/Y), with selectable page size (40/100/200/500)
+- **Hide outputs toggle** — an eye button in the top bar hides the hero/filmstrip panel and masks all gallery media behind filename placeholders (persisted; handy for screen sharing)
+- **Richer output metadata** — new job outputs now carry thumbnail, size and mtime immediately (previously they appeared bare until a gallery reload)
+- Output thumbnails are now generated off the main event loop, so a cold thumbnail no longer stalls the API
+
+### Fixed
+
+- **Concurrent thumbnail generation** — left and right panels racing for the same uncached thumbnail could corrupt it; temp files are now per-call
+- **Test suite** — TestClient instances no longer trigger a second app lifespan startup (the MCP session manager only allows one per process)
+
 ## [0.4.11] — 2026-12-23
 
 ### Changed
