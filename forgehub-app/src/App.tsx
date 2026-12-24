@@ -260,8 +260,9 @@ export default function App() {
         setSelectedId((prev) => prev || list[0]?.id || "");
         const newNames = list.filter((w) => w.added_in === APP_VERSION).map((w) => w.name);
         const seenKey = `forgehub-whatsnew-${APP_VERSION}`;
-        if (newNames.length && !localStorage.getItem(seenKey)) {
-          setWhatsNew(newNames);
+        const notes = [...RELEASE_NOTES, ...newNames];
+        if (notes.length && !localStorage.getItem(seenKey)) {
+          setWhatsNew(notes);
           localStorage.setItem(seenKey, "1");
         }
       } catch (e) {
@@ -270,7 +271,7 @@ export default function App() {
       client.getSettings().then((s) => {
         setEndpointId(s.runpod_endpoint_id);
         const wizardKey = `fh-wizard-${APP_VERSION}`;
-        if (!s.runpod_api_key_set || localStorage.getItem(wizardKey) !== "1") setOnboarding(true);
+        if (!s.runpod_api_key_set && localStorage.getItem(wizardKey) !== "1") setOnboarding(true);
         else {
           client.getRunpodEndpoints()
             .then((eps) => setEndpointNames(eps.map((e) => e.name)))

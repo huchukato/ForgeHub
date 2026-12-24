@@ -65,6 +65,22 @@ def _apply_parameters(workflow: dict[str, Any], parameters: dict[str, Any]) -> d
     return workflow
 
 
+_CLOUD_SEED_MAX = 2**50
+
+
+def _pin_seeds(prompt: dict[str, Any], seed: int | None) -> None:
+    """Cloud jobs have no worker-side seed handling — bake it into the graph.
+    seed None → randomize every seed input (form's "random")."""
+    import random as _r
+    for node in prompt.values():
+        inputs = node.get("inputs") if isinstance(node, dict) else None
+        if not isinstance(inputs, dict):
+            continue
+        for key in ("seed", "noise_seed"):
+            if isinstance(inputs.get(key), (int, float)) and not isinstance(inputs[key], bool):
+                inputs[key] = seed if seed is not None else _r.randrange(_CLOUD_SEED_MAX)
+
+
 def _bypass_nodes(prompt: dict[str, Any], node_ids: list[str]) -> dict[str, Any]:
     """Physically remove bypassed-group nodes and rewire consumers.
 
@@ -555,6 +571,10 @@ class RunPodServerlessBackend:
             bypass_ids = payload.pop("bypass_nodes", None)
             if bypass_ids:
                 patched = _bypass_nodes(patched, bypass_ids)
+            seed = payload.pop("seed", None)
+            if isinstance(seed, bool) or not isinstance(seed, (int, float)):
+                seed = None
+            _pin_seeds(patched, int(seed) if seed is not None else None)
             base_url = (endpoint_id or SETTINGS.comfy_cloud_base_url or COMFY_CLOUD_DEFAULT_URL).strip().rstrip("/")
             cc = self._comfy_client_for(base_url)
             uploaded_asset_ids: list[str] = []

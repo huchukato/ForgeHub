@@ -532,6 +532,25 @@ async def list_comfy_cloud_workflows(directory: str = "workflows/"):
     return {"workflows": items}
 
 
+_CLOUD_OUTPUT_NODES = {
+    "image": ("SaveImage", "PreviewImage", "SaveAnimatedWEBP", "SaveAnimatedPNG", "ImageSave", "easy imageSaver"),
+    "video": ("SaveVideo", "VHS_VideoCombine", "SaveWEBM", "CreateVideo", "easy videoCombine"),
+    "audio": ("SaveAudio", "AudioSave", "easy audioSave"),
+}
+
+
+def _cloud_wf_modality(workflow: dict) -> str:
+    types = []
+    if isinstance(workflow.get("nodes"), list):
+        types = [str(n.get("type") or "") for n in workflow["nodes"]]
+    else:
+        types = [str(v.get("class_type") or "") for v in workflow.values() if isinstance(v, dict)]
+    for mod, names in _CLOUD_OUTPUT_NODES.items():
+        if any(t in names for t in types):
+            return mod
+    return "other"
+
+
 @app.post("/comfy-cloud/workflows/import")
 async def import_comfy_cloud_workflow(body: dict):
     """Download a workflow JSON from the cloud account into the custom dir."""
@@ -553,10 +572,12 @@ async def import_comfy_cloud_workflow(body: dict):
     wf_path.write_text(json.dumps(workflow, indent=2), encoding="utf-8")
     meta_path = target_dir / f"{stem}.meta.json"
     if not meta_path.exists():
+        modality = _cloud_wf_modality(workflow)
         meta = {
             "id": stem.lower(),
             "name": stem.replace("_", " ").replace("-", " ").title(),
-            "category": "other",
+            "category": modality,
+            "outputs": [modality] if modality != "other" else [],
             "description": f"Imported from Comfy Cloud ({file_path})",
             "provider": "comfy_cloud",
         }

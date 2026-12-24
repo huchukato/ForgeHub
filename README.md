@@ -52,7 +52,7 @@ It also ships built-in **RunPod Cloud** workflows — [RunPod Public Endpoints](
 
 Prompt assist (Settings → LLM service) defaults to **Forge Worker** — our own vision-capable Qwen3.5-VL GGUF running on the workers you already deployed: it actually *sees* attached reference images, never refuses, needs no extra key and adds nothing to the bill. Presets for **Qwen3 32B** and **Moonshot Kimi** RunPod LLMs, local QwenVL-Mod and any OpenAI-compatible endpoint are one dropdown away.
 
-The sidebar sorts workflows into three sections: **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio — instant, no deploy), **ForgeHub Workers** (workflows bound to a worker endpoint you deployed — a live-status dot shows green/amber per workflow), and **Available** (installable workflows whose worker you have not deployed yet — each carries a "Deploy from RunPod Hub" link). New workflows added in the running version get a **NEW** badge.
+The sidebar sorts workflows into four sections: **RunPod Cloud** (Public Endpoints, sub-grouped by image/video/audio — instant, no deploy), **Comfy Cloud** (workflows imported from your Comfy Cloud account — they run on Comfy's own cloud, billed in credits), **ForgeHub Workers** (workflows bound to a worker endpoint you deployed — a live-status dot shows green/amber per workflow), and **Available** (installable workflows whose worker you have not deployed yet — each carries a "Deploy from RunPod Hub" link). New workflows added in the running version get a **NEW** badge.
 
 The app has four **modes** — tabs at the top of the sidebar (`Ctrl+1/2/3/4`): **Workflows** (the form), **Wildcards** (the manager), **Video Editor** and **Image Editor**. Workflows support **batch execution**: set `×N` (1–500) next to Execute to submit N copies of the job, each with freshly expanded wildcards — they queue client-side and run as workers free up; Stop cancels the ones not yet submitted. Jobs submitted from outside the app (MCP/API/scripts) still land in Outputs automatically — a 15s watcher picks them up — and when a job finishes while the app is unfocused you get a macOS notification + dock bounce.
 
@@ -99,7 +99,7 @@ Prerequisites: only **Node.js** (for the frontend build) — everything else is 
 
 ## ☁️ Execution
 
-Jobs always run on a RunPod serverless endpoint: `/run` → `/status` poll → base64 output saved to `data/storage` and served from `/outputs/`. Set your API key + endpoint in Settings (or `.env`) — "Detect from account" lists your endpoints automatically.
+Jobs run on a RunPod serverless endpoint or on **Comfy Cloud** — each workflow's `provider` picks the backend. RunPod: `/run` → `/status` poll → base64 output saved to `data/storage` and served from `/outputs/`; set your API key + endpoint in Settings (or `.env`) — "Detect from account" lists your endpoints automatically. Comfy Cloud: set the API key in Settings → Comfy Cloud (or the onboarding wizard), then import workflows saved in your cloud.comfy.org account from the cloud button in the top bar — jobs submit to `/api/v2/jobs`, stream progress live, and bill in Comfy credits. Submitting jobs to Comfy's shared fleet requires a **paid plan** (free-tier accounts can only run a few trial executions); the alternative is your own Comfy Platform deployment — a custom build packs your nodes + models into a serverless endpoint (`comfy-cli` → `comfy build`/`comfy deploy`), and pointing the base URL at its `run.comfy.app` address routes cloud jobs there instead.
 
 Wildcard expansion (`__pmp/…__`, `__mmh3/…__`, `__ltx/…__`, `__qwen21/…__`) and runtime selects happen backend-side — the `wildcards/` directory is bundled; override with `FORGEHUB_WILDCARD_DIRS` (colon-separated). The **Wildcards Manager** tab edits them live: Garage files are read-only and your changes land in a `wildcards-user/` override layer that survives sync updates — plus an AI generator (via the configured LLM), import/export and a live expansion playground.
 
@@ -209,7 +209,7 @@ A meta can point at any [RunPod Public Endpoint](https://docs.runpod.io/public-e
 
 ## 🙏 Credits
 
-- **Marcos de Carvalho Monteiro** ([marcoscmonteiro](https://github.com/marcoscmonteiro)) — the Video Editor, the Wildcards Manager and the batch-execution concept originated in [his fork](https://github.com/marcoscmonteiro/ForgeHub); they were ported upstream for the 0.3.0 release, with credit and an open invite to contribute directly. The paginated outputs gallery, the hide-outputs toggle and the output thumbnail pipeline in 0.5.0 were ported from the same fork.
+- **Marcos de Carvalho Monteiro** ([marcoscmonteiro](https://github.com/marcoscmonteiro)) — the Video Editor, the Wildcards Manager and the batch-execution concept originated in [his fork](https://github.com/marcoscmonteiro/ForgeHub); they were ported upstream for the 0.3.0 release, with credit and an open invite to contribute directly. The paginated outputs gallery, the hide-outputs toggle and the output thumbnail pipeline in 0.5.0 were ported from the same fork, and the whole **Comfy Cloud integration** in 0.5.x — the cloud client, the execution backend and the import flow — is adapted from his IVIAI studio work, with permission.
 
 ## License
 
