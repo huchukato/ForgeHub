@@ -80,7 +80,7 @@ from forgehub_backend.video_editor import (
     probe_video,
     resolve_editor_project,
 )
-from forgehub_backend.workflow_catalog import WorkflowCatalog
+from forgehub_backend.workflow_catalog import WorkflowCatalog, load_workflow
 from forgehub_backend.wildcard_sync import start_wildcard_sync
 from forgehub_backend.workflow_sync import start_workflow_sync
 
@@ -503,6 +503,32 @@ async def get_workflow_raw(workflow_id: str):
     if result is None:
         raise HTTPException(status_code=404, detail="Workflow not found")
     return result[0]
+
+
+@app.post("/workflows/{workflow_id}/model-default")
+async def set_workflow_model_default(workflow_id: str, body: dict[str, Any]):
+    """Rewrite the baked model filename (ckpt_name / unet_name) inside the
+    workflow JSON so the file becomes the workflow default."""
+    catalog = _get_catalog()
+    path = catalog.get_workflow_path(workflow_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    key = str(body.get("key") or "")
+    if key not in ("ckpt_name", "unet_name"):
+        raise HTTPException(status_code=400, detail="key must be 'ckpt_name' or 'unet_name'")
+    value = str(body.get("value") or "").strip()
+    if not value:
+        raise HTTPException(status_code=400, detail="value required")
+    workflow = load_workflow(path)
+    updated = 0
+    for node in workflow.values():
+        if isinstance(node, dict) and isinstance(node.get("inputs"), dict) and key in node["inputs"]:
+            node["inputs"][key] = value
+            updated += 1
+    if not updated:
+        raise HTTPException(status_code=422, detail=f"No node input '{key}' found in this workflow")
+    path.write_text(json.dumps(workflow, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"updated": updated}
 
 
 def _require_comfy_cloud_client(base_url: str | None = None):

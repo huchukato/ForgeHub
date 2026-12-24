@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, RefreshCw, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, RefreshCw, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { ForgeHubClient } from "../api";
 import { Button, Label, TextInput } from "./ui";
@@ -37,6 +37,29 @@ export default function CheckpointPanel({
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState("");
   const [open, setOpen] = useState(false);
+  const [wfDefault, setWfDefault] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const key = opPrefix === "dm" ? "unet_name" : "ckpt_name";
+    void client
+      .getWorkflowRaw(workflowId)
+      .then((w) => {
+        if (cancelled) return;
+        for (const node of Object.values(w)) {
+          const inputs = (node as { inputs?: Record<string, unknown> }).inputs;
+          const v = inputs?.[key];
+          if (typeof v === "string" && v) {
+            setWfDefault(v);
+            return;
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [client, workflowId, opPrefix]);
 
   const refresh = useCallback(async () => {
     setBusy("list");
@@ -81,6 +104,22 @@ export default function CheckpointPanel({
     }
   };
 
+  const setDefault = async (name: string) => {
+    setBusy(`def:${name}`);
+    try {
+      await client.setWorkflowModelDefault(
+        workflowId,
+        opPrefix === "dm" ? "unet_name" : "ckpt_name",
+        name
+      );
+      setWfDefault(name);
+    } catch (e) {
+      onError(String(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -104,6 +143,8 @@ export default function CheckpointPanel({
         <p className="truncate text-[11px] text-muted">
           {value ? (
             <>Selected: <span className="text-text">{value}</span></>
+          ) : wfDefault ? (
+            <>Default: <span className="text-text">{wfDefault}</span></>
           ) : (
             "Workflow default"
           )}
@@ -137,6 +178,22 @@ export default function CheckpointPanel({
                       tabIndex={-1}
                       onClick={(e) => {
                         e.stopPropagation();
+                        if (!busy && f.name !== wfDefault) void setDefault(f.name);
+                      }}
+                      title={f.name === wfDefault ? "Workflow default" : "Set as workflow default"}
+                      className={`shrink-0 transition-colors ${
+                        f.name === wfDefault
+                          ? "text-accent"
+                          : `text-muted ${busy ? "opacity-40" : "hover:text-accent"}`
+                      }`}
+                    >
+                      <Star size={12} fill={f.name === wfDefault ? "currentColor" : "none"} />
+                    </span>
+                    <span
+                      role="button"
+                      tabIndex={-1}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (!busy) void remove(f.name);
                       }}
                       title="Delete from volume"
@@ -149,7 +206,11 @@ export default function CheckpointPanel({
               })}
             </div>
           )}
-          {value && <p className="text-[10px] text-muted">Selected: {value} — overrides the workflow default.</p>}
+          {value && (
+            <p className="text-[10px] text-muted">
+              Selected: {value} — overrides the workflow default{wfDefault ? ` (${wfDefault})` : ""}.
+            </p>
+          )}
 
           <div className="flex gap-2">
             <TextInput

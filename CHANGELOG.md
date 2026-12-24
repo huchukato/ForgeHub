@@ -3,6 +3,13 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.6] — 2026-12-24
+
+- **Model picker panels show the baked default** — Checkpoint / Diffusion model panels now display the workflow's default model name when collapsed, instead of a bare "Workflow default" label
+- **Set any model as the workflow default** — star a file in the checkpoint/diffusion panel to rewrite the baked model input in the workflow graph; the next run uses it as the default
+- Pony workflow: baked default checkpoint is now `pmpReforged` (was `pmpIncaseStyle`)
+- Fix: `RELEASE_NOTES` was referenced but never defined — main no longer fails typecheck; the what's-new banner lists per-release highlights from `RELEASE_NOTES` plus newly added workflows
+
 ## [0.5.5] — 2026-12-24
 
 - **Comfy Cloud section in the sidebar** — imported cloud workflows get their own "Comfy Cloud" group instead of mixing into your RunPod endpoint workflows

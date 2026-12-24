@@ -211,7 +211,7 @@ class WorkflowCatalog:
         results.sort(key=lambda m: (m.order if m.order is not None else 9999, m.name.lower()))
         return results
 
-    def get_workflow(self, workflow_id: str) -> tuple[dict[str, Any], WorkflowMeta] | None:
+    def _find(self, workflow_id: str) -> tuple[Path, dict[str, Any], WorkflowMeta] | None:
         for directory in self._dirs():
             for path in directory.rglob("*.json"):
                 if path.name.endswith(".meta.json"):
@@ -220,7 +220,15 @@ class WorkflowCatalog:
                     workflow = load_workflow(path)
                     meta = load_meta(path, workflow, directory)
                     if meta.id == workflow_id or _slugify(path.stem) == workflow_id:
-                        return workflow, meta
+                        return path, workflow, meta
                 except Exception:
                     continue
         return None
+
+    def get_workflow(self, workflow_id: str) -> tuple[dict[str, Any], WorkflowMeta] | None:
+        found = self._find(workflow_id)
+        return (found[1], found[2]) if found else None
+
+    def get_workflow_path(self, workflow_id: str) -> Path | None:
+        found = self._find(workflow_id)
+        return found[0] if found else None

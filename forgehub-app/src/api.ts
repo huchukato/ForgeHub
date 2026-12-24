@@ -662,6 +662,13 @@ export class ForgeHubClient {
     return this.request<Record<string, unknown>>(`/workflows/${id}/raw`);
   }
 
+  async setWorkflowModelDefault(id: string, key: string, value: string): Promise<{ updated: number }> {
+    return this.request(`/workflows/${id}/model-default`, {
+      method: "POST",
+      body: JSON.stringify({ key, value }),
+    });
+  }
+
   async chat(
     messages: ChatMessage[],
     options: ChatOptions = {},

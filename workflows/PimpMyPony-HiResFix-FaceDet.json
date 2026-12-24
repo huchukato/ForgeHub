@@ -11,7 +11,7 @@
     },
     "class_type": "WildcardProcessor",
     "_meta": {
-      "title": "🃏 Wildcard Processor"
+      "title": "\ud83c\udccf Wildcard Processor"
     }
   },
   "148": {
@@ -29,7 +29,7 @@
   },
   "92:131": {
     "inputs": {
-      "ckpt_name": "pimpmypony_pmpIncaseStyle.safetensors",
+      "ckpt_name": "pimpmypony_pmpReforged.safetensors",
       "config_name": "Default",
       "vae_name": "Baked VAE",
       "clip_skip": -2,

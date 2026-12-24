@@ -37,6 +37,8 @@ import { LangContext, Language, format, getStoredLang, storeLang, useT } from ".
 import pkg from "../package.json";
 
 const APP_VERSION = pkg.version;
+// Highlights shown in the "what's new" banner — edit per release.
+const RELEASE_NOTES: string[] = [];
 
 export default function App() {
   const [lang, setLangState] = useState<Language>(getStoredLang);
