@@ -1,4 +1,4 @@
-import { Check, ChevronRight, ExternalLink, Key, Languages, HardDrive, Rocket, AlertTriangle } from "lucide-react";
+import { Check, ChevronRight, Cloud, ExternalLink, Key, Languages, HardDrive, Rocket, AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ForgeHubClient } from "../api";
 import { LANGUAGES } from "../i18n";
@@ -29,9 +29,12 @@ export default function OnboardingWizard({ client, onDone }: Props) {
   const [s3Secret, setS3Secret] = useState("");
   const [s3Bucket, setS3Bucket] = useState("");
   const [s3Dc, setS3Dc] = useState("");
+  const [cloudKey, setCloudKey] = useState("");
+  const [cloudTest, setCloudTest] = useState<string | null>(null);
+  const [cloudTesting, setCloudTesting] = useState(false);
 
   useEffect(() => {
-    if (step !== 3) return;
+    if (step !== 4) return;
     client.getRunpodEndpoints()
       .then((eps) => setLiveEndpoints(eps.map((e) => e.name)))
       .catch(() => setLiveEndpoints(null));
@@ -52,7 +55,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
   };
 
   const saveS3 = async () => {
-    if (!s3Id.trim() && !s3Secret.trim() && !s3Bucket.trim()) return setStep(5);
+    if (!s3Id.trim() && !s3Secret.trim() && !s3Bucket.trim()) return setStep(6);
     setSaving(true);
     setErr("");
     try {
@@ -62,7 +65,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
         runpod_s3_bucket: s3Bucket.trim() || undefined,
         runpod_s3_datacenter: s3Dc.trim().toLowerCase() || undefined,
       });
-      setStep(5);
+      setStep(6);
     } catch (e) {
       setErr(String(e));
     } finally {
@@ -70,9 +73,39 @@ export default function OnboardingWizard({ client, onDone }: Props) {
     }
   };
 
+  const saveCloud = async () => {
+    if (!cloudKey.trim()) return setStep(3);
+    setSaving(true);
+    setErr("");
+    try {
+      await client.saveSettings({ comfy_cloud_api_key: cloudKey.trim() });
+      setStep(3);
+    } catch (e) {
+      setErr(String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const testCloud = async () => {
+    setCloudTesting(true);
+    setCloudTest(null);
+    try {
+      const r = await client.testComfyCloud({ api_key: cloudKey.trim() || undefined });
+      const b = r.balance;
+      const credits = b?.available && b.credits != null ? `${b.credits} credits` : "key valid";
+      setCloudTest(r.ok ? `Connected — ${credits}` : (r.error ?? "Connection failed").slice(0, 120));
+    } catch (e) {
+      setCloudTest(String(e));
+    } finally {
+      setCloudTesting(false);
+    }
+  };
+
   const steps = [
     { icon: Languages, title: "Language" },
     { icon: Key, title: "RunPod API key" },
+    { icon: Cloud, title: "Comfy Cloud" },
     { icon: HardDrive, title: "Network volume" },
     { icon: Rocket, title: "Serverless workers" },
     { icon: HardDrive, title: "Output storage (S3)" },
@@ -141,6 +174,40 @@ export default function OnboardingWizard({ client, onDone }: Props) {
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-[13px] text-muted leading-relaxed">
+              Optional — run workflows on Comfy's own cloud (cloud.comfy.org) instead of RunPod: no endpoints to deploy, you pay per job in credits. You can also set this later in Settings → Comfy Cloud.
+            </p>
+            <input
+              type="password"
+              value={cloudKey}
+              onChange={(e) => setCloudKey(e.target.value)}
+              placeholder="Comfy Cloud API key"
+              className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
+            />
+            <div className="flex items-center gap-3">
+              <a href="https://platform.comfy.org" target="_blank" rel="noreferrer"
+                className="flex items-center gap-1 text-[11px] text-accent hover:underline">
+                <ExternalLink size={11} /> platform.comfy.org → API keys
+              </a>
+              <button onClick={testCloud} disabled={cloudTesting}
+                className="text-[11px] text-muted hover:text-text disabled:opacity-50">
+                {cloudTesting ? "…" : "Test connection"}
+              </button>
+            </div>
+            {cloudTest && <p className="text-[11px] text-muted">{cloudTest}</p>}
+            {err && <p className="text-[11px] text-danger">{err}</p>}
+            <div className="flex justify-between pt-2">
+              <button onClick={() => setStep(3)} className="text-[11px] text-muted hover:text-text">Skip</button>
+              <button onClick={saveCloud} disabled={saving}
+                className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
+                {saving ? "…" : "Next"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-3">
+            <p className="text-[13px] text-muted leading-relaxed">
               Workflows download models to your network volume on first boot. Create one (≥100&nbsp;GB) in the datacenter where you will deploy the endpoints.
             </p>
             <a href={withReferral("https://console.runpod.io/user/storage/create")} target="_blank" rel="noreferrer"
@@ -148,12 +215,12 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               <HardDrive size={14} /> console.runpod.io → Create network volume
             </a>
             <div className="flex justify-end pt-2">
-              <button onClick={() => setStep(3)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">Next</button>
+              <button onClick={() => setStep(4)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">Next</button>
             </div>
           </div>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <div className="space-y-3">
             <p className="text-[13px] text-muted leading-relaxed">
               Large video outputs are offloaded to the S3-compatible storage on your network volume — without these keys, saving big videos (e.g. MMH3) fails. You can also set them later in Settings → Output storage.
@@ -192,7 +259,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
             </div>
             {err && <p className="text-[11px] text-danger">{err}</p>}
             <div className="flex justify-between pt-2">
-              <button onClick={() => setStep(5)} className="text-[11px] text-muted hover:text-text">Skip</button>
+              <button onClick={() => setStep(6)} className="text-[11px] text-muted hover:text-text">Skip</button>
               <button onClick={saveS3} disabled={saving}
                 className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
                 {saving ? "…" : "Next"}
@@ -201,7 +268,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
           </div>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <div className="space-y-3">
             <p className="text-[13px] text-muted leading-relaxed">
               One last step — each deployed endpoint needs the volume attached:
@@ -222,7 +289,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
           </div>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <div className="space-y-2.5">
             <p className="text-[13px] text-muted leading-relaxed">
               Deploy the workers you need from the RunPod Hub — ForgeHub resolves each workflow to an endpoint by name (or just use the Public Endpoints, no deploy needed).
@@ -247,7 +314,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               );
             })}
             <div className="flex justify-end pt-2">
-              <button onClick={() => setStep(4)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">Next</button>
+              <button onClick={() => setStep(5)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">Next</button>
             </div>
           </div>
         )}

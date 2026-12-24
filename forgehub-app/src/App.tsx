@@ -1,4 +1,4 @@
-import { Check, Download, Expand, ExternalLink, Eye, EyeOff, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
+import { Check, Cloud, Download, Expand, ExternalLink, Eye, EyeOff, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
 import { withReferral } from "./utils/hubUrl";
@@ -269,7 +269,8 @@ export default function App() {
       }
       client.getSettings().then((s) => {
         setEndpointId(s.runpod_endpoint_id);
-        if (!s.runpod_api_key_set) setOnboarding(true);
+        const wizardKey = `fh-wizard-${APP_VERSION}`;
+        if (!s.runpod_api_key_set || localStorage.getItem(wizardKey) !== "1") setOnboarding(true);
         else {
           client.getRunpodEndpoints()
             .then((eps) => setEndpointNames(eps.map((e) => e.name)))
@@ -1020,6 +1021,19 @@ const execute = async () => {
               </button>
             ))}
             <button
+              onClick={() => setCloudImportOpen(true)}
+              title="Comfy Cloud"
+              aria-label="Comfy Cloud"
+              aria-pressed={cloudImportOpen}
+              className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
+                cloudImportOpen
+                  ? "border-accent/60 bg-accent/10 text-accent shadow-[0_0_14px_rgb(124_92_255/0.18)]"
+                  : "border-border bg-panel text-muted hover:border-border-strong hover:bg-panel-hover hover:text-text"
+              }`}
+            >
+              <Cloud size={17} />
+            </button>
+            <button
               onClick={() => setSettingsOpen(true)}
               title={t.settings}
               className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
@@ -1509,7 +1523,15 @@ const execute = async () => {
         </div>
       )}
 
-      {onboarding && <OnboardingWizard client={client} onDone={() => setOnboarding(false)} />}
+      {onboarding && (
+        <OnboardingWizard
+          client={client}
+          onDone={() => {
+            localStorage.setItem(`fh-wizard-${APP_VERSION}`, "1");
+            setOnboarding(false);
+          }}
+        />
+      )}
 
       <CloudWorkflowsModal
         client={client}

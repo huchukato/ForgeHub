@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.4] — 2026-12-24
+
+- **Comfy Cloud step in the setup wizard** — the onboarding wizard (shown to everyone on this release) now offers a Comfy Cloud API-key step with a connection test, so the cloud backend is discoverable instead of buried in Settings
+- **Cloud button in the top bar** — a cloud icon next to Settings opens the "Import from Comfy Cloud" modal from anywhere
+- Fix: importing cloud workflows on a fresh Comfy account no longer errors with 404 — an empty account now shows an empty list
+
 ## [0.5.3] — 2026-12-24
 
 - **Live preview** — the job card shows the frame/video while the workflow generates (workers stream throttled preview frames into job progress; runpod-qwen21 1.1.14, runpod-minimax-h3 1.3.8, runpod-ltx-25 1.1.9). Cancel mid-job aborts the run as before

@@ -205,7 +205,12 @@ class ComfyCloudClient:
             "full_info": "true" if full_info else "false",
         }
         qs = urllib.parse.urlencode(params)
-        data = await self._request("GET", f"/api/userdata?{qs}")
+        try:
+            data = await self._request("GET", f"/api/userdata?{qs}")
+        except RuntimeError as exc:
+            if "Comfy Cloud 404" in str(exc):
+                return []
+            raise
         return data if isinstance(data, list) else []
 
     async def download_workflow(self, file_path: str) -> dict[str, Any]:
