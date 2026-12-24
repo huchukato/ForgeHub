@@ -3,6 +3,13 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.5] — 2026-12-24
+
+- **Comfy Cloud section in the sidebar** — imported cloud workflows get their own "Comfy Cloud" group instead of mixing into your RunPod endpoint workflows
+- Fix: importing a cloud workflow actually works now — the download path is prefixed with `workflows/` (listings return relative paths)
+- Wizard: S3 step now lists your RunPod network volumes and autofills Volume ID + datacenter; the dialog scrolls on small screens and lands on the workflows view when finished
+- The duplicate cloud icon is gone from the sidebar footer (the top-bar button remains)
+
 ## [0.5.4] — 2026-12-24
 
 - **Comfy Cloud step in the setup wizard** — the onboarding wizard (shown to everyone on this release) now offers a Comfy Cloud API-key step with a connection test, so the cloud backend is discoverable instead of buried in Settings

@@ -269,6 +269,13 @@ export interface RunpodEndpoint {
   workers?: number;
 }
 
+export interface RunpodVolume {
+  id: string;
+  name: string;
+  size?: number;
+  dataCenter: string;
+}
+
 export interface ForgeHubSettings {
   runpod_endpoint_id: string;
   runpod_api_key_set: boolean;
@@ -449,6 +456,12 @@ export class ForgeHubClient {
     const qs = apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : "";
     const data = await this.request<{ endpoints: RunpodEndpoint[] }>(`/runpod/endpoints${qs}`);
     return data.endpoints;
+  }
+
+  async getRunpodVolumes(apiKey?: string): Promise<RunpodVolume[]> {
+    const qs = apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : "";
+    const data = await this.request<{ volumes: RunpodVolume[] }>(`/runpod/network-volumes${qs}`);
+    return data.volumes;
   }
 
   async getHubUpdates(): Promise<HubUpdate[]> {

@@ -347,6 +347,15 @@ async def runpod_endpoints(api_key: str = ""):
         raise HTTPException(status_code=502, detail=str(exc))
 
 
+@app.get("/runpod/network-volumes")
+async def runpod_network_volumes(api_key: str = ""):
+    from forgehub_backend.runpod_client import list_network_volumes
+    try:
+        return {"volumes": await list_network_volumes(api_key or None)}
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
 def _version_in(name: str) -> str:
     m = re.search(r"v(\d+(?:\.\d+)*)", name or "")
     return f"v{m.group(1)}" if m else ""

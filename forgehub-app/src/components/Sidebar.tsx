@@ -47,7 +47,7 @@ interface Props {
   onImportCloud?: () => void;
 }
 
-export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames, mode, onModeChange, editorCount, onOpenExternal, hubUpdates, onImportCloud }: Props) {
+export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames, mode, onModeChange, editorCount, onOpenExternal, hubUpdates }: Props) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
@@ -93,11 +93,17 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
     return g;
   }, [filtered]);
 
+  const ccGroups = useMemo(() => {
+    const g: Record<string, Workflow[]> = {};
+    for (const w of filtered) if (w.provider === "comfy_cloud") (g[w.category || "other"] ||= []).push(w);
+    return g;
+  }, [filtered]);
+
   const { epGroups, availGroups } = useMemo(() => {
     const live: Record<string, Workflow[]> = {};
     const avail: Record<string, Workflow[]> = {};
     for (const w of filtered) {
-      if (w.public_endpoint) continue;
+      if (w.public_endpoint || w.provider === "comfy_cloud") continue;
       const notDeployed = w.endpoint_name && endpointNames !== null && endpointLive(w.endpoint_name) === false;
       const g = notDeployed ? avail : live;
       (g[w.category || "other"] ||= []).push(w);
@@ -221,6 +227,24 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
           </div>
         )}
 
+        {Object.keys(ccGroups).length > 0 && (
+          <div className="mb-4">
+            <div className="flex items-center gap-1.5 px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <Cloud size={11} className="text-cloud" />
+              Comfy Cloud
+              <span className="ml-auto text-faint">{Object.values(ccGroups).flat().length}</span>
+            </div>
+            {Object.entries(ccGroups).map(([cat, list]) =>
+              renderGroup(
+                `cc:${cat}`,
+                OUTPUT_ICONS[list[0]?.outputs?.[0] || ""] ?? <Cloud size={13} />,
+                (t.categories as Record<string, string>)[cat] ?? cat,
+                list,
+              ),
+            )}
+          </div>
+        )}
+
         {Object.keys(epGroups).length > 0 && (
           <div>
             <div className="flex items-center gap-1.5 px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
@@ -271,15 +295,6 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
             <span className="shrink-0 text-faint">endpoint</span>
             <span className="truncate font-mono text-muted">{endpointId || "not set"}</span>
           </div>
-          {onImportCloud && (
-            <button
-              onClick={onImportCloud}
-              title={t.cloudImportTitle}
-              className="shrink-0 rounded-lg border border-border bg-panel p-1.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-cloud"
-            >
-              <Cloud size={14} />
-            </button>
-          )}
           {onOpenExternal && (
             <>
               <button

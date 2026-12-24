@@ -1528,6 +1528,7 @@ const execute = async () => {
           client={client}
           onDone={() => {
             localStorage.setItem(`fh-wizard-${APP_VERSION}`, "1");
+            setAppMode("workflows");
             setOnboarding(false);
           }}
         />

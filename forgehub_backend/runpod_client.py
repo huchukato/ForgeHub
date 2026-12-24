@@ -42,6 +42,34 @@ async def list_endpoints(api_key: str | None = None) -> list[dict[str, Any]]:
     ]
 
 
+async def list_network_volumes(api_key: str | None = None) -> list[dict[str, Any]]:
+    """List the account's network volumes — used to prefill the S3 output
+    storage settings (bucket = volume id, datacenter = volume dc)."""
+    key = api_key or SETTINGS.runpod_api_key
+    if not key:
+        raise RuntimeError("RunPod API key not set")
+    async with aiohttp.ClientSession(
+        timeout=aiohttp.ClientTimeout(total=20),
+        headers={"Authorization": f"Bearer {key}"},
+    ) as session:
+        async with session.get("https://api.runpod.io/v2/network-volumes") as resp:
+            body = await resp.text()
+            if not resp.ok:
+                raise RuntimeError(f"RunPod {resp.status}: {body[:300]}")
+            data = json.loads(body)
+    items = data.get("networkVolumes") if isinstance(data, dict) else data
+    return [
+        {
+            "id": v.get("id", ""),
+            "name": v.get("name", ""),
+            "size": v.get("size"),
+            "dataCenter": (v.get("dataCenter") or {}).get("id")
+                if isinstance(v.get("dataCenter"), dict) else v.get("dataCenter") or "",
+        }
+        for v in (items or [])
+    ]
+
+
 _HUB_RELEASE_CACHE: dict[str, tuple[float, dict[str, Any] | None]] = {}
 
 _HUB_LISTINGS_QUERY = """

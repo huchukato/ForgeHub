@@ -32,12 +32,19 @@ export default function OnboardingWizard({ client, onDone }: Props) {
   const [cloudKey, setCloudKey] = useState("");
   const [cloudTest, setCloudTest] = useState<string | null>(null);
   const [cloudTesting, setCloudTesting] = useState(false);
+  const [volumes, setVolumes] = useState<import("../api").RunpodVolume[] | null>(null);
 
   useEffect(() => {
-    if (step !== 4) return;
-    client.getRunpodEndpoints()
-      .then((eps) => setLiveEndpoints(eps.map((e) => e.name)))
-      .catch(() => setLiveEndpoints(null));
+    if (step !== 4 && step !== 5) return;
+    if (step === 4) {
+      client.getRunpodEndpoints()
+        .then((eps) => setLiveEndpoints(eps.map((e) => e.name)))
+        .catch(() => setLiveEndpoints(null));
+    } else if (volumes === null) {
+      client.getRunpodVolumes()
+        .then(setVolumes)
+        .catch(() => setVolumes([]));
+    }
   }, [step]);
 
   const saveKey = async () => {
@@ -114,7 +121,7 @@ export default function OnboardingWizard({ client, onDone }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-border bg-panel p-6 shadow-[var(--shadow-pop)]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-panel p-6 shadow-[var(--shadow-pop)]">
         <div className="mb-4 flex items-center gap-2">
           {steps.map((_, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -243,6 +250,22 @@ export default function OnboardingWizard({ client, onDone }: Props) {
               placeholder="S3 Access Secret (rps_…)"
               className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 font-mono text-[12px] outline-none focus:border-accent/70"
             />
+            {volumes && volumes.length > 0 && (
+              <select
+                value={s3Bucket}
+                onChange={(e) => {
+                  const v = volumes.find((x) => x.id === e.target.value);
+                  setS3Bucket(e.target.value);
+                  if (v?.dataCenter) setS3Dc(v.dataCenter);
+                }}
+                className="w-full rounded-lg border border-border bg-bg-elev px-3 py-2 text-[12px] outline-none focus:border-accent/70"
+              >
+                <option value="">Seleziona il tuo network volume…</option>
+                {volumes.map((v) => (
+                  <option key={v.id} value={v.id}>{v.name} — {v.size} GB ({v.dataCenter})</option>
+                ))}
+              </select>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <input
                 value={s3Bucket}

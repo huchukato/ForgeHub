@@ -213,9 +213,13 @@ class ComfyCloudClient:
             raise
         return data if isinstance(data, list) else []
 
+    @staticmethod
+    def _wf_path(file_path: str) -> str:
+        return file_path if "/" in file_path else f"workflows/{file_path}"
+
     async def download_workflow(self, file_path: str) -> dict[str, Any]:
         """Download a workflow JSON file from user data (GET /api/userdata/{file})."""
-        encoded = urllib.parse.quote(file_path, safe="")
+        encoded = urllib.parse.quote(self._wf_path(file_path), safe="")
         data = await self._request("GET", f"/api/userdata/{encoded}")
         if not isinstance(data, dict):
             raise RuntimeError(f"Workflow {file_path} did not return a JSON object")
@@ -228,7 +232,7 @@ class ComfyCloudClient:
         overwrite: bool = True,
     ) -> dict[str, Any]:
         """Upload or update a workflow JSON file in user data (POST /api/userdata/{file})."""
-        encoded = urllib.parse.quote(file_path, safe="")
+        encoded = urllib.parse.quote(self._wf_path(file_path), safe="")
         qs = urllib.parse.urlencode({"overwrite": "true" if overwrite else "false"})
         data = await self._request(
             "POST",
@@ -239,7 +243,7 @@ class ComfyCloudClient:
 
     async def delete_workflow(self, file_path: str) -> None:
         """Delete a workflow file from user data (DELETE /api/userdata/{file})."""
-        encoded = urllib.parse.quote(file_path, safe="")
+        encoded = urllib.parse.quote(self._wf_path(file_path), safe="")
         await self._request("DELETE", f"/api/userdata/{encoded}")
 
     async def upload_asset(
