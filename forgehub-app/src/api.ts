@@ -310,7 +310,7 @@ export interface ExecutionStatus {
   remote_status?: string;
   elapsed_ms?: number;
   cost_usd?: number | null;
-  progress?: { pct: number; stage?: string; step?: number; of?: number; done?: number; total?: number } | null;
+  progress?: { pct: number; stage?: string; step?: number; of?: number; done?: number; total?: number; preview?: { seq: number; media_type?: string; mime_type?: string; b64?: string | null; url?: string | null } | null } | null;
 }
 
 export class ForgeHubClient {

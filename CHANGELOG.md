@@ -3,6 +3,10 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.3] — 2026-12-24
+
+- **Live preview** — the job card shows the frame/video while the workflow generates (workers stream throttled preview frames into job progress; runpod-qwen21 1.1.14, runpod-minimax-h3 1.3.8, runpod-ltx-25 1.1.9). Cancel mid-job aborts the run as before
+
 ## [0.5.2] — 2026-12-24
 
 - **Comfy Cloud backend** — run workflows on Comfy's own cloud (cloud.comfy.org) as an alternative to RunPod. Settings → Comfy Cloud: API key, connection test with credit balance, uploaded-media cleanup policy. Cloud workflows carry a "Cloud" badge in the sidebar; "Import from Comfy Cloud" pulls workflows saved in your Comfy account straight into the app (port of the IVIAI cloud client by Marcos Monteiro, BSL 1.1, with permission)

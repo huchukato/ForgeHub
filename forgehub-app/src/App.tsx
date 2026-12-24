@@ -78,7 +78,7 @@ export default function App() {
     try { localStorage.setItem("fh_wildcard_pins", JSON.stringify(pins)); } catch { /* quota */ }
   }, [pins]);
 
-  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; progress?: { pct: number; stage?: string } | null; cost?: number | null }>>({});
+  const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; progress?: { pct: number; stage?: string; preview?: { seq: number; media_type?: string; mime_type?: string; b64?: string | null; url?: string | null } | null } | null; cost?: number | null }>>({});
   const pollers = useRef<Record<string, number>>({});
   const batchRef = useRef<{ remaining: number; maxInFlight: number; params: Record<string, unknown>; images: string[]; video?: string } | null>(null);
   const inFlightRef = useRef(0);
