@@ -37,6 +37,14 @@ class Settings:
         self.runpod_s3_datacenter = os.getenv("RUNPOD_S3_DATACENTER", "")
         if not self.runpod_s3_endpoint and self.runpod_s3_datacenter:
             self.runpod_s3_endpoint = f"https://s3api-{self.runpod_s3_datacenter.lower()}.runpod.io/"
+        # Comfy Cloud (cloud.comfy.org) — the second execution backend. Jobs
+        # run on Comfy's own infrastructure; input media uploads as assets.
+        self.comfy_cloud_api_key = os.getenv("COMFY_CLOUD_API_KEY", "")
+        self.comfy_cloud_base_url = os.getenv("COMFY_CLOUD_BASE_URL", "https://cloud.comfy.org").rstrip("/")
+        # "off" | "outputs" | "all" — delete uploaded assets from the cloud
+        # account after a job finishes (outputs = only when outputs came back
+        # inline; all = always, e.g. when outputs land in the media library).
+        self.comfy_cloud_remote_cleanup = os.getenv("COMFY_CLOUD_REMOTE_CLEANUP", "off")
         # Local storage for serverless outputs and uploads (base64 payloads
         # have no ComfyUI filesystem behind them).
         self.storage_dir = Path(os.getenv("FORGEHUB_STORAGE_DIR", "data/storage"))
@@ -96,7 +104,11 @@ _SETTINGS_KEYS = (
     "runpod_s3_access_secret",
     "runpod_s3_bucket",
     "runpod_s3_datacenter",
+    "comfy_cloud_api_key",
+    "comfy_cloud_base_url",
 )
+
+_CLEANUP_MODES = ("off", "outputs", "all")
 
 
 def apply_overrides(data: dict):
@@ -107,6 +119,11 @@ def apply_overrides(data: dict):
     SETTINGS.runpod_base_url = f"https://api.runpod.ai/v2/{SETTINGS.runpod_endpoint_id}"
     if SETTINGS.runpod_s3_datacenter:
         SETTINGS.runpod_s3_endpoint = f"https://s3api-{SETTINGS.runpod_s3_datacenter.lower()}.runpod.io/"
+    cleanup = str(data.get("comfy_cloud_remote_cleanup") or "")
+    if cleanup in _CLEANUP_MODES:
+        SETTINGS.comfy_cloud_remote_cleanup = cleanup
+    if SETTINGS.comfy_cloud_base_url:
+        SETTINGS.comfy_cloud_base_url = SETTINGS.comfy_cloud_base_url.rstrip("/")
 
 
 def load_overrides():
@@ -126,7 +143,8 @@ def save_overrides(data: dict):
             current = json.loads(SETTINGS_FILE.read_text())
         except Exception:
             pass
-    current.update({k: v for k, v in data.items() if k in _SETTINGS_KEYS and v})
+    current.update({k: v for k, v in data.items()
+                    if (k in _SETTINGS_KEYS and v) or k == "comfy_cloud_remote_cleanup"})
     SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
     SETTINGS_FILE.write_text(json.dumps(current, indent=2))
     apply_overrides(current)

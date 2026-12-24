@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ChevronDown, ChevronRight, Clapperboard, Download, Image as ImageIcon, Package, Search, Video, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, Clapperboard, Cloud, Download, Image as ImageIcon, Package, Search, Video, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { HubUpdate, Workflow } from "../api";
 import { useT } from "../i18n";
@@ -44,9 +44,10 @@ interface Props {
   editorCount?: number;
   onOpenExternal?: (url: string) => void;
   hubUpdates?: Record<string, HubUpdate>;
+  onImportCloud?: () => void;
 }
 
-export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames, mode, onModeChange, editorCount, onOpenExternal, hubUpdates }: Props) {
+export default function Sidebar({ workflows, selectedId, onSelect, endpointId, endpointNames, mode, onModeChange, editorCount, onOpenExternal, hubUpdates, onImportCloud }: Props) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
@@ -137,7 +138,11 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
         )}
       </div>
       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-faint">
-        {w.public_endpoint ? (
+        {w.provider === "comfy_cloud" ? (
+          <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-cloud/40 bg-cloud/10 px-1 py-px text-[9px] font-semibold text-cloud">
+            <Cloud size={8} /> Cloud
+          </span>
+        ) : w.public_endpoint ? (
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-magenta/40 bg-magenta/10 px-1 py-px text-[9px] font-semibold text-magenta">
             <Zap size={8} /> RunPod
           </span>
@@ -266,6 +271,15 @@ export default function Sidebar({ workflows, selectedId, onSelect, endpointId, e
             <span className="shrink-0 text-faint">endpoint</span>
             <span className="truncate font-mono text-muted">{endpointId || "not set"}</span>
           </div>
+          {onImportCloud && (
+            <button
+              onClick={onImportCloud}
+              title={t.cloudImportTitle}
+              className="shrink-0 rounded-lg border border-border bg-panel p-1.5 text-muted transition-all duration-150 hover:border-border-strong hover:bg-panel-hover hover:text-cloud"
+            >
+              <Cloud size={14} />
+            </button>
+          )}
           {onOpenExternal && (
             <>
               <button

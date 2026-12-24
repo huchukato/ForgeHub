@@ -30,6 +30,8 @@ class WorkflowMeta(BaseModel):
     endpoint_name: str = ""  # name pattern resolved to a live endpoint id at submit time
     requires_endpoint: bool = False  # set when meta declares endpoint_id (even empty): hidden until configured
     public_endpoint: bool = False  # RunPod Public Endpoint (no ComfyUI graph; output is output.result)
+    provider: str = "runpod"  # "runpod" | "comfy_cloud" — execution backend for this workflow
+    comfy_cloud_url: str = ""  # per-workflow cloud override (multi-account setups)
     price_hint: str = ""  # static per-use price shown in UI (PEs bill fixed prices, not GPU time)
     added_in: str = ""  # app version that introduced this workflow — drives the NEW badge
     hub_url: str = ""  # RunPod Hub page to deploy the required worker from
@@ -39,6 +41,7 @@ class WorkflowMeta(BaseModel):
     checkpoints: bool = False  # workflow supports the checkpoint picker (worker exposes ckpt_* ops)
     diffusion_models: bool = False  # workflow supports the diffusion-model picker (worker exposes dm_* ops)
     hide_outputs: bool = False  # recipe UI owns the canvas — outputs sidebar hidden (media still land in Library)
+    prune_unfed_loaders: bool = False  # worker drops LoadImage/Video/Audio nodes the job's uploads didn't feed
 
 
 class WorkflowListResponse(BaseModel):

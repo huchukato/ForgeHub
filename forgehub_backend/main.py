@@ -284,7 +284,30 @@ async def get_settings():
         "runpod_s3_access_secret_set": bool(SETTINGS.runpod_s3_access_secret),
         "runpod_s3_bucket": SETTINGS.runpod_s3_bucket,
         "runpod_s3_datacenter": SETTINGS.runpod_s3_datacenter,
+        "comfy_cloud_api_key_set": bool(SETTINGS.comfy_cloud_api_key),
+        "comfy_cloud_base_url": SETTINGS.comfy_cloud_base_url,
+        "comfy_cloud_remote_cleanup": SETTINGS.comfy_cloud_remote_cleanup,
     }
+
+
+@app.post("/settings/comfy-cloud/test")
+async def test_comfy_cloud(body: dict | None = None):
+    """Verify the Comfy Cloud credentials; returns user info + credit balance."""
+    from forgehub_backend.comfy_cloud_client import ComfyCloudClient
+    payload = body or {}
+    api_key = str(payload.get("api_key") or SETTINGS.comfy_cloud_api_key or "").strip()
+    base_url = str(payload.get("base_url") or SETTINGS.comfy_cloud_base_url or "").strip()
+    if not api_key:
+        return {"ok": False, "error": "No Comfy Cloud API key configured"}
+    cc = ComfyCloudClient(api_key=api_key, base_url=base_url or None)
+    try:
+        user = await cc.get_user()
+    except Exception as exc:
+        await cc.close()
+        return {"ok": False, "error": str(exc)}
+    balance = await cc.get_balance()
+    await cc.close()
+    return {"ok": True, "user": user, "balance": balance}
 
 
 @app.put("/settings")
@@ -471,6 +494,81 @@ async def get_workflow_raw(workflow_id: str):
     if result is None:
         raise HTTPException(status_code=404, detail="Workflow not found")
     return result[0]
+
+
+def _require_comfy_cloud_client(base_url: str | None = None):
+    from forgehub_backend.comfy_cloud_client import ComfyCloudClient
+    api_key = (SETTINGS.comfy_cloud_api_key or "").strip()
+    if not api_key:
+        raise HTTPException(status_code=400, detail="No Comfy Cloud API key configured (Settings)")
+    return ComfyCloudClient(api_key=api_key, base_url=base_url or None)
+
+
+def _cloud_custom_dir() -> Path:
+    d = SETTINGS.storage_dir / "workflows-custom" / "comfy-cloud"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+@app.get("/comfy-cloud/workflows")
+async def list_comfy_cloud_workflows(directory: str = "workflows/"):
+    """List workflow files saved in the user's Comfy Cloud account."""
+    client = _require_comfy_cloud_client()
+    try:
+        items = await client.list_workflows(directory=directory)
+    except Exception as exc:
+        await client.close()
+        raise HTTPException(status_code=502, detail=f"Comfy Cloud listing failed: {exc}")
+    await client.close()
+    return {"workflows": items}
+
+
+@app.post("/comfy-cloud/workflows/import")
+async def import_comfy_cloud_workflow(body: dict):
+    """Download a workflow JSON from the cloud account into the custom dir."""
+    client = _require_comfy_cloud_client()
+    file_path = str(body.get("file_path") or "").strip()
+    if not file_path:
+        raise HTTPException(status_code=400, detail="file_path is required")
+    try:
+        workflow = await client.download_workflow(file_path)
+    except Exception as exc:
+        await client.close()
+        raise HTTPException(status_code=502, detail=f"Comfy Cloud download failed: {exc}")
+    await client.close()
+    if not isinstance(workflow, dict):
+        raise HTTPException(status_code=502, detail="Downloaded workflow is not a JSON object")
+    stem = Path(file_path).stem or "cloud-workflow"
+    target_dir = _cloud_custom_dir()
+    wf_path = target_dir / f"{stem}.json"
+    wf_path.write_text(json.dumps(workflow, indent=2), encoding="utf-8")
+    meta_path = target_dir / f"{stem}.meta.json"
+    if not meta_path.exists():
+        meta = {
+            "id": stem.lower(),
+            "name": stem.replace("_", " ").replace("-", " ").title(),
+            "category": "other",
+            "description": f"Imported from Comfy Cloud ({file_path})",
+            "provider": "comfy_cloud",
+        }
+        meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return {"status": "imported", "workflow_id": stem.lower(), "file": wf_path.name}
+
+
+@app.delete("/comfy-cloud/workflows/remote")
+async def delete_comfy_cloud_remote_workflow(body: dict):
+    """Delete a workflow file from the cloud account (local copy untouched)."""
+    client = _require_comfy_cloud_client()
+    file_path = str(body.get("file_path") or "").strip()
+    if not file_path:
+        raise HTTPException(status_code=400, detail="file_path is required")
+    try:
+        await client.delete_workflow(file_path)
+    except Exception as exc:
+        await client.close()
+        raise HTTPException(status_code=502, detail=f"Comfy Cloud delete failed: {exc}")
+    await client.close()
+    return {"status": "deleted", "file_path": file_path}
 
 
 def _chat_unavailable() -> bool:
@@ -877,13 +975,37 @@ async def execute(request: ExecuteRequest) -> ExecuteResponse:
             job_input["images"] = request.images
     if request.video:
         job_input["video"] = request.video
+    # V2 media bindings: a media param may declare explicit loader targets
+    # ("target": "<node_id>:<widget>" or a list of them) — the worker patches
+    # those nodes instead of walking loaders in id order.
+    media_targets: dict[str, list[str]] = {}
+    for p in meta.parameters:
+        if not isinstance(p, dict) or p.get("type") not in ("images", "video", "audio"):
+            continue
+        tgt = p.get("target")
+        tgts = [tgt] if isinstance(tgt, str) else (tgt if isinstance(tgt, list) else [])
+        binds = [t.removeprefix("node:") for t in tgts
+                 if isinstance(t, str) and ":" in t
+                 and t not in ("job", "ui", "prompt") and not t.startswith("node:")]
+        if binds:
+            media_targets.setdefault(str(p["type"]), []).extend(binds)
+    if media_targets:
+        job_input["media_targets"] = media_targets
+    if meta.prune_unfed_loaders:
+        job_input["prune_unfed_loaders"] = True
 
+    provider = meta.provider if meta.provider in ("runpod", "comfy_cloud") else "runpod"
+    if provider == "comfy_cloud" and not SETTINGS.comfy_cloud_api_key:
+        raise HTTPException(
+            status_code=400,
+            detail="This workflow runs on Comfy Cloud — set the API key in Settings first")
     try:
         job_id = await backend.queue(
             workflow, node_params, job_input, client_id=request.client_id,
             job_meta={"workflow": meta.id, "parameters": raw_parameters,
                       "parameters_expanded": job_params},
             public_endpoint=meta.public_endpoint,
+            provider=provider,
         )
         return ExecuteResponse(prompt_id=job_id, status="queued")
     except HTTPException:
@@ -1243,7 +1365,8 @@ async def apply_chat_actions(payload: dict[str, Any]):
         ep_id = await _resolve_endpoint_id(meta)
         if ep_id:
             job_input["endpoint_id"] = ep_id
-    job_id = await backend.queue(workflow, parameters, job_input)
+    provider = meta.provider if meta.provider in ("runpod", "comfy_cloud") else "runpod"
+    job_id = await backend.queue(workflow, parameters, job_input, provider=provider)
     return {
         "status": "queued",
         "prompt_id": job_id,

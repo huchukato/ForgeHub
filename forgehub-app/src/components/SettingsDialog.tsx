@@ -65,6 +65,12 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
   const [s3SecretSet, setS3SecretSet] = useState(false);
   const [s3Bucket, setS3Bucket] = useState("");
   const [s3Datacenter, setS3Datacenter] = useState("");
+  const [cloudKey, setCloudKey] = useState("");
+  const [cloudKeySet, setCloudKeySet] = useState(false);
+  const [cloudBaseUrl, setCloudBaseUrl] = useState("https://cloud.comfy.org");
+  const [cloudCleanup, setCloudCleanup] = useState("off");
+  const [cloudTesting, setCloudTesting] = useState(false);
+  const [cloudTestMsg, setCloudTestMsg] = useState("");
   const bridge = (window as { forgehub?: ForgehubBridge }).forgehub;
   const [upd, setUpd] = useState<UpdateInfo | null>(null);
   const [updChecking, setUpdChecking] = useState(false);
@@ -134,6 +140,11 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
       setS3Datacenter(s.runpod_s3_datacenter);
       setS3AccessId("");
       setS3AccessSecret("");
+      setCloudKeySet(!!s.comfy_cloud_api_key_set);
+      setCloudBaseUrl(s.comfy_cloud_base_url || "https://cloud.comfy.org");
+      setCloudCleanup(s.comfy_cloud_remote_cleanup || "off");
+      setCloudKey("");
+      setCloudTestMsg("");
       if (s.runpod_api_key_set && !s.runpod_endpoint_id) detect("");
       if (s.chat_llm_url && (s.chat_llm_key_set || !serviceNeedsKey(svc?.id ?? "custom"))) {
         fetchModels(s.chat_llm_url, s.chat_llm_key_set || !serviceNeedsKey(svc?.id ?? "custom"));
@@ -359,6 +370,74 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
 
         <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
           <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
+            <Zap size={11} />
+          </span>
+          {t.cloudSection}
+        </div>
+        <div className="mb-3 text-[11px] text-muted">
+          {t.cloudHint}{" "}
+          <a href="https://platform.comfy.org" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            {t.getApiKey}
+          </a>
+        </div>
+        <Label>
+          {t.apiKey} {cloudKeySet && <span className="normal-case text-accent">{t.apiKeySet}</span>}
+        </Label>
+        <TextInput
+          type="password"
+          value={cloudKey}
+          onChange={(e) => setCloudKey(e.target.value.trim())}
+          placeholder="••••••••"
+          className="mb-3 font-mono"
+        />
+        <Label>{t.cloudBaseUrl}</Label>
+        <TextInput
+          value={cloudBaseUrl}
+          onChange={(e) => setCloudBaseUrl(e.target.value.trim())}
+          placeholder="https://cloud.comfy.org"
+          className="mb-3 font-mono"
+        />
+        <Label>{t.cloudCleanup}</Label>
+        <div className="mb-3">
+          <Select value={cloudCleanup} onChange={(e) => setCloudCleanup(e.target.value)}>
+            <option value="off">{t.cloudCleanupOff}</option>
+            <option value="outputs">{t.cloudCleanupOutputs}</option>
+            <option value="all">{t.cloudCleanupAll}</option>
+          </Select>
+        </div>
+        <div className="mb-4 flex items-center gap-2">
+          <Button
+            variant="ghost"
+            disabled={cloudTesting}
+            onClick={async () => {
+              setCloudTesting(true);
+              setCloudTestMsg("");
+              try {
+                const r = await client.testComfyCloud({
+                  api_key: cloudKey || undefined,
+                  base_url: cloudBaseUrl || undefined,
+                });
+                if (r.ok) {
+                  const b = r.balance;
+                  const credits = b?.available && b.credits != null ? `${b.credits} credits` : "key valid";
+                  setCloudTestMsg(format(t.cloudTestOk, credits));
+                } else {
+                  setCloudTestMsg(`${t.cloudTestFail}: ${(r.error || "").slice(0, 120)}`);
+                }
+              } catch (e) {
+                setCloudTestMsg(`${t.cloudTestFail}: ${String(e).slice(0, 120)}`);
+              } finally {
+                setCloudTesting(false);
+              }
+            }}
+          >
+            {cloudTesting ? t.cloudTesting : t.cloudTest}
+          </Button>
+          {cloudTestMsg && <span className="text-[11px] text-muted">{cloudTestMsg}</span>}
+        </div>
+
+        <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
             <HardDrive size={11} />
           </span>
           Civitai
@@ -513,6 +592,9 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
                   runpod_s3_access_secret: s3AccessSecret || undefined,
                   runpod_s3_bucket: s3Bucket || undefined,
                   runpod_s3_datacenter: s3Datacenter || undefined,
+                  comfy_cloud_api_key: cloudKey || undefined,
+                  comfy_cloud_base_url: cloudBaseUrl || undefined,
+                  comfy_cloud_remote_cleanup: cloudCleanup,
                 });
                 setKeySet(s.runpod_api_key_set);
                 setLlmKeySet(s.chat_llm_key_set);
@@ -520,6 +602,7 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
                 setHfKeySet(s.hf_api_key_set);
                 setS3IdSet(s.runpod_s3_access_id_set);
                 setS3SecretSet(s.runpod_s3_access_secret_set);
+                setCloudKeySet(s.comfy_cloud_api_key_set);
                 setApiKey("");
                 setLlmKey("");
                 setS3AccessId("");

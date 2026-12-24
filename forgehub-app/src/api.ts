@@ -26,6 +26,7 @@ export interface Workflow {
   public_endpoint?: boolean;
   endpoint_name?: string;
   requires_endpoint?: boolean;
+  provider?: string;
   price_hint?: string;
   added_in?: string;
   hub_url?: string;
@@ -280,6 +281,24 @@ export interface ForgeHubSettings {
   runpod_s3_access_secret_set: boolean;
   runpod_s3_bucket: string;
   runpod_s3_datacenter: string;
+  comfy_cloud_api_key_set: boolean;
+  comfy_cloud_base_url: string;
+  comfy_cloud_remote_cleanup: string;
+}
+
+export interface CloudBalance {
+  available: boolean;
+  credits: number | null;
+  usd: number | null;
+  portal_url: string;
+  reason?: string;
+}
+
+export interface CloudTestResult {
+  ok: boolean;
+  error?: string;
+  user?: Record<string, unknown>;
+  balance?: CloudBalance;
 }
 
 export interface ExecutionStatus {
@@ -358,12 +377,31 @@ export class ForgeHubClient {
       hf_api_key?: string;
       runpod_s3_access_id?: string;
       runpod_s3_access_secret?: string;
+      comfy_cloud_api_key?: string;
     }
   ): Promise<ForgeHubSettings> {
     return this.request<ForgeHubSettings>("/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+    });
+  }
+
+  async testComfyCloud(body: { api_key?: string; base_url?: string } = {}): Promise<CloudTestResult> {
+    return this.request<CloudTestResult>("/settings/comfy-cloud/test", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async listCloudWorkflows(directory = "workflows/"): Promise<{ workflows: Array<Record<string, unknown>> }> {
+    return this.request(`/comfy-cloud/workflows?directory=${encodeURIComponent(directory)}`);
+  }
+
+  async importCloudWorkflow(filePath: string): Promise<{ status: string; workflow_id: string }> {
+    return this.request("/comfy-cloud/workflows/import", {
+      method: "POST",
+      body: JSON.stringify({ file_path: filePath }),
     });
   }
 

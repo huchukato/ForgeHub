@@ -403,6 +403,22 @@ export interface Translations {
   s3AccessSecret: string;
   s3Volume: string;
   s3Datacenter: string;
+  cloudSection: string;
+  cloudHint: string;
+  cloudBaseUrl: string;
+  cloudCleanup: string;
+  cloudCleanupOff: string;
+  cloudCleanupOutputs: string;
+  cloudCleanupAll: string;
+  cloudTest: string;
+  cloudTesting: string;
+  cloudTestOk: string;
+  cloudTestFail: string;
+  cloudImportTitle: string;
+  cloudImportBtn: string;
+  cloudImportDone: string;
+  cloudImportEmpty: string;
+  cloudImportHint: string;
   civitaiHint: string;
   hfHint: string;
   save: string;
@@ -937,6 +953,22 @@ export const translations: Record<Language, Translations> = {
     s3AccessSecret: "S3 Access Secret",
     s3Volume: "Network volume ID",
     s3Datacenter: "Datacenter",
+    cloudSection: "Comfy Cloud",
+    cloudHint: "Run workflows on Comfy's own cloud (cloud.comfy.org) instead of RunPod. Create an API key in your Comfy account settings.",
+    cloudBaseUrl: "API base URL",
+    cloudCleanup: "Uploaded media cleanup",
+    cloudCleanupOff: "Keep everything",
+    cloudCleanupOutputs: "Delete after successful jobs",
+    cloudCleanupAll: "Always delete",
+    cloudTest: "Test connection",
+    cloudTesting: "Testing…",
+    cloudTestOk: "Connected — {0}",
+    cloudTestFail: "Connection failed",
+    cloudImportTitle: "Import from Comfy Cloud",
+    cloudImportBtn: "Import",
+    cloudImportDone: "Imported",
+    cloudImportEmpty: "No workflows found in your Comfy account",
+    cloudImportHint: "Imported workflows appear in the sidebar and run on Comfy Cloud.",
     save: "Save",
     saving: "Saving…",
     updateAvailable: "ForgeHub v{0} is available",
@@ -1466,6 +1498,22 @@ export const translations: Record<Language, Translations> = {
     s3AccessSecret: "S3 Access Secret",
     s3Volume: "Network volume ID",
     s3Datacenter: "Datacenter",
+    cloudSection: "Comfy Cloud",
+    cloudHint: "Esegui i workflow sul cloud di Comfy (cloud.comfy.org) invece che su RunPod. La API key si crea nelle impostazioni del tuo account Comfy.",
+    cloudBaseUrl: "URL base API",
+    cloudCleanup: "Pulizia media caricati",
+    cloudCleanupOff: "Non cancellare nulla",
+    cloudCleanupOutputs: "Cancella dopo i job riusciti",
+    cloudCleanupAll: "Cancella sempre",
+    cloudTest: "Testa connessione",
+    cloudTesting: "Test…",
+    cloudTestOk: "Connesso — {0}",
+    cloudTestFail: "Connessione fallita",
+    cloudImportTitle: "Importa da Comfy Cloud",
+    cloudImportBtn: "Importa",
+    cloudImportDone: "Importato",
+    cloudImportEmpty: "Nessun workflow nel tuo account Comfy",
+    cloudImportHint: "I workflow importati compaiono nella sidebar ed girano su Comfy Cloud.",
     save: "Salva",
     saving: "Salvataggio…",
     updateAvailable: "ForgeHub v{0} disponibile",
@@ -1995,6 +2043,22 @@ export const translations: Record<Language, Translations> = {
     s3AccessSecret: "S3 Access Secret",
     s3Volume: "Network volume ID",
     s3Datacenter: "Datacenter",
+    cloudSection: "Comfy Cloud",
+    cloudHint: "Ejecuta workflows en la nube de Comfy (cloud.comfy.org) en vez de RunPod. Crea la API key en los ajustes de tu cuenta Comfy.",
+    cloudBaseUrl: "URL base de la API",
+    cloudCleanup: "Limpieza de medios subidos",
+    cloudCleanupOff: "No borrar nada",
+    cloudCleanupOutputs: "Borrar tras trabajos correctos",
+    cloudCleanupAll: "Borrar siempre",
+    cloudTest: "Probar conexión",
+    cloudTesting: "Probando…",
+    cloudTestOk: "Conectado — {0}",
+    cloudTestFail: "Conexión fallida",
+    cloudImportTitle: "Importar de Comfy Cloud",
+    cloudImportBtn: "Importar",
+    cloudImportDone: "Importado",
+    cloudImportEmpty: "No hay workflows en tu cuenta de Comfy",
+    cloudImportHint: "Los workflows importados aparecen en la barra lateral y se ejecutan en Comfy Cloud.",
     save: "Guardar",
     saving: "Guardando…",
     updateAvailable: "ForgeHub v{0} disponible",

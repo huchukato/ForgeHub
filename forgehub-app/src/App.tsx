@@ -4,6 +4,7 @@ import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Work
 import { withReferral } from "./utils/hubUrl";
 import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
 import ChatDrawer from "./components/ChatDrawer";
+import CloudWorkflowsModal from "./components/CloudWorkflowsModal";
 import OnboardingWizard from "./components/OnboardingWizard";
 import OutputsGallery, { GALLERY_PAGE_SIZES, GalleryPaginationMode } from "./components/OutputsGallery";
 import OutputLightbox from "./components/OutputLightbox";
@@ -84,6 +85,7 @@ export default function App() {
   const [batchCount, setBatchCount] = useState(1);
   const [batchOpen, setBatchOpen] = useState(false);
   const [hubUpdates, setHubUpdates] = useState<Record<string, HubUpdate>>({});
+  const [cloudImportOpen, setCloudImportOpen] = useState(false);
   const [updatingEndpoint, setUpdatingEndpoint] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("workflows");
   const appModeRef = useRef(appMode);
@@ -744,11 +746,12 @@ export default function App() {
 
   const submitBatchJob = async (b: NonNullable<typeof batchRef.current>) => {
     if (!workflow) return;
+    inFlightRef.current += 1;
     try {
       const res = await client.executeWorkflow(workflow.id, b.params, b.images, b.video);
-      inFlightRef.current += 1;
       startPolling(res.prompt_id, () => { inFlightRef.current = Math.max(0, inFlightRef.current - 1); maybeSubmitNext(); });
     } catch (e) {
+      inFlightRef.current = Math.max(0, inFlightRef.current - 1);
       setError(String(e));
       batchRef.current = null;
     }
@@ -862,11 +865,20 @@ const execute = async () => {
       const count = Math.min(500, Math.max(1, Math.floor(batchCount)));
       if (count > 1) {
         if (count > 10 && !window.confirm(format(t.batchConfirm, count))) return;
-        batchRef.current = {
-          remaining: count,
-          maxInFlight: 8,
-          params, images, video,
-        };
+        if (batchRef.current) {
+          // Batch già attivo: aggiungi i job a coda (con i parametri correnti)
+          // invece di sostituire il batch e perdere i job rimanenti.
+          batchRef.current.remaining += count;
+          batchRef.current.params = params;
+          batchRef.current.images = images;
+          batchRef.current.video = video;
+        } else {
+          batchRef.current = {
+            remaining: count,
+            maxInFlight: 8,
+            params, images, video,
+          };
+        }
         maybeSubmitNext();
         return;
       }
@@ -972,6 +984,7 @@ const execute = async () => {
         editorCount={editorSources.length}
         onOpenExternal={(url) => bridge?.openExternal?.(url)}
         hubUpdates={hubUpdates}
+        onImportCloud={() => setCloudImportOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -1497,6 +1510,18 @@ const execute = async () => {
       )}
 
       {onboarding && <OnboardingWizard client={client} onDone={() => setOnboarding(false)} />}
+
+      <CloudWorkflowsModal
+        client={client}
+        open={cloudImportOpen}
+        onClose={() => setCloudImportOpen(false)}
+        onImported={async () => {
+          try {
+            const list = await client.listWorkflows();
+            setWorkflows(list);
+          } catch { /* keep the old list */ }
+        }}
+      />
 
       <SettingsDialog
         client={client}

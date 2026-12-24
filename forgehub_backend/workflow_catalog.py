@@ -175,35 +175,52 @@ class WorkflowCatalog:
         # SETTINGS.workflow_dir when the synced copy lands.
         return self.directory or SETTINGS.workflow_dir
 
+    def _dirs(self) -> list[Path]:
+        """Scan roots: the synced catalog dir + the user's custom workflows
+        (cloud imports land in storage/workflows-custom/comfy-cloud)."""
+        roots = [self._dir()]
+        custom = SETTINGS.storage_dir / "workflows-custom"
+        for sub in ("comfy-cloud", "runpod"):
+            d = custom / sub
+            if d not in roots:
+                roots.append(d)
+        return roots
+
     def list_workflows(self) -> list[WorkflowMeta]:
         results = []
-        directory = self._dir()
-        if not directory.exists():
-            return results
-        for path in sorted(directory.rglob("*.json")):
-            if path.name.endswith(".meta.json"):
+        seen_ids: set[str] = set()
+        for directory in self._dirs():
+            if not directory.exists():
                 continue
-            try:
-                workflow = load_workflow(path)
-                meta = load_meta(path, workflow, directory)
-                if meta.requires_endpoint and not meta.endpoint_id and not meta.endpoint_name:
-                    continue  # dedicated endpoint not configured yet
-                results.append(meta)
-            except Exception as exc:
-                print(f"[ForgeHub] Failed to load workflow {path}: {exc}")
+            for path in sorted(directory.rglob("*.json")):
+                if path.name.endswith(".meta.json"):
+                    continue
+                try:
+                    workflow = load_workflow(path)
+                    meta = load_meta(path, workflow, directory)
+                    if meta.requires_endpoint and not meta.endpoint_id and not meta.endpoint_name:
+                        continue  # dedicated endpoint not configured yet
+                    if meta.provider == "comfy_cloud" and not SETTINGS.comfy_cloud_api_key:
+                        continue  # cloud workflows hidden until the key is configured
+                    if meta.id in seen_ids:
+                        continue
+                    seen_ids.add(meta.id)
+                    results.append(meta)
+                except Exception as exc:
+                    print(f"[ForgeHub] Failed to load workflow {path}: {exc}")
         results.sort(key=lambda m: (m.order if m.order is not None else 9999, m.name.lower()))
         return results
 
     def get_workflow(self, workflow_id: str) -> tuple[dict[str, Any], WorkflowMeta] | None:
-        directory = self._dir()
-        for path in directory.rglob("*.json"):
-            if path.name.endswith(".meta.json"):
-                continue
-            try:
-                workflow = load_workflow(path)
-                meta = load_meta(path, workflow, directory)
-                if meta.id == workflow_id or _slugify(path.stem) == workflow_id:
-                    return workflow, meta
-            except Exception:
-                continue
+        for directory in self._dirs():
+            for path in directory.rglob("*.json"):
+                if path.name.endswith(".meta.json"):
+                    continue
+                try:
+                    workflow = load_workflow(path)
+                    meta = load_meta(path, workflow, directory)
+                    if meta.id == workflow_id or _slugify(path.stem) == workflow_id:
+                        return workflow, meta
+                except Exception:
+                    continue
         return None

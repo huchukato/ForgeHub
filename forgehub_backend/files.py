@@ -212,15 +212,16 @@ def _sigv4_get(url: str, access_id: str, secret: str, region: str) -> bytes:
         return resp.read()
 
 
-def save_output_url(filename: str, url: str) -> Path:
-    """Download an output URL (S3 offload for large files) and store it."""
+def save_output_url(filename: str, url: str, headers: dict | None = None) -> Path:
+    """Download an output URL (S3 offload, cloud assets) and store it."""
     host = urllib.parse.urlparse(url).netloc
     s3_host = urllib.parse.urlparse(SETTINGS.runpod_s3_endpoint or "https://x").netloc
     if s3_host and host == s3_host and SETTINGS.runpod_s3_access_id:
         region = SETTINGS.runpod_s3_region or SETTINGS.runpod_s3_datacenter.lower() or "us-east-1"
         data = _sigv4_get(url, SETTINGS.runpod_s3_access_id, SETTINGS.runpod_s3_access_secret, region)
         return _store_output(filename, data)
-    req = urllib.request.Request(url, headers={"User-Agent": "forgehub"})
+    req_headers = {"User-Agent": "forgehub", **(headers or {})}
+    req = urllib.request.Request(url, headers=req_headers)
     with urllib.request.urlopen(req, timeout=600) as resp:
         return _store_output(filename, resp.read())
 
@@ -477,6 +478,15 @@ def read_uploaded_b64(filename: str) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"Upload not found: {filename}")
     return base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def read_uploaded_bytes(filename: str) -> tuple[bytes, str]:
+    """Return an upload from storage as raw (bytes, original filename)."""
+    safe = _safe_filename(filename)
+    path = (SETTINGS.storage_dir / "uploads" / safe).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"Upload not found: {filename}")
+    return path.read_bytes(), safe
 
 
 def output_path(filename: str, subfolder: str = "", type_: str = "output") -> Path:
