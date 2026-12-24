@@ -1,0 +1,95 @@
+{
+  "id": "mmh3-charsheet",
+  "name": "MiniMax H3 CharSheet Turnaround",
+  "category": "MiniMax H3",
+  "description": "Reference picture → stitched 6-view character sheet + orbit video (one H3 REF2VA run, serverless INT8)",
+  "handler": "mmh3",
+  "remote_file": "MiniMaxH3-CharSheet.json",
+  "endpoint_id": "",
+  "endpoint_name": "MiniMax H3",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+  "outputs": ["image", "video"],
+  "diffusion_models": true,
+  "parameters": [
+    {
+      "key": "images",
+      "label": "Reference picture",
+      "type": "images",
+      "target": "job",
+      "max": 1
+    },
+    {
+      "key": "278:prompt",
+      "label": "Prompt",
+      "type": "textarea",
+      "target": "node",
+      "default": "<Picture 1> A turnaround of the character from Picture 1: they stand completely still in a relaxed A-pose, arms slightly away from the body, on a plain light grey studio floor against a plain light grey background. The same face, hair, clothes and props as in Picture 1. The camera circles them once clockwise at the same height and distance, always showing the full body: front view at 0 seconds, their left side at 1 second, their back at 2 seconds, their right side at 3 seconds, a three-quarter front view at 4 seconds, then it stops on the face in a close-up at 5 seconds. Even soft studio light. Silence."
+    },
+    {
+      "key": "278:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 8,
+      "min": 1,
+      "max": 40
+    },
+    {
+      "key": "278:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "euler",
+      "options": ["euler", "euler_ancestral", "res_multistep", "dpmpp_2m_sde", "uni_pc"]
+    },
+    {
+      "key": "278:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "beta57",
+      "options": ["beta57", "simple", "sgm_uniform", "karras", "normal", "exponential"]
+    },
+    {
+      "key": "278:length",
+      "label": "Video frames (17k+5)",
+      "type": "int",
+      "target": "node",
+      "default": 124,
+      "min": 5,
+      "max": 362,
+      "step": 17
+    },
+    {
+      "key": "278:frame_indices",
+      "label": "Sheet frame indices",
+      "type": "text",
+      "target": "node",
+      "default": "2,24,48,72,96,120"
+    },
+    {
+      "key": "278:per_row",
+      "label": "Views per row",
+      "type": "int",
+      "target": "node",
+      "default": 6,
+      "min": 1,
+      "max": 12
+    },
+    {
+      "key": "278:ref_image_size",
+      "label": "Reference image size (match fast / max fidelity)",
+      "type": "select",
+      "target": "node",
+      "default": "match",
+      "options": ["match", "max"]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    }
+  ]
+}
