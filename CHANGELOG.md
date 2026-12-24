@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.2] — 2026-12-24
+
+- **Comfy Cloud backend** — run workflows on Comfy's own cloud (cloud.comfy.org) as an alternative to RunPod. Settings → Comfy Cloud: API key, connection test with credit balance, uploaded-media cleanup policy. Cloud workflows carry a "Cloud" badge in the sidebar; "Import from Comfy Cloud" pulls workflows saved in your Comfy account straight into the app (port of the IVIAI cloud client by Marcos Monteiro, BSL 1.1, with permission)
+- **V2 media bindings** — workflows can bind uploads to exact loader nodes (`media_targets`) instead of the sequential id-order walk; `{{media:images[i]}}/{{media:video}}/{{media:audio}}` placeholders work inside any string widget; optional unfed-loader pruning. Requires the new worker releases (runpod-qwen21 1.1.13, runpod-minimax-h3 1.3.7, runpod-ltx-25 1.1.8) — older workers ignore the new fields and keep working
+- Worker `/object_info` preflight — jobs fail fast with a clean message when the graph references nodes or models the worker doesn't have (no more burned GPU-minutes on stale workflows)
+
 ## [0.5.1] — 2026-12-23
 
 - Live execution progress — workers open a ComfyUI `/ws` channel per job and forward node/step progress; the jobs bar now shows a real percent plus the running stage (sampling, upscale, interpolation, encode) instead of a shimmer
