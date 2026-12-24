@@ -210,6 +210,13 @@
         "beta57",
         "ddim_uniform"
       ]
+    },
+    {
+      "key": "live_preview",
+      "label": "Live preview",
+      "type": "bool",
+      "target": "job",
+      "default": false
     }
   ],
   "endpoint_name": "MiniMax H3",

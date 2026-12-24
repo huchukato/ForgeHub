@@ -193,7 +193,7 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
   { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
-  { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler"] },
+  { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler", "live_preview"] },
   { title: "Post-processing", keys: ["upscale", "upscale_model", "upscale_target", "rife"] },
 ];
 

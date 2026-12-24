@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.7] — 2026-12-24
+
+- **MiniMaxH3-CharSheet workflow** — one picture in, a single H3 REF2VA orbit out: stitched 6-view character sheet plus the turnaround video. Requires endpoint image runpod-minimax-h3 ≥ v1.3.11 (older images lack the CharSheet node and the job fails)
+- **Live preview toggle on video workflows** — all LTX 2.5 / MiniMax H3 recipes gain a "Live preview" switch in Generation, default off: on = the worker injects the preview node and streams decode frames to the job card; off = nothing injected, no GPU cycles wasted
+- LTX I2VA default preset is now NSFW I2V
+
 ## [0.5.6] — 2026-12-24
 
 - **Model picker panels show the baked default** — Checkpoint / Diffusion model panels now display the workflow's default model name when collapsed, instead of a bare "Workflow default" label

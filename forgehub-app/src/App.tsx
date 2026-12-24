@@ -38,7 +38,10 @@ import pkg from "../package.json";
 
 const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
-const RELEASE_NOTES: string[] = [];
+const RELEASE_NOTES: string[] = [
+  "MiniMax H3 CharSheet: one photo → 6-view turnaround sheet + video",
+  "Live preview toggle on video workflows (off by default — saves GPU)",
+];
 
 export default function App() {
   const [lang, setLangState] = useState<Language>(getStoredLang);

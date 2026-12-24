@@ -1009,6 +1009,9 @@ async def execute(request: ExecuteRequest) -> ExecuteResponse:
         job_input.pop("seed")
     if bypass:
         job_input["bypass_nodes"] = bypass
+    lp = job_input.get("live_preview")
+    if isinstance(lp, bool):
+        job_input["live_preview"] = {"enabled": lp}
     job_input["workflow"] = meta.remote_file or f"{meta.id}.json"
     job_input["job_name"] = f"{meta.id}-{time.strftime('%m%d-%H%M%S')}"
     endpoint_id = await _resolve_endpoint_id(meta)

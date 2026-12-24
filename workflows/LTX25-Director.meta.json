@@ -99,6 +99,13 @@
         "24",
         "25"
       ]
+    },
+    {
+      "key": "live_preview",
+      "label": "Live preview",
+      "type": "bool",
+      "target": "job",
+      "default": false
     }
   ],
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-ltx-25",
