@@ -3,6 +3,10 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.11] — 2026-12-25
+
+- **Director NG FL2VA slot now defaults to PRISM** — node 28:13 still baked the TriPRISM checkpoint, so the Diffusion model panel showed it as default; now `PRISM_DMAD_PDMD_int8` like the ref2va slot (bonus: ComfyUI loads the shared checkpoint once instead of two)
+
 ## [0.5.10] — 2026-12-25
 
 - **Turbo FL2VA/I2VA/T2VA default unet now matches the preset** — the workflows still baked the TriPRISM model while the config default is PRISM DMAD: the Diffusion model panel showed TriPRISM and the job only ran PRISM because the worker preset needle rewrote it. Baked unet is now `PRISM_DMAD_PDMD_int8` like the other video recipes (Director keeps its two distinct models on purpose)
