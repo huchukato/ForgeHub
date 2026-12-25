@@ -1,199 +1,218 @@
 {
-  "278": {
-    "inputs": {
-      "prompt": "<Picture 1> A turnaround of the character from Picture 1: they stand completely still in a relaxed A-pose, arms slightly away from the body, on a plain light grey studio floor against a plain light grey background. The same face, hair, clothes and props as in Picture 1. The camera circles them once clockwise at the same height and distance, always showing the full body: front view at 0 seconds, their left side at 1 second, their back at 2 seconds, their right side at 3 seconds, a three-quarter front view at 4 seconds, then it stops on the face in a close-up at 5 seconds. Even soft studio light. Silence.",
-      "width": 704,
-      "height": 1216,
-      "length": 124,
-      "steps": 8,
-      "sampler_name": "euler",
-      "scheduler": "beta57",
-      "seed": 353573139565894,
-      "frame_indices": "2,24,48,72,96,120",
-      "per_row": 6,
-      "spacing": 8,
-      "ref_image_size": "match",
-      "model": [
-        "283:290",
-        0
-      ],
-      "clip": [
-        "283:280",
-        0
-      ],
-      "vae": [
-        "283:281",
-        0
-      ],
-      "image": [
-        "282",
-        0
-      ]
-    },
-    "class_type": "CharSheetTurnaround",
-    "_meta": {
-      "title": "Character Sheet Turnaround (H3)",
-      "aux_id": "huchukato/ComfyUI-CharSheet",
-      "ver": "06575b4aae0297502a4782793b175018af8e6e5a"
-    }
+ "278": {
+  "inputs": {
+   "prompt": "<Picture 1> A turnaround of the character from Picture 1: they stand completely still in a relaxed A-pose, arms slightly away from the body, on a plain light grey studio floor against a plain light grey background. The same face, hair, clothes and props as in Picture 1. The camera circles them once clockwise at the same height and distance, always showing the full body: front view at 0 seconds, their left side at 1 second, their back at 2 seconds, their right side at 3 seconds, a three-quarter front view at 4 seconds, then it stops on the face in a close-up at 5 seconds. Even soft studio light. Silence.",
+   "width": 704,
+   "height": 1216,
+   "length": 124,
+   "steps": 8,
+   "sampler_name": "euler",
+   "scheduler": "beta57",
+   "seed": 569477995670730,
+   "frame_indices": "2,24,48,72,96,120",
+   "per_row": 6,
+   "spacing": 8,
+   "ref_image_size": "match",
+   "model": [
+    "283:290",
+    0
+   ],
+   "clip": [
+    "283:280",
+    0
+   ],
+   "vae": [
+    "283:281",
+    0
+   ],
+   "image": [
+    "293",
+    0
+   ]
   },
-  "282": {
-    "inputs": {
-      "image": "PMP/FD_2026-12-24_021.jpg [output]",
-      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"PMP/FD_2026-12-24_021.jpg [output]\"}"
-    },
-    "class_type": "PixaromaLoadImageMini",
-    "_meta": {
-      "title": "Load Image",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
-    }
-  },
-  "284": {
-    "inputs": {
-      "images": [
-        "278",
-        0
-      ],
-      "SaveImageState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"REFSHEET_image_%date:yyyy-MM-dd%_%counter%\",\"format\":\"png\",\"quality\":100,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"webpLossless\":false,\"print300\":false,\"inputSubfolders\":false,\"showOpen\":true,\"showCopy\":true,\"showFolder\":true,\"showPng\":true,\"showJpg\":true,\"showWebp\":true}"
-    },
-    "class_type": "PixaromaSaveImage",
-    "_meta": {
-      "title": "Save Image",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
-    }
-  },
-  "286": {
-    "inputs": {
-      "label_json": "{\"text\":\"MiniMax H3\",\"fontSize\":84,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ec4899\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
-    }
-  },
-  "287": {
-    "inputs": {
-      "label_json": "{\"text\":\"Character Sheet Turnaround\",\"fontSize\":29,\"fontFamily\":\"Courier New\",\"fontColor\":\"#f472b6\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":6,\"opacity\":0.9,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
-    }
-  },
-  "288": {
-    "inputs": {},
-    "class_type": "PixaromaMonitor",
-    "_meta": {
-      "title": "Monitor Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
-    }
-  },
-  "289": {
-    "inputs": {},
-    "class_type": "PixaromaRunTimer",
-    "_meta": {
-      "title": "Run Timer Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
-    }
-  },
-  "292": {
-    "inputs": {
-      "fps": 24,
-      "video_frames": [
-        "278",
-        1
-      ],
-      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"CHARSHEET_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
-    },
-    "class_type": "PixaromaSaveVideo",
-    "_meta": {
-      "title": "Save Video",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
-    }
-  },
-  "283:279": {
-    "inputs": {
-      "unet_name": "PRISM_DMAD_PDMD_int8.safetensors",
-      "weight_dtype": "default"
-    },
-    "class_type": "UNETLoader",
-    "_meta": {
-      "title": "Carica modello di diffusione",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "283:280": {
-    "inputs": {
-      "clip_name": "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
-      "type": "minimax",
-      "device": "default"
-    },
-    "class_type": "CLIPLoader",
-    "_meta": {
-      "title": "Carica CLIP",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "283:281": {
-    "inputs": {
-      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
-    },
-    "class_type": "VAELoader",
-    "_meta": {
-      "title": "Carica VAE",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "283:290": {
-    "inputs": {
-      "selection": "sol-attn",
-      "selection.tau": 0.9999999999999998,
-      "start_percent": 0.2,
-      "end_percent": 1,
-      "dense_blocks": "",
-      "min_tokens": 12288,
-      "extra_tokens": 256,
-      "sink_conditioning": "exact_kv_and_rows",
-      "verbose": false,
-      "model": [
-        "283:291",
-        0
-      ]
-    },
-    "class_type": "BlockSparseAttention",
-    "_meta": {
-      "title": "Attenzione sparsa del modello",
-      "cnr_id": "comfy-core",
-      "ver": "0.37.1"
-    }
-  },
-  "283:291": {
-    "inputs": {
-      "attention": "comfy kitchen attention",
-      "model": [
-        "283:279",
-        0
-      ]
-    },
-    "class_type": "ModelAttentionBackend",
-    "_meta": {
-      "title": "Backend di attenzione del modello",
-      "cnr_id": "comfy-core",
-      "ver": "0.38.1"
-    }
+  "class_type": "CharSheetTurnaround",
+  "_meta": {
+   "title": "Character Sheet Turnaround (H3)",
+   "cnr_id": "ComfyUI-CharSheet",
+   "aux_id": "huchukato/ComfyUI-CharSheet",
+   "ver": "06575b4aae0297502a4782793b175018af8e6e5a"
   }
+ },
+ "282": {
+  "inputs": {
+   "image": "FD_2026-12-24_054.jpg",
+   "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"FD_2026-12-24_054.jpg\"}"
+  },
+  "class_type": "PixaromaLoadImageMini",
+  "_meta": {
+   "title": "Load Image",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+  }
+ },
+ "284": {
+  "inputs": {
+   "images": [
+    "278",
+    0
+   ],
+   "SaveImageState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"REFSHEET_image_%date:yyyy-MM-dd%_%counter%\",\"format\":\"png\",\"quality\":100,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"webpLossless\":false,\"print300\":false,\"inputSubfolders\":false,\"showOpen\":true,\"showCopy\":true,\"showFolder\":true,\"showPng\":true,\"showJpg\":true,\"showWebp\":true}"
+  },
+  "class_type": "PixaromaSaveImage",
+  "_meta": {
+   "title": "Save Image",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+  }
+ },
+ "286": {
+  "inputs": {
+   "label_json": "{\"text\":\"MiniMax H3\",\"fontSize\":84,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ec4899\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+  },
+  "class_type": "PixaromaLabel",
+  "_meta": {
+   "title": "Label Pixaroma",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+  }
+ },
+ "287": {
+  "inputs": {
+   "label_json": "{\"text\":\"Character Sheet Turnaround\",\"fontSize\":29,\"fontFamily\":\"Courier New\",\"fontColor\":\"#f472b6\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":6,\"opacity\":0.9,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+  },
+  "class_type": "PixaromaLabel",
+  "_meta": {
+   "title": "Label Pixaroma",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+  }
+ },
+ "288": {
+  "inputs": {},
+  "class_type": "PixaromaMonitor",
+  "_meta": {
+   "title": "Monitor Pixaroma",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
+  }
+ },
+ "289": {
+  "inputs": {},
+  "class_type": "PixaromaRunTimer",
+  "_meta": {
+   "title": "Run Timer Pixaroma",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
+  }
+ },
+ "292": {
+  "inputs": {
+   "fps": 24,
+   "video_frames": [
+    "278",
+    1
+   ],
+   "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"CHARSHEET_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":false,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+  },
+  "class_type": "PixaromaSaveVideo",
+  "_meta": {
+   "title": "Save Video",
+   "cnr_id": "ComfyUI-Pixaroma",
+   "aux_id": "pixaroma/ComfyUI-Pixaroma",
+   "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+  }
+ },
+ "283:279": {
+  "inputs": {
+   "unet_name": "PRISM_DMAD_PDMD_int8.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Carica modello di diffusione",
+   "cnr_id": "comfy-core",
+   "ver": "0.30.1"
+  }
+ },
+ "283:280": {
+  "inputs": {
+   "clip_name": "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+   "type": "minimax",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Carica CLIP",
+   "cnr_id": "comfy-core",
+   "ver": "0.30.1"
+  }
+ },
+ "283:281": {
+  "inputs": {
+   "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Carica VAE",
+   "cnr_id": "comfy-core",
+   "ver": "0.30.1"
+  }
+ },
+ "283:290": {
+  "inputs": {
+   "selection": "sol-attn",
+   "selection.tau": 0.9999999999999998,
+   "start_percent": 0.2,
+   "end_percent": 1,
+   "dense_blocks": "",
+   "min_tokens": 12288,
+   "extra_tokens": 256,
+   "sink_conditioning": "exact_kv_and_rows",
+   "verbose": false,
+   "model": [
+    "283:291",
+    0
+   ]
+  },
+  "class_type": "BlockSparseAttention",
+  "_meta": {
+   "title": "Attenzione sparsa del modello",
+   "cnr_id": "comfy-core",
+   "ver": "0.37.1"
+  }
+ },
+ "283:291": {
+  "inputs": {
+   "attention": "comfy kitchen attention",
+   "model": [
+    "283:279",
+    0
+   ]
+  },
+  "class_type": "ModelAttentionBackend",
+  "_meta": {
+   "title": "Backend di attenzione del modello",
+   "cnr_id": "comfy-core",
+   "ver": "0.38.1"
+  }
+ },
+ "293": {
+  "inputs": {
+   "model": "birefnet_v2_dis5k_bf16.safetensors",
+   "image": [
+    "282",
+    0
+   ]
+  },
+  "class_type": "PixaromaRemoveBackground",
+  "_meta": {
+   "title": "Remove Background"
+  }
+ }
 }
