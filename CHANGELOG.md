@@ -3,6 +3,10 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.8] — 2026-12-25
+
+- **CharSheet workflow: RMBG input stage** — the reference picture is cut out (PixaromaRemoveBackground + `birefnet_v2_dis5k`) before the orbit, so the model invents the unseen sides from a clean silhouette. Requires endpoint image runpod-minimax-h3 ≥ v1.3.12 (the BiRefNet model ships in the manifest)
+
 ## [0.5.7] — 2026-12-24
 
 - **MiniMaxH3-CharSheet workflow** — one picture in, a single H3 REF2VA orbit out: stitched 6-view character sheet plus the turnaround video. Requires endpoint image runpod-minimax-h3 ≥ v1.3.11 (older images lack the CharSheet node and the job fails)
