@@ -3,6 +3,10 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.10] — 2026-12-25
+
+- **Turbo FL2VA/I2VA/T2VA default unet now matches the preset** — the workflows still baked the TriPRISM model while the config default is PRISM DMAD: the Diffusion model panel showed TriPRISM and the job only ran PRISM because the worker preset needle rewrote it. Baked unet is now `PRISM_DMAD_PDMD_int8` like the other video recipes (Director keeps its two distinct models on purpose)
+
 ## [0.5.9] — 2026-12-25
 
 - **Fix FL2VA / I2VA workflows for PerfectVideoResolution ≥ 0.1.6** — the node moved its IMAGE outputs to slots 4+ (MASK/resolution_info now occupy 2-3); every saved link into `first_frame`/`last_frame` and the QwenVL image inputs now receives MASK and fails prompt validation. Repointed the links to the new slots
