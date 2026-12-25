@@ -624,7 +624,8 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       s.keys.includes(p.key) ||
       (s.title === "Prompt" && p.key.endsWith(":mode")) ||
       (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag")) ||
-      (s.title === "Generation" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w)))),
+      (s.title === "Generation" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w))))
+      .sort((a, b) => Number(a.key === "live_preview") - Number(b.key === "live_preview")),
   })).filter((s) => s.params.length > 0);
   const sectioned = new Set(sections.flatMap((s) => s.params.map((p) => p.key)));
   const rest = parameters.filter((p) => !sectioned.has(p.key));

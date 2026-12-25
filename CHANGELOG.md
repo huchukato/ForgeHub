@@ -3,6 +3,11 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.5.9] — 2026-12-25
+
+- **Fix FL2VA / I2VA workflows for PerfectVideoResolution ≥ 0.1.6** — the node moved its IMAGE outputs to slots 4+ (MASK/resolution_info now occupy 2-3); every saved link into `first_frame`/`last_frame` and the QwenVL image inputs now receives MASK and fails prompt validation. Repointed the links to the new slots
+- **Live preview toggle always last in its section** — recipe params render in meta order, so the switch wandered per-workflow; it is now pinned to the bottom of Generation on every recipe
+
 ## [0.5.8] — 2026-12-25
 
 - **CharSheet workflow: RMBG input stage** — the reference picture is cut out (PixaromaRemoveBackground + `birefnet_v2_dis5k`) before the orbit, so the model invents the unseen sides from a clean silhouette. Requires endpoint image runpod-minimax-h3 ≥ v1.3.12 (the BiRefNet model ships in the manifest)

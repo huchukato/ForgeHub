@@ -273,7 +273,7 @@
       ],
       "first_frame": [
         "205",
-        2
+        4
       ]
     },
     "class_type": "MiniMaxH3ImageToVideo",
@@ -365,7 +365,7 @@
       "duration": "5s",
       "image": [
         "205",
-        2
+        4
       ],
       "style_tag": "None"
     },
