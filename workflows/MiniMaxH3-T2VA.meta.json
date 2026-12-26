@@ -1,0 +1,178 @@
+{
+ "id": "mmh3-t2va",
+ "name": "MiniMax H3 T2VA",
+ "category": "MiniMax H3",
+ "description": "Text \u2192 video with audio (MiniMax H3 turbo, serverless INT8)",
+ "handler": "mmh3",
+ "remote_file": "MiniMaxH3-T2VA.json",
+ "endpoint_id": "",
+ "outputs": [
+  "video",
+  "audio"
+ ],
+ "parameters": [
+  {
+   "key": "prompt",
+   "label": "Prompt",
+   "type": "text",
+   "target": "job",
+   "wildcard_prefix": "mmh3/"
+  },
+  {
+   "key": "seconds",
+   "label": "Duration / QwenVL preset",
+   "type": "select",
+   "target": "job",
+   "default": "5",
+   "options": [
+    "5",
+    "10",
+    "15"
+   ]
+  },
+  {
+   "key": "seed",
+   "label": "Seed",
+   "type": "int",
+   "target": "job",
+   "default": -1
+  },
+  {
+   "key": "image_size",
+   "label": "Resolution",
+   "type": "select",
+   "target": "job",
+   "default": "auto (segue l'aspect dell'immagine)",
+   "options": [
+    "auto (segue l'aspect dell'immagine)",
+    "1344x768 (16:9)",
+    "768x1344 (9:16)",
+    "1184x864 (4:3)",
+    "864x1184 (3:4)",
+    "1024x1024 (1:1)",
+    "1536x672 (21:9)"
+   ]
+  },
+  {
+   "key": "config",
+   "label": "Model preset",
+   "type": "select",
+   "target": "job",
+   "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+   "options": [
+    "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+    "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
+   ]
+  },
+  {
+   "key": "enhance",
+   "label": "Enhancer QwenVL",
+   "type": "bool",
+   "target": "job",
+   "default": true
+  },
+  {
+   "key": "vl_preset",
+   "label": "Enhancer preset",
+   "type": "select",
+   "target": "job",
+   "default": "MiniMax \u203a NSFW T2V",
+   "options": [
+    "MiniMax \u203a NSFW T2V",
+    "MiniMax \u203a SFW T2V"
+   ],
+   "parent": "enhance"
+  },
+  {
+   "key": "276:style_tag",
+   "label": "Style tag",
+   "type": "select",
+   "target": "node",
+   "default": "None",
+   "options": [
+    "None",
+    "[ANIME]",
+    "[PHOTOREALISTIC]",
+    "[SEMIREALANIME]",
+    "[3DCG]",
+    "[CARTOON]",
+    "[CLAYMATION]",
+    "[WATERCOLOR]",
+    "[VINTAGE]",
+    "[NOIR]",
+    "[CYBERPUNK]",
+    "[FANTASY]",
+    "[SOFTFOCUS]",
+    "[HENTAI]"
+   ]
+  },
+  {
+   "key": "upscale",
+   "label": "Upscale",
+   "type": "bool",
+   "target": "job",
+   "default": true
+  },
+  {
+   "key": "rife",
+   "label": "RIFE 48fps (post)",
+   "type": "bool",
+   "target": "job",
+   "default": true
+  },
+  {
+   "key": "296:9:steps",
+   "label": "Steps",
+   "type": "int",
+   "target": "node",
+   "default": 8
+  },
+  {
+   "key": "296:155:sampler_name",
+   "label": "Sampler",
+   "type": "select",
+   "target": "node",
+   "default": "euler",
+   "options": [
+    "euler",
+    "euler_ancestral",
+    "lcm",
+    "res_multistep",
+    "res_multistep_ancestral",
+    "dpmpp_2m",
+    "dpmpp_2m_sde",
+    "dpmpp_sde",
+    "uni_pc",
+    "uni_pc_bh2"
+   ]
+  },
+  {
+   "key": "296:9:scheduler",
+   "label": "Scheduler",
+   "type": "select",
+   "target": "node",
+   "default": "beta57",
+   "options": [
+    "simple",
+    "normal",
+    "karras",
+    "exponential",
+    "sgm_uniform",
+    "beta",
+    "beta57",
+    "ddim_uniform"
+   ]
+  },
+  {
+   "key": "live_preview",
+   "label": "Live preview",
+   "type": "bool",
+   "target": "job",
+   "default": false
+  }
+ ],
+ "endpoint_name": "MiniMax H3",
+ "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+ "loras": true,
+ "diffusion_models": true
+}

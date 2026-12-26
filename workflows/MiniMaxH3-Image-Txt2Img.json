@@ -1,7 +1,7 @@
 {
   "32": {
     "inputs": {
-      "SizesState": "{\"version\":1,\"sizes\":[[2048,2048],[2304,1728],[2720,1536],[2912,2912],[3360,2496],[3840,2176],[4096,4096],[4736,3552],[5024,3360],[5472,3072],[6272,2688]],\"selected\":7,\"orientation\":\"portrait\",\"snap\":32,\"w\":3552,\"h\":4736}"
+      "SizesState": "{\"version\":1,\"sizes\":[[2048,2048],[2304,1728],[2720,1536],[2912,2912],[3360,2496],[3840,2176],[4096,4096],[4736,3552],[5472,3072]],\"selected\":5,\"orientation\":\"portrait\",\"snap\":32,\"w\":2176,\"h\":3840}"
     },
     "class_type": "PixaromaSizes",
     "_meta": {
@@ -23,6 +23,40 @@
       "title": "Save Image Pixaroma (saves the picture)",
       "cnr_id": "ComfyUI-Pixaroma",
       "ver": "e7dd136175c6000039b36f2fe9f979a4e941ac4f"
+    }
+  },
+  "36": {
+    "inputs": {
+      "SeedState": "{\"runSeed\":4023800677525129}",
+      "seed": 4023800677525129
+    },
+    "class_type": "PixaromaSeed",
+    "_meta": {
+      "title": "Seed Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "37": {
+    "inputs": {
+      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
+      "preset_prompt": "MiniMax › H3-Image T2I",
+      "camera_tag": "None",
+      "style_tag": "[PHOTOREALISTIC]",
+      "prompt": "__pmp/rndm/scene/solo/brst__",
+      "max_tokens": 8192,
+      "keep_model_loaded": false,
+      "seed": 1980970792,
+      "keep_last_prompt": false,
+      "passthrough": false,
+      "frame_count": 16,
+      "duration": "5s"
+    },
+    "class_type": "QwenVL_Unified",
+    "_meta": {
+      "title": "⚒️ Qwen Forge",
+      "cnr_id": "ComfyUI-QwenVL-Mod",
+      "ver": "a582239c53fbab3474e5432303c7903f6fcda3f7"
     }
   },
   "23:1": {
@@ -64,7 +98,7 @@
   "23:5": {
     "inputs": {
       "prompt": [
-        "23:18",
+        "37",
         0
       ],
       "width": [
@@ -86,7 +120,7 @@
     },
     "class_type": "MiniMaxH3ImageConditioning",
     "_meta": {
-      "title": "Condizionamento immagini MiniMax H3",
+      "title": "Condizionamento immagine MiniMax H3",
       "cnr_id": "comfy-core",
       "ver": "0.46.0"
     }
@@ -105,23 +139,12 @@
       "ver": "0.46.0"
     }
   },
-  "23:18": {
-    "inputs": {
-      "source": [
-        "23:31",
-        0
-      ]
-    },
-    "class_type": "PreviewAny",
-    "_meta": {
-      "title": "Anteprima come Testo",
-      "cnr_id": "comfy-core",
-      "ver": "0.46.0"
-    }
-  },
   "23:7": {
     "inputs": {
-      "seed": 430492181461262,
+      "seed": [
+        "36",
+        0
+      ],
       "steps": 6,
       "cfg": 1,
       "sampler_name": "euler",
@@ -169,17 +192,6 @@
       "ver": "0.46.0"
     }
   },
-  "23:24": {
-    "inputs": {
-      "value": "scientific infographic about the water cycle, clean flat vector style, labeled diagram with arrows, title \"Il Ciclo dell'Acqua\", evaporation condensation precipitation sections, color palette blue and white, portrait layout"
-    },
-    "class_type": "PrimitiveStringMultiline",
-    "_meta": {
-      "title": "Text (user_prompt)",
-      "cnr_id": "comfy-core",
-      "ver": "0.46.0"
-    }
-  },
   "23:29": {
     "inputs": {
       "attention": "pytorch attention",
@@ -216,31 +228,6 @@
       "title": "Attenzione sparsa del modello",
       "cnr_id": "comfy-core",
       "ver": "0.46.0"
-    }
-  },
-  "23:31": {
-    "inputs": {
-      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
-      "preset_prompt": "MiniMax › H3-Image T2I",
-      "camera_tag": "None",
-      "prompt": [
-        "23:24",
-        0
-      ],
-      "max_tokens": 8192,
-      "keep_model_loaded": false,
-      "seed": 2827611249,
-      "keep_last_prompt": false,
-      "passthrough": false,
-      "frame_count": 16,
-      "duration": "5s",
-      "style_tag": "None"
-    },
-    "class_type": "QwenVL_Unified",
-    "_meta": {
-      "title": "🧠 QwenVL Unified (HF / GGUF)",
-      "cnr_id": "ComfyUI-QwenVL-Mod",
-      "ver": "12be25c9a0962d498b47d5667d0d74e5ff823cac"
     }
   }
 }

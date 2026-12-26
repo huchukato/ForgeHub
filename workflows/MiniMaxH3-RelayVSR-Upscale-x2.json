@@ -1,0 +1,153 @@
+{
+  "205": {
+    "inputs": {
+      "video": "225812_00008__png_00003-audio.mp4",
+      "max_frames": 0,
+      "force_fps": 0,
+      "skip_first_frames": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "max_frames_after_skip": true
+    },
+    "class_type": "PixaromaLoadVideo",
+    "_meta": {
+      "title": "Load Video Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "206": {
+    "inputs": {
+      "fps": [
+        "205",
+        3
+      ],
+      "video_frames": [
+        "108:104",
+        0
+      ],
+      "audio": [
+        "205",
+        1
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"RVSR_x2_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "Save Video Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "108:4": {
+    "inputs": {
+      "unet_name": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Carica modello di diffusione",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "108:5": {
+    "inputs": {
+      "model": [
+        "108:209",
+        0
+      ],
+      "images": [
+        "205",
+        0
+      ]
+    },
+    "class_type": "RelayVSRConditioning",
+    "_meta": {
+      "title": "RelayVSRConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "108:7": {
+    "inputs": {
+      "vae_name": "relayvsr_flash_vae_x2_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "108:6": {
+    "inputs": {
+      "seed": 908843832529022,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "108:209",
+        0
+      ],
+      "positive": [
+        "108:5",
+        0
+      ],
+      "negative": [
+        "108:5",
+        0
+      ],
+      "latent_image": [
+        "108:5",
+        1
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "108:104": {
+    "inputs": {
+      "detail": 1,
+      "vae": [
+        "108:7",
+        0
+      ],
+      "samples": [
+        "108:6",
+        0
+      ],
+      "images": [
+        "205",
+        0
+      ]
+    },
+    "class_type": "VSRDecode",
+    "_meta": {
+      "title": "Decodifica VSR",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "108:209": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "108:4",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+ "id": "mmh3-relayvsr-upscale-x2",
+ "name": "MiniMaxH3 RelayVSR Upscale x2",
+ "category": "Utility",
+ "description": "Video x2 upscale \u2014 RelayVSR 1-step diffusion + Flash VAE (works on any input clip)",
+ "handler": "mmh3",
+ "remote_file": "MiniMaxH3-RelayVSR-Upscale-x2.json",
+ "endpoint_id": "",
+ "endpoint_name": "MiniMax H3",
+ "outputs": [
+  "video"
+ ],
+ "parameters": [
+  {
+   "key": "video",
+   "label": "Input video",
+   "type": "video",
+   "target": "job"
+  },
+  {
+   "key": "seed",
+   "label": "Seed",
+   "type": "int",
+   "target": "job",
+   "default": -1
+  },
+  {
+   "key": "live_preview",
+   "label": "Live preview",
+   "type": "bool",
+   "target": "job",
+   "default": false
+  }
+ ],
+ "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3"
+}

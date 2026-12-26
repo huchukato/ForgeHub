@@ -18,10 +18,6 @@ function extractPrompt(content: string): string {
     .replace(/^\**\s*Prompt\s*\**\s*:?\s*\**\s*/i, "")
     .split(/\*\*(Note|Edit Instruction|Edit|Additional)/)[0]
     .trim();
-  // pick the first substantial paragraph (skip label-only fragments like "**")
-  const paras = s.split(/\n\s*\n/).map(p => p.trim())
-    .filter(p => p.replace(/\*/g, "").trim().length > 10);
-  s = paras[0] || s;
   // strip outer quotes only when they wrap the whole span
   const m = s.match(/^(["“])([\s\S]*)\1$/);
   if (m) s = m[2].trim();

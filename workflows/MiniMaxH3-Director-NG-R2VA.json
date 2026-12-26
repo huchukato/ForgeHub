@@ -43,9 +43,9 @@
   },
   "7": {
     "inputs": {
-      "image": "",
-      "name": "ref1",
-      "description": "",
+      "image": "Qwen21_2026-12-12_001_.jpg",
+      "name": "Catwoman",
+      "description": "A stylized female character in a black catsuit with cat ears, goggles, and exaggerated curves, shown from multiple angles including front, side, back, and close-up facial expressions.",
       "content": "character",
       "usage": "reference",
       "preserve": "high",
@@ -69,8 +69,8 @@
   },
   "9": {
     "inputs": {
-      "idea": "",
-      "shots": "",
+      "idea": "@Catwoman __pmp/rndm/lctns-nsfw__, __mmh3/nsfw/act/breastplay__",
+      "shots": "{\"format\":\"h3-director-shots\",\"schema_version\":1,\"shots\":[{\"id\":\"13e29970-4e43-480f-9c0d-36d8183a0743\",\"start\":0,\"end\":7,\"text\":\"A medium shot of @Catwoman standing on a sunlit beach, her black catsuit gleaming under the golden hour glow. She faces the camera, her expression playful and alluring, hands resting lightly on her chest. The camera holds a static shot.\",\"media\":[],\"spoken\":[],\"locked_fields\":[],\"draft\":null},{\"id\":\"a86edfda-b9fc-4e7a-95ad-9a5e93a10205\",\"start\":7,\"end\":13,\"text\":\"0–1.8s: A close-up of @Catwoman as she begins to play with her breasts, her fingers gently teasing her nipples which are now erect. She looks directly into the lens with a sultry smile, her black gloves contrasting against her skin. The camera slowly pushes in with small amplitude at slow speed. 1.8–6s: A close-up of @Catwoman as she continues to play with her breasts, her fingers gently teasing her nipples which are now erect. She looks directly into the lens with a sultry smile, her black gloves contrasting against her skin. The camera slowly pushes in with small amplitude at slow speed.\",\"media\":[],\"spoken\":[],\"locked_fields\":[],\"draft\":null},{\"id\":\"62ef0ab5-93dd-48d3-8d56-fb3d25e0995d\",\"start\":13,\"end\":20,\"text\":\"A medium shot of @Catwoman as she gently squeezes her breasts, her expression one of pure pleasure. The camera pulls back slightly to reveal more of the beach setting behind her. The camera pulls out with small amplitude at slow speed. A medium shot of @Catwoman as she continues to gently squeeze her breasts, her expression one of pure pleasure. The camera pulls back slightly to reveal more of the beach setting behind her. The camera pulls out with small amplitude at slow speed.\",\"media\":[],\"spoken\":[],\"locked_fields\":[],\"draft\":null}],\"audio\":[],\"audio_lanes\":[],\"look\":\"3D CG, seaside at golden hour with warm amber light and soft sea mist.\",\"part_prompts\":[{\"index\":0,\"key\":\"cc5f503c0758\",\"text\":\"subject_definitions:\\n<Subject 1> is a stylized female character in a black catsuit with cat ears, goggles, and exaggerated curves, shown from multiple angles including front, side, back, and close-up facial expressions, shown in <Picture 1>.\\n\\nsummary: [reference generation] This segment presents a stylized 3D CG character in a black catsuit under golden-hour seaside lighting, shifting from a medium full-body pose to an intimate close-up where she playfully interacts with her chest while maintaining direct eye contact. <Picture 1> informs the costume and silhouette details, while <Subject 1> embodies the character’s movement and expression.\\n\\nretention_analysis:\\n<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - the identity, face and clothing of <Subject 1> are retained.\\n\\ndetailed_description: 3D CG, seaside at golden hour with warm amber light and soft sea mist. [Shot 1] A medium shot of <Subject 1> stands on a sunlit beach, her black catsuit gleaming under the golden hour glow. She faces the camera, her expression playful and alluring, hands resting lightly on her chest. The camera holds a static shot. [Shot 2] At 00:07.000, the camera cuts to a new shot. 7–8.8s: A close-up of <Subject 1> as she begins to play with her breasts, her fingers gently teasing her nipples which are now erect. She looks directly into the lens with a sultry smile, her black gloves contrasting against her skin. The camera slowly pushes in with small amplitude at slow speed. 8.8–13s: A close-up of <Subject 1> as she continues to play with her breasts, her fingers gently teasing her nipples which are now erect. She looks directly into the lens with a sultry smile, her black gloves contrasting against her skin. The camera slowly pushes in with small amplitude at slow speed.\\n\\noverall_soundscape: Soft waves lapping at the shore, gentle seagull cries in the distance, and the subtle rustle of her catsuit as she moves.\\n\\nnon_diegetic_music: A sultry, mid-tempo electronic track with soft synth pads and a subtle heartbeat rhythm.\",\"by\":\"ai\"},{\"index\":1,\"key\":\"e92e9bf6a428\",\"text\":\"subject_definitions:\\n<Subject 1> is a stylized female character in a black catsuit with cat ears, goggles, and exaggerated curves, shown from multiple angles including front, side, back, and close-up facial expressions, shown in <Picture 1>.\\n\\nsummary: [reference generation] This segment continues the intimate close-up of <Subject 1> in her black catsuit, focusing on her tactile interaction with her chest and her direct, engaging gaze into the lens. <Picture 1> provides the specific costume details and facial expressions that define her character.\\n\\nretention_analysis:\\n<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - the identity, face and clothing of <Subject 1> are retained.\\n\\ndetailed_description: 3D CG, intimate close-up with soft, directional lighting highlighting the texture of the catsuit and skin. [Shot 1] 0–3.8s: The camera holds a static shot on a close-up of <Subject 1>, who continues to play with her breasts, her fingers gently teasing her nipples which are now erect. She looks directly into the lens with a sultry smile, her black gloves contrasting against her skin. The camera holds a static shot, keeping the framing of the preceding video. [Shot 2] At 00:03.792, the camera cuts to a medium shot of <Subject 1> as she gently squeezes her breasts, her expression one of pure pleasure. The camera pulls back slightly to reveal more of the beach setting behind her. The camera pulls out with small amplitude at slow speed. A medium shot of <Subject 1> as she continues to gently squeeze her breasts, her expression one of pure pleasure. The camera pulls back slightly to reveal more of the beach setting behind her. The camera pulls out with small amplitude at slow speed.\\n\\noverall_soundscape: Soft waves lapping at the shore, gentle seagull cries in the distance, and the subtle rustle of her catsuit as she moves.\\n\\nnon_diegetic_music: A sultry, mid-tempo electronic track with soft synth pads and a subtle heartbeat rhythm.\",\"by\":\"ai\"}]}",
       "project_seconds": 20,
       "chunk_seconds": 0,
       "width": 768,
@@ -78,10 +78,10 @@
       "mode": "ref2va",
       "continuity": "video_audio",
       "pin_frames": "22",
-      "soundscape": "",
-      "music": "",
+      "soundscape": "Soft waves lapping at the shore, gentle seagull cries in the distance, and the subtle rustle of her catsuit as she moves.",
+      "music": "A sultry, mid-tempo electronic track with soft synth pads and a subtle heartbeat rhythm.",
       "style": "None",
-      "seed": 0,
+      "seed": 82145618,
       "steps": 8,
       "sampler_name": "euler",
       "scheduler": "beta57",
@@ -91,7 +91,7 @@
       "turbo_lora_fl2va": "none",
       "turbo_lora_ref2va": "none",
       "resize_method": "crop",
-      "ref_image_size": "match",
+      "ref_image_size": "max",
       "prompt_override": "",
       "resume": true,
       "resume_delete_done": true,
@@ -161,62 +161,6 @@
       "ver": "90325669a6f447855b75a4da2a6b01e127b62e31"
     }
   },
-  "23": {
-    "inputs": {
-      "label_json": "{\"text\":\"MiniMax H3\",\"fontSize\":98,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ec4899\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
-    }
-  },
-  "24": {
-    "inputs": {
-      "label_json": "{\"text\":\"DIRECTOR\",\"fontSize\":53,\"fontFamily\":\"Impact\",\"fontColor\":\"#f472b6\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
-    }
-  },
-  "25": {
-    "inputs": {
-      "label_json": "{\"text\":\"Next Generation\",\"fontSize\":35,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
-    }
-  },
-  "26": {
-    "inputs": {},
-    "class_type": "PixaromaMonitor",
-    "_meta": {
-      "title": "Monitor Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "c8740b64fd09d93b89273b489791ac6ca42512f2"
-    }
-  },
-  "27": {
-    "inputs": {},
-    "class_type": "PixaromaRunTimer",
-    "_meta": {
-      "title": "Run Timer Pixaroma",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "c8740b64fd09d93b89273b489791ac6ca42512f2"
-    }
-  },
   "436": {
     "inputs": {},
     "class_type": "PixaromaGroupSwitch",
@@ -227,23 +171,68 @@
       "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
     }
   },
-  "441": {
+  "443": {
+    "inputs": {
+      "mode": "Upscale + RIFE",
+      "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "detail": 1,
+      "seed": 654490439277102,
+      "rife_model": "rife_v4.26.safetensors",
+      "multiplier": 2,
+      "multiplier_list": "",
+      "images": [
+        "10",
+        1
+      ]
+    },
+    "class_type": "ForgeEnhance",
+    "_meta": {
+      "title": "Forge Enhance",
+      "cnr_id": "ComfyUI-ForgePack",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "7b91ed6273e1810e71cce263afcdeb57b93260d6"
+    }
+  },
+  "444": {
     "inputs": {
       "fps": 24,
       "video_frames": [
-        "10",
-        1
+        "443",
+        0
       ],
       "audio": [
         "10",
         2
       ],
-      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"Director_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"DNG_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
     },
     "class_type": "PixaromaSaveVideo",
     "_meta": {
       "title": "24FPS",
       "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "445": {
+    "inputs": {
+      "fps": 48,
+      "video_frames": [
+        "443",
+        0
+      ],
+      "audio": [
+        "10",
+        2
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"DNG_48FPS_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "48FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
       "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
     }
   },

@@ -1,72 +1,15 @@
 {
-  "126": {
-    "inputs": {
-      "frame_rate": 48,
-      "loop_count": 0,
-      "filename_prefix": [
-        "261",
-        4
-      ],
-      "format": "video/h264-mp4",
-      "pix_fmt": "yuv420p",
-      "crf": 20,
-      "save_metadata": true,
-      "trim_to_audio": false,
-      "pingpong": false,
-      "save_output": true,
-      "images": [
-        "254:177",
-        0
-      ],
-      "audio": [
-        "105:23",
-        0
-      ]
-    },
-    "class_type": "VHS_VideoCombine",
-    "_meta": {
-      "title": "48FPS"
-    }
-  },
-  "220": {
-    "inputs": {
-      "model": "MiniMax H3",
-      "aspect_ratio": "3:4",
-      "resolution": "Native — 864×1184",
-      "divisible_by": 32,
-      "upscale": false,
-      "upscale_method": "lanczos",
-      "small_image_mode": "none",
-      "pad_color": "#FFFFFF",
-      "use_image_aspect": true
-    },
-    "class_type": "ComfyUI-PerfectVideoResolution",
-    "_meta": {
-      "title": "Perfect Video Resolution"
-    }
-  },
-  "250": {
-    "inputs": {},
-    "class_type": "PixaromaRunTimer",
-    "_meta": {
-      "title": "Run Timer Pixaroma"
-    }
-  },
-  "251": {
-    "inputs": {},
-    "class_type": "PixaromaMonitor",
-    "_meta": {
-      "title": "Monitor Pixaroma"
-    }
-  },
   "259": {
     "inputs": {
-      "image": "square.jpeg",
-      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"square.jpeg\"}"
+      "image": "Qwen21_2026-10-07_007%.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"Qwen21_2026-10-07_007%.jpg\"}"
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
-      "title": "Reference 1"
+      "title": "Reference 1",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "384d296da4a3805865c39e60b0700c2d0eb674fb"
     }
   },
   "260": {
@@ -76,66 +19,28 @@
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
-      "title": "Reference 2"
+      "title": "Reference 2",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "384d296da4a3805865c39e60b0700c2d0eb674fb"
     }
   },
-  "261": {
+  "263": {
     "inputs": {
-      "image_info": [
-        "259",
-        1
-      ]
+      "video": "utility_relayvsr_video_x2_upscale_input.mp4",
+      "max_frames": 0,
+      "force_fps": 0,
+      "skip_first_frames": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "max_frames_after_skip": false
     },
-    "class_type": "PixaromaImageInfo",
+    "class_type": "PixaromaLoadVideo",
     "_meta": {
-      "title": "Image Info Pixaroma"
-    }
-  },
-  "264": {
-    "inputs": {},
-    "class_type": "PixaromaGroupSwitch",
-    "_meta": {
-      "title": "Reference"
-    }
-  },
-  "265": {
-    "inputs": {
-      "text": "subject_definitions:\n<Subject 1> is a vibrant, modern 3D render of the text \"MINIMAX H3 SINGULARITY\" with glowing neon circuitry, digital waveforms, and a deep purple cosmic backdrop — used as a stylized title card. <Picture 1> is a high-contrast, cinematic tech-logo graphic.\n\n<Subject 2> is Jinx, a young woman with electric blue pigtails, pink eyes, cloud-pattern tattoos across her arms and legs, wearing a pink halter top, brown corset, plaid mini-skirt, black arm guards, and combat boots. <Picture 2> is a full character sheet displaying multiple angles and expressions.\n\n<Subject 3> is Tifa Lockhart, a fit young woman with long straight black hair, red eyes, wearing a white ribbed crop top, black utility skirt with straps, black leggings, red combat boots, and red fingerless gloves. <Picture 3> is a full character sheet displaying multiple angles and expressions.\n\nsummary:\nA continuous 5s scene in a sleek modern living room: the apartment door opens to reveal only hands and then close-ups of Jinx and Tifa smiling at each other; their shadows embrace and kiss on the floor as the camera falls; they tumble onto a couch, kiss passionately, Jinx grabs a pillow printed with the Minimax H3 Singularity logo and hurls it at the camera; the lens spins and lands on the pillow at floor level, revealing the logo clearly; an off-screen male voice delivers the tagline as fade to black.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 4]): fully_preserved — the pillow’s printed logo is in sharp focus, centered, matching the reference’s typography, glow, and circuitry details.\n<Subject 2> (appears in [Shot 1], [Shot 2], [Shot 3], [Shot 4]): fully_preserved — blue pigtails, pink eyes, tattoos, and outfit remain exact; expressions shift naturally from shy smiles to passionate intimacy.\n<Subject 3> (appears in [Shot 1], [Shot 2], [Shot 3], [Shot 4]): fully_preserved — black hair, red eyes, white crop, black skirt, and red gloves stay consistent; her playful push and kiss match her confident demeanor.\n\ndetailed_description:\nThe target video uses a modern 3D anime-rendered style with cinematic lighting and shallow depth of field.\n[Shot 1] 00:00.000 — The apartment door swings inward; a close-up captures a hand gripping the handle, then cuts to tight shots of Jinx and Tifa’s faces as they lock eyes and smile warmly. Soft footsteps echo in the quiet room.\n[Shot 2] 00:02.500 — The camera tilts down to the floor, framing their elongated shadows. They embrace and press lips together in shadowed intimacy; the camera is knocked loose, tumbling forward with a soft thud.\n[Shot 3] 00:03.200 — From the floor’s perspective, the two girls are now on a sleek dark couch, kissing and touching. Jinx reaches for the pillow from Shot 1, snatches it, and tosses it forcefully toward the lens.\n[Shot 4] 00:04.000 — The camera spins rightward from impact, landing on the pillow at floor level. The Minimax H3 Singularity logo is crisp, glowing, and perfectly centered. An off-screen male voice delivers: \"Singularity. One model to rule them all.\" Fade to black. An off-screen voice says: \"Singularty. One model to rule them all.\"\n\noverall_soundscape:\nSoft ambient hum of a modern apartment, gentle footsteps, fabric rustle when Jinx grabs the pillow, a soft camera thud, and a smooth, confident off-screen male voice with a slight tech-modern accent, delivering the tagline in crisp, cinematic timing.\n\nnon_diegetic_music:\nN/A",
-      "source": [
-        "105:276",
-        0
-      ]
-    },
-    "class_type": "PixaromaShowText",
-    "_meta": {
-      "title": "Qwen Generated Prompt"
-    }
-  },
-  "266": {
-    "inputs": {
-      "label_json": "{\"text\":\"MiniMax H3\",\"fontSize\":98,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#3bd172\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma"
-    }
-  },
-  "267": {
-    "inputs": {
-      "label_json": "{\"text\":\"T2V+I2V+R2V+V2V + Qwen3.x Prompting + RIFE + Upscale\",\"fontSize\":17,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#818cf8\",\"padding\":10,\"borderRadius\":6,\"opacity\":0.7,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma"
-    }
-  },
-  "270": {
-    "inputs": {
-      "label_json": "{\"text\":\"SINGULARITY\",\"fontSize\":44,\"fontFamily\":\"Impact\",\"fontColor\":\"#4ade80\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":9,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma"
+      "title": "Reference Video",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
     }
   },
   "272": {
@@ -145,23 +50,189 @@
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
-      "title": "Reference 3"
+      "title": "Reference 3",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "384d296da4a3805865c39e60b0700c2d0eb674fb"
     }
   },
-  "273": {
+  "298": {
+    "inputs": {
+      "SeedState": "{\"runSeed\":4919008905627537}",
+      "seed": 4919008905627537
+    },
+    "class_type": "PixaromaSeed",
+    "_meta": {
+      "title": "Seed Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "299": {
     "inputs": {},
     "class_type": "PixaromaGroupSwitch",
     "_meta": {
-      "title": "Output"
+      "title": "OPTIONS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
     }
   },
-  "275": {
+  "300": {
     "inputs": {
-      "label_json": "{\"text\":\"ONE MODEL TO RULE THEM ALL\",\"fontSize\":18,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"transparent\",\"padding\":10,\"borderRadius\":6,\"opacity\":0.9,\"fontWeight\":\"bold\",\"lineHeight\":1}"
+      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
+      "preset_prompt": "MiniMax › NSFW R2VA",
+      "camera_tag": "None",
+      "style_tag": "None",
+      "prompt": "__pmp/prmpt/lctns/nsfw__, __mmh3/nsfw/act/breastplay__",
+      "max_tokens": 8192,
+      "keep_model_loaded": false,
+      "seed": 2455663651,
+      "keep_last_prompt": false,
+      "passthrough": false,
+      "frame_count": 16,
+      "duration": "10s",
+      "image": [
+        "259",
+        0
+      ],
+      "image2": [
+        "260",
+        0
+      ],
+      "image3": [
+        "272",
+        0
+      ],
+      "video": [
+        "263",
+        0
+      ]
     },
-    "class_type": "PixaromaLabel",
+    "class_type": "QwenVL_Unified",
     "_meta": {
-      "title": "Label Pixaroma"
+      "title": "⚒️ Qwen Forge",
+      "cnr_id": "ComfyUI-QwenVL-Mod",
+      "ver": "4a0c06a2707bfe435bcdae9c219309d58c34ec81"
+    }
+  },
+  "301": {
+    "inputs": {
+      "max_resolution": 768,
+      "preview_fps": 24,
+      "jpeg_quality": 90,
+      "every_n_steps": 1,
+      "max_preview_overhead": 25,
+      "suppress_default_preview": true,
+      "minimax_preview_ui": "",
+      "model": [
+        "105:255",
+        0
+      ],
+      "vae": [
+        "105:11",
+        0
+      ]
+    },
+    "class_type": "NGH3Preview",
+    "_meta": {
+      "title": "H3 Live Preview",
+      "cnr_id": "minimaxh3-director-enhanced",
+      "ver": "cb9ecf29698b86ff5515d0dcf39878941c42c2b5"
+    }
+  },
+  "303": {
+    "inputs": {
+      "fps": 24,
+      "video_frames": [
+        "308",
+        0
+      ],
+      "audio": [
+        "105:23",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"R2VA_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "24FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "304": {
+    "inputs": {
+      "fps": 48,
+      "video_frames": [
+        "308",
+        0
+      ],
+      "audio": [
+        "105:23",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"MMH3\",\"pattern\":\"R2VA_48FPS_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"nvidia\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "48FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "305": {
+    "inputs": {},
+    "class_type": "PixaromaGroupSwitch",
+    "_meta": {
+      "title": "REF",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
+    }
+  },
+  "308": {
+    "inputs": {
+      "mode": "Upscale + RIFE",
+      "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "detail": 1,
+      "seed": 1055987486202339,
+      "rife_model": "rife_v4.26.safetensors",
+      "multiplier": 2,
+      "multiplier_list": "",
+      "images": [
+        "105:10",
+        0
+      ]
+    },
+    "class_type": "ForgeEnhance",
+    "_meta": {
+      "title": "Forge Enhance",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "7b91ed6273e1810e71cce263afcdeb57b93260d6"
+    }
+  },
+  "309": {
+    "inputs": {
+      "model": "MiniMax H3",
+      "aspect_ratio": "9:16",
+      "resolution": "Native — 768×1344",
+      "divisible_by": 16,
+      "upscale": false,
+      "upscale_method": "lanczos",
+      "small_image_mode": "none",
+      "pad_color": "#000000",
+      "use_image_aspect": false
+    },
+    "class_type": "ComfyUI-PerfectVideoResolution",
+    "_meta": {
+      "title": "Perfect Video Resolution",
+      "cnr_id": "ComfyUI-PerfectVideoResolution",
+      "ver": "e80dbca44cb049c22e52b67060852a6c4231c955"
     }
   },
   "105:10": {
@@ -177,7 +248,9 @@
     },
     "class_type": "VAEDecode",
     "_meta": {
-      "title": "Decodifica VAE"
+      "title": "Decodifica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:14": {
@@ -205,42 +278,29 @@
     },
     "class_type": "SamplerCustomAdvanced",
     "_meta": {
-      "title": "SamplerCustomAdvanced"
-    }
-  },
-  "105:91": {
-    "inputs": {
-      "fps": 24,
-      "bit_depth": 8,
-      "color_space": "sRGB",
-      "codec": "none",
-      "images": [
-        "105:10",
-        0
-      ],
-      "audio": [
-        "105:23",
-        0
-      ]
-    },
-    "class_type": "CreateVideo",
-    "_meta": {
-      "title": "Crea Video"
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:111": {
     "inputs": {
-      "value": 10
+      "value": [
+        "300",
+        1
+      ]
     },
     "class_type": "PrimitiveFloat",
     "_meta": {
-      "title": "Float (duration)"
+      "title": "Float (duration)",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:16": {
     "inputs": {
       "model": [
-        "105:255",
+        "105:170",
         0
       ],
       "conditioning": [
@@ -250,16 +310,23 @@
     },
     "class_type": "BasicGuider",
     "_meta": {
-      "title": "Guida Base"
+      "title": "Guida Base",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:15": {
     "inputs": {
-      "noise_seed": 415292446726339
+      "noise_seed": [
+        "298",
+        0
+      ]
     },
     "class_type": "RandomNoise",
     "_meta": {
-      "title": "RandomNoise"
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:6": {
@@ -269,7 +336,9 @@
     },
     "class_type": "UNETLoader",
     "_meta": {
-      "title": "Carica modello di diffusione"
+      "title": "Carica modello di diffusione",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:156": {
@@ -278,7 +347,9 @@
     },
     "class_type": "KSamplerSelect",
     "_meta": {
-      "title": "KSamplerSelect"
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.0"
     }
   },
   "105:9": {
@@ -287,13 +358,31 @@
       "steps": 8,
       "denoise": 1,
       "model": [
-        "105:255",
+        "301",
         0
       ]
     },
     "class_type": "BasicScheduler",
     "_meta": {
-      "title": "Scheduler Base"
+      "title": "Scheduler Base",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
+    }
+  },
+  "105:170": {
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "301",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": {
+      "title": "ModelSamplingMiniMaxH3",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.2"
     }
   },
   "105:107": {
@@ -306,7 +395,9 @@
     },
     "class_type": "ComfyMathExpression",
     "_meta": {
-      "title": "Espressione Matematica"
+      "title": "Espressione Matematica",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:13": {
@@ -317,7 +408,9 @@
     },
     "class_type": "CLIPLoader",
     "_meta": {
-      "title": "Carica CLIP"
+      "title": "Carica CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:11": {
@@ -326,7 +419,9 @@
     },
     "class_type": "VAELoader",
     "_meta": {
-      "title": "Carica VAE"
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:24": {
@@ -335,21 +430,23 @@
     },
     "class_type": "VAELoader",
     "_meta": {
-      "title": "Carica VAE"
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:224": {
     "inputs": {
       "prompt": [
-        "105:276",
+        "300",
         0
       ],
       "width": [
-        "220",
+        "309",
         0
       ],
       "height": [
-        "220",
+        "309",
         1
       ],
       "length": [
@@ -370,7 +467,7 @@
         0
       ],
       "ref_images.ref_image_0": [
-        "261",
+        "259",
         0
       ],
       "ref_images.ref_image_1": [
@@ -380,25 +477,17 @@
       "ref_images.ref_image_2": [
         "272",
         0
+      ],
+      "ref_videos.ref_video_0": [
+        "263",
+        0
       ]
     },
     "class_type": "MiniMaxH3ReferenceToVideo",
     "_meta": {
-      "title": "MiniMax H3 Riferimento a Video"
-    }
-  },
-  "105:213": {
-    "inputs": {
-      "lora_name": "mmh3-cinematic-lora-v2.safetensors",
-      "strength_model": 1,
-      "model": [
-        "105:6",
-        0
-      ]
-    },
-    "class_type": "LoraLoaderModelOnly",
-    "_meta": {
-      "title": "Carica LoRA"
+      "title": "MiniMax H3 Riferimento a Video",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:255": {
@@ -419,7 +508,9 @@
     },
     "class_type": "BlockSparseAttention",
     "_meta": {
-      "title": "Attenzione sparsa del modello"
+      "title": "Attenzione sparsa del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.37.1"
     }
   },
   "105:23": {
@@ -435,116 +526,24 @@
     },
     "class_type": "VAEDecodeAudio",
     "_meta": {
-      "title": "Decodifica audio VAE"
+      "title": "Decodifica audio VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   },
   "105:262": {
     "inputs": {
       "attention": "comfy kitchen attention",
       "model": [
-        "105:213",
+        "105:6",
         0
       ]
     },
     "class_type": "ModelAttentionBackend",
     "_meta": {
-      "title": "Backend di attenzione del modello"
-    }
-  },
-  "105:276": {
-    "inputs": {
-      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
-      "preset_prompt": "MiniMax › NSFW R2VA",
-      "camera_tag": "None",
-      "prompt": "(S1) E l'immagine stampata \\ cucita su un cuscino su un divano, in un soggiorno moderno\n(S2) è una character sheet di Jinx\n(S3) è un character sheet di Tifa Lockhart\nLa scena inizia con la porta dell'appartamento che si apre e la camera focussed sulla manila. La camera si allontana ed entrano (S2) e (S3), ma non si vedono per intero, l'inquadratura è stretta, si vede la mano che apre la porta e poi i due visi che si guardano e sorridono. si sentono i loro passi. la camera punta in basso sulle ombre delle due ragazze che ora si abbracciano e si baciano, ma noi vediamo solo le ombre. (S3) spinge (S2) sul divano, nel farlo colpisce la camera che cade a terra. Ora la camera è a terra, un po' storta, e vediamo (S2) ed (S3) sul divano che si baciano e si toccano. (S2) prende il cuscino (S1) e lo lancia. (S1) finisce sulla camera che si ruota a destra per il colpa e ora inquadra il cuscino a terra e si vede chiaramente l'immagine. Una voce maschile fuori campo dice [D]Singularty. One model to rule them all.[/D]. Fade to black e fine. ",
-      "max_tokens": 8192,
-      "keep_model_loaded": false,
-      "seed": 3227859527,
-      "keep_last_prompt": false,
-      "passthrough": false,
-      "frame_count": 16,
-      "duration": "5s",
-      "image": [
-        "261",
-        0
-      ],
-      "image2": [
-        "260",
-        0
-      ],
-      "image3": [
-        "272",
-        0
-      ],
-      "style_tag": "None"
-    },
-    "class_type": "QwenVL_Unified",
-    "_meta": {
-      "title": "🧠 QwenVL Unified (HF / GGUF)"
-    }
-  },
-  "254:176": {
-    "inputs": {
-      "model": "rife425_ensemble_False_scale_1_sim",
-      "precision": "fp16",
-      "resolution_profile": "large",
-      "batch_size": 1
-    },
-    "class_type": "AutoLoadRifeTensorrtModel",
-    "_meta": {
-      "title": "(Down)load RIFE TensorRT Model"
-    }
-  },
-  "254:186": {
-    "inputs": {
-      "model": "2xLexicaRRDBNet",
-      "precision": "fp16",
-      "batch_size": 2
-    },
-    "class_type": "LoadUpscalerTensorrtModel",
-    "_meta": {
-      "title": "Load Upscale Tensorrt Model"
-    }
-  },
-  "254:185": {
-    "inputs": {
-      "resize_to": "2x",
-      "batch_size": 2,
-      "resize_width": 2048,
-      "resize_height": 2048,
-      "images": [
-        "105:10",
-        0
-      ],
-      "upscaler_trt_model": [
-        "254:186",
-        0
-      ]
-    },
-    "class_type": "UpscalerTensorrt",
-    "_meta": {
-      "title": "Upscaler Tensorrt ⚡"
-    }
-  },
-  "254:177": {
-    "inputs": {
-      "clear_cache_after_n_frames": 100,
-      "multiplier": 2,
-      "keep_model_loaded": false,
-      "batch_size": 1,
-      "multiplier_list": "",
-      "frames": [
-        "254:185",
-        0
-      ],
-      "rife_trt_model": [
-        "254:176",
-        0
-      ]
-    },
-    "class_type": "AutoRifeTensorrt",
-    "_meta": {
-      "title": "Auto RIFE TensorRT"
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.38.1"
     }
   }
 }

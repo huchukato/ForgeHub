@@ -3,6 +3,14 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.0] — 2026-12-26
+
+- **All MiniMax H3 recipes rebuilt on Forge nodes** — every video workflow now runs ForgeEnhance (RelayVSR temporal upscale + RIFE interpolation in one node, mode picked from the recipe toggles), Forge Detailer (SAM3), and prompt enhance on the local Forge GGUF via QwenVL-Mod. Same recipe names, same parameters — the recipe JSONs are drop-in
+- **Recipe set realigned** — `MiniMaxH3-Turbo-*` retired (the Forge recipes cover them), Picture-Talk removed, RelayVSR upscale ships as `MiniMaxH3-RelayVSR-Upscale-x2` with `seed`/`live_preview`/`video` only; `format`/`crf` gone (output is PixaromaSaveVideo MP4), `upscale_model`/`upscale_target` removed (ESRGAN options made no sense on RelayVSR)
+- **Config select keeps PRISM + TriPRISM** — TriPRISM stays offered since existing serverless volumes already carry it; retired names (10Eros, old Singularity ids) alias onto PRISM
+- **Chat fixes** — spec-prompt replies cap raised 1024 → 4096 tokens (10s+ storyboards were getting truncated), multi-paragraph answers no longer collapse to the first paragraph when imported into the prompt field, and the chat system prompt now instructs shots to span the full requested clip length
+- ⚠️ **Requires endpoint image runpod-minimax-h3 ≥ v1.4.0** — older worker images patch TRT nodes that no longer exist in these workflows; update the endpoint image before running the new recipes
+
 ## [0.5.11] — 2026-12-25
 
 - **Director NG FL2VA slot now defaults to PRISM** — node 28:13 still baked the TriPRISM checkpoint, so the Diffusion model panel showed it as default; now `PRISM_DMAD_PDMD_int8` like the ref2va slot (bonus: ComfyUI loads the shared checkpoint once instead of two)

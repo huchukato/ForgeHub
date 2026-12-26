@@ -98,6 +98,7 @@ class ChatProxy:
             images=request.images[: SETTINGS.max_chat_images] if request.images else None,
             model=request.model,
             temperature=0.7,
+            max_tokens=request.options.get("max_tokens") if request.options else None,
         )
         return ChatResponse(message=content)
 
@@ -313,7 +314,9 @@ _MM3_SPEC_PROMPT = (
     "which shot it appears in and 'fully_preserved' or the allowed change.\n\n"
     "detailed_description: [Shot N] blocks with precise action, camera "
     "movement and timestamps (00:00.000). Spoken dialogue goes in [D]\"...\"[/D] "
-    "tags, kept short for clean lip sync.\n\n"
+    "tags, kept short for clean lip sync. The shots MUST cover the full "
+    "clip length the user asks for — a 10s request means shots spanning "
+    "00:00.000 through 00:10.000, not a couple of 5s shots.\n\n"
     "overall_soundscape: diegetic sounds only (no music).\n\n"
     "non_diegetic_music: score description or N/A."
 )
