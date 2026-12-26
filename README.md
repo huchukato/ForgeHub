@@ -17,7 +17,7 @@ A desktop app for orchestrating ComfyUI workflows on **Runpod Serverless** endpo
 
 ## 🖼️ Inside the app
 
-**Workflows** — parameter forms, presets, QwenVL enhancer, batch execution
+**Workflows** — parameter forms, presets, QwenVL enhancer, batch execution; MiniMax H3 recipes run on Forge nodes with a one-touch post-processing selector (Passthrough / Upscale x2 / RIFE 48fps / Upscale + RIFE → ForgeEnhance)
 
 ![Workflows](img/screen/g01.png)
 

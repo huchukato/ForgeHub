@@ -429,7 +429,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
                   sel ? "bg-accent text-white" : "bg-bg-elev text-muted hover:text-text"
                 } ${i > 0 ? "border-l border-border" : ""}`}
               >
-                {o}
+                {o.replace(/\s+-\s+.*$/, "")}
               </button>
             );
           })}

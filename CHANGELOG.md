@@ -3,6 +3,12 @@
 All notable changes to ForgeHub are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.1] — 2026-12-26
+
+- **Post-processing is now a single segmented selector** — `Passthrough | Upscale x2 | RIFE 48fps | Upscale + RIFE` on every MMH3 video recipe (T2VA/I2VA/FL2VA/Singularity-R2VA/Director-NG-R2VA), mapping straight onto ForgeEnhance's mode. Replaces the Upscale + RIFE toggle pair
+- **Requires endpoint image runpod-minimax-h3 ≥ v1.4.1** — that worker also fixes the extra 24fps output that re-stamped RIFE'd frames (audio-desync'd half-speed video); jobs now yield exactly one correctly-timed file
+- Segmented selects render their short label (the `Label - value` convention now splits on buttons too)
+
 ## [0.6.0] — 2026-12-26
 
 - **All MiniMax H3 recipes rebuilt on Forge nodes** — every video workflow now runs ForgeEnhance (RelayVSR temporal upscale + RIFE interpolation in one node, mode picked from the recipe toggles), Forge Detailer (SAM3), and prompt enhance on the local Forge GGUF via QwenVL-Mod. Same recipe names, same parameters — the recipe JSONs are drop-in
