@@ -15,44 +15,6 @@
       "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
     }
   },
-  "173": {
-    "inputs": {
-      "image1": [
-        "206",
-        0
-      ],
-      "image2": [
-        "207",
-        0
-      ]
-    },
-    "class_type": "PixaromaCompare",
-    "_meta": {
-      "title": "HIRES vs FACEDET",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
-    }
-  },
-  "176": {
-    "inputs": {
-      "image1": [
-        "205",
-        0
-      ],
-      "image2": [
-        "206",
-        0
-      ]
-    },
-    "class_type": "PixaromaCompare",
-    "_meta": {
-      "title": "RAW vs HIRES",
-      "cnr_id": "ComfyUI-Pixaroma",
-      "aux_id": "pixaroma/ComfyUI-Pixaroma",
-      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
-    }
-  },
   "182": {
     "inputs": {},
     "class_type": "PixaromaGroupSwitch",
