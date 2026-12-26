@@ -1,33 +1,33 @@
 {
-  "id": "pimpmypony-hiresfix-facedet",
-  "name": "PimpMyPony HiRes + FaceDet",
+  "id": "pimpmypony-hiresfix-detailer",
+  "name": "PimpMyPony HiRes + Detailer",
   "category": "Pony",
-  "description": "Pony / Illustrious T2I with wildcards — hires fix and face detailer toggleable in groups (serverless)",
+  "description": "Pony / Illustrious T2I with wildcards — ForgeSampler + ForgeHiRes + SAM3 ForgeDetailer, toggleable (serverless)",
   "handler": "pony",
-  "remote_file": "PimpMyPony-HiResFix-FaceDet.json",
+  "remote_file": "PimpMyPony-HiResFix-Detailer.json",
   "endpoint_id": "",
   "outputs": [
     "image"
   ],
   "bypass_groups": {
     "hires": [
-      "92:152",
-      "92:153"
+      "206"
     ],
     "facedet": [
-      "92:133",
-      "92:134",
-      "92:135",
-      "92:136"
+      "207"
     ]
   },
+  "endpoint_name": "Qwen Image 2.1",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21",
+  "loras": true,
+  "checkpoints": true,
   "parameters": [
     {
       "key": "image_size",
       "label": "Image size",
       "type": "select",
       "target": "job",
-      "default": "1024x1024 (1:1)",
+      "default": "832x1216 (2:3)",
       "options": [
         "1024x1024 (1:1)",
         "1216x832 (3:2)",
@@ -46,7 +46,7 @@
       "wildcard_prefix": "pmp/"
     },
     {
-      "key": "82:base_model",
+      "key": "210:base_model",
       "label": "Wildcard preset",
       "type": "select",
       "target": "node",
@@ -58,26 +58,27 @@
       ]
     },
     {
-      "key": "92:132:steps",
+      "key": "205:steps",
       "label": "Steps",
       "type": "int",
       "target": "node",
       "default": 30
     },
     {
-      "key": "92:132:cfg",
+      "key": "205:cfg",
       "label": "CFG",
       "type": "float",
       "target": "node",
       "default": 5
     },
     {
-      "key": "92:132:sampler_name",
+      "key": "205:sampler_name",
       "label": "Sampler",
       "type": "select",
       "target": "node",
-      "default": "euler_smea_dy",
+      "default": "dpmpp_2m_sde_gpu",
       "options": [
+        "dpmpp_2m_sde_gpu",
         "dpmpp_2m_sde",
         "dpmpp_2m",
         "dpmpp_3m_sde",
@@ -89,7 +90,7 @@
       ]
     },
     {
-      "key": "92:132:scheduler",
+      "key": "205:scheduler",
       "label": "Scheduler",
       "type": "select",
       "target": "node",
@@ -104,7 +105,7 @@
     },
     {
       "key": "enable_hires",
-      "label": "Hires fix (4x → lanczos 37% + refine)",
+      "label": "Hires fix (1.5x + refine)",
       "type": "select",
       "target": "job",
       "default": "on",
@@ -115,7 +116,7 @@
     },
     {
       "key": "enable_facedet",
-      "label": "Face detailer (YOLO + SAM)",
+      "label": "Face detailer (SAM3)",
       "type": "select",
       "target": "job",
       "default": "on",
@@ -125,7 +126,7 @@
       ]
     },
     {
-      "key": "92:152:model_name",
+      "key": "206:upscale_model",
       "label": "Upscaler (hires)",
       "type": "select",
       "parent": "enable_hires",
@@ -138,7 +139,7 @@
       ]
     },
     {
-      "key": "92:153:denoise",
+      "key": "206:denoise",
       "label": "Hires refine denoise",
       "type": "float",
       "parent": "enable_hires",
@@ -149,7 +150,7 @@
       "step": 0.05
     },
     {
-      "key": "92:135:denoise",
+      "key": "207:denoise",
       "label": "Detailer denoise",
       "type": "float",
       "parent": "enable_facedet",
@@ -158,6 +159,19 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    {
+      "key": "207:target",
+      "label": "Detailer target",
+      "type": "select",
+      "parent": "enable_facedet",
+      "target": "node",
+      "default": "face",
+      "options": [
+        "face",
+        "eyes",
+        "hands"
+      ]
     },
     {
       "key": "seed",
@@ -178,9 +192,5 @@
       ],
       "segmented": true
     }
-  ],
-  "endpoint_name": "Qwen Image 2.1",
-  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21",
-  "loras": true,
-  "checkpoints": true
+  ]
 }

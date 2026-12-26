@@ -1,0 +1,221 @@
+{
+  "148": {
+    "inputs": {
+      "images": [
+        "207",
+        0
+      ],
+      "SaveImageState": "{\"version\":1,\"folder\":\"PMP\",\"pattern\":\"PMP_DET_%date:yyyy-MM-dd%_%counter%\",\"format\":\"jpg\",\"quality\":100,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"webpLossless\":false,\"print300\":false,\"inputSubfolders\":false,\"showOpen\":true,\"showCopy\":true,\"showFolder\":true,\"showPng\":true,\"showJpg\":true,\"showWebp\":true}"
+    },
+    "class_type": "PixaromaSaveImage",
+    "_meta": {
+      "title": "Save Image Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "94e3f5f8521dce9818835c4b78afb6ef79b658c0"
+    }
+  },
+  "173": {
+    "inputs": {
+      "image1": [
+        "206",
+        0
+      ],
+      "image2": [
+        "207",
+        0
+      ]
+    },
+    "class_type": "PixaromaCompare",
+    "_meta": {
+      "title": "HIRES vs FACEDET",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "176": {
+    "inputs": {
+      "image1": [
+        "205",
+        0
+      ],
+      "image2": [
+        "206",
+        0
+      ]
+    },
+    "class_type": "PixaromaCompare",
+    "_meta": {
+      "title": "RAW vs HIRES",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "182": {
+    "inputs": {},
+    "class_type": "PixaromaGroupSwitch",
+    "_meta": {
+      "title": "OPTIONS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
+    }
+  },
+  "197": {
+    "inputs": {
+      "SizesState": "{\"version\":1,\"sizes\":[[1024,1024],[832,1216],[896,1152],[768,1344]],\"selected\":1,\"orientation\":\"portrait\",\"snap\":0,\"w\":832,\"h\":1216}"
+    },
+    "class_type": "PixaromaSizes",
+    "_meta": {
+      "title": "Sizes Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "e0345fe5b401262404da8a0d436a6f80a9fd8883"
+    }
+  },
+  "198": {
+    "inputs": {
+      "SeedState": "{\"runSeed\":2830944289441910}",
+      "seed": 2830944289441910
+    },
+    "class_type": "PixaromaSeed",
+    "_meta": {
+      "title": "Seed Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "105f485dc3cf345c3bf26ab9837c6c295276a883"
+    }
+  },
+  "205": {
+    "inputs": {
+      "ckpt_name": "pimpmypony_pmpReforged.safetensors",
+      "positive_prompt": [
+        "210",
+        0
+      ],
+      "negative_prompt": [
+        "210",
+        1
+      ],
+      "width": 832,
+      "height": 1216,
+      "batch_size": 1,
+      "steps": 30,
+      "cfg": 5,
+      "sampler_name": "dpmpp_2m_sde_gpu",
+      "scheduler": "karras",
+      "denoise": 1,
+      "clip_skip": -2,
+      "seed": [
+        "198",
+        0
+      ],
+      "latent": [
+        "197",
+        2
+      ],
+      "lora_stack": [
+        "208",
+        0
+      ]
+    },
+    "class_type": "ForgeSampler",
+    "_meta": {
+      "title": "Forge Sampler",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "5e54e33a4e379e701ad3d6e9405619f026761009"
+    }
+  },
+  "206": {
+    "inputs": {
+      "scale": 1.5,
+      "upscale_in": "pixel",
+      "upscale_model": "4xUltrasharp_4xUltrasharpV10.pth",
+      "upscale_method": "lanczos",
+      "denoise": 0.4,
+      "steps": 15,
+      "cfg": 5,
+      "sampler_name": "dpmpp_2m_sde_gpu",
+      "scheduler": "karras",
+      "seed": 982365383963519,
+      "image": [
+        "205",
+        0
+      ],
+      "pipe": [
+        "205",
+        2
+      ]
+    },
+    "class_type": "ForgeHiRes",
+    "_meta": {
+      "title": "Forge HiRes",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "5e54e33a4e379e701ad3d6e9405619f026761009"
+    }
+  },
+  "207": {
+    "inputs": {
+      "sam3_model": "sam3.1_multiplex_fp16.safetensors",
+      "target": "face",
+      "custom_prompt": "",
+      "threshold": 0.5,
+      "denoise": 0.35,
+      "steps": 20,
+      "cfg": 5,
+      "sampler_name": "dpmpp_2m_sde_gpu",
+      "scheduler": "karras",
+      "crop_factor": 2,
+      "guide_size": 1024,
+      "max_size": 1024,
+      "feather": 10,
+      "seed": 565183174417474,
+      "max_detections": 5,
+      "refine_iterations": 2,
+      "image": [
+        "206",
+        0
+      ],
+      "pipe": [
+        "205",
+        2
+      ]
+    },
+    "class_type": "ForgeDetailer",
+    "_meta": {
+      "title": "Forge Detailer",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "5e54e33a4e379e701ad3d6e9405619f026761009"
+    }
+  },
+  "208": {
+    "inputs": {
+      "loras_ui": "",
+      "lora_stack_state": "[]"
+    },
+    "class_type": "ForgeLoRAStack",
+    "_meta": {
+      "title": "Forge LoRA Stack",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "8b73c549dbefb54cf2b6fe65dcffd22ca78dedb5"
+    }
+  },
+  "210": {
+    "inputs": {
+      "text": "__pmp/rndm/char/combo-lb__, __pmp/rndm/scene/solo/brst__",
+      "seed": 0,
+      "populated_text": "",
+      "mode": "populate",
+      "deduplicate": true,
+      "downvote_factor": 0.5,
+      "base_model": "Pony"
+    },
+    "class_type": "WildcardProcessor",
+    "_meta": {
+      "title": "🃏 Wildcard Processor",
+      "cnr_id": "ComfyUI-TagForge",
+      "ver": "221c4685533bc045f2c97369d87720604f1df91b"
+    }
+  }
+}

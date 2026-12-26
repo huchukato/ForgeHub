@@ -145,7 +145,7 @@
     },
     {
       "key": "post_processing",
-      "label": "Post-processing",
+      "label": "Mode",
       "type": "select",
       "target": "job",
       "default": "Upscale + RIFE - upscale_rife",

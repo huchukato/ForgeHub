@@ -194,7 +194,7 @@ const SECTIONS: Array<{ title: string; keys: string[] }> = [
   { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
   { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
   { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler", "live_preview"] },
-  { title: "Post-processing", keys: ["upscale", "upscale_model", "upscale_target", "rife"] },
+  { title: "Post-processing", keys: ["post_processing", "upscale", "upscale_model", "upscale_target", "rife"] },
 ];
 
 // A select whose only options are on/off is really a boolean toggle.
@@ -416,6 +416,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
       return <Toggle checked={v === "on"} onChange={(nv) => setValue(p.key, nv ? "on" : "off")} />;
     }
     if (p.type === "select" && p.segmented) {
+      const many = (p.options || []).length > 3;
       return (
         <div className="flex overflow-hidden rounded-full border border-border">
           {(p.options || []).map((o, i) => {
@@ -425,7 +426,7 @@ export default function RecipeForm({ client, parameters, values, setValue, image
                 key={o}
                 type="button"
                 onClick={() => setValue(p.key, o)}
-                className={`flex-1 px-3 py-2 text-[12px] font-semibold uppercase tracking-wide transition-colors ${
+                className={`min-w-0 flex-1 ${many ? "px-1.5 py-1.5 text-[11px] leading-tight" : "px-3 py-2 text-[12px]"} font-semibold uppercase tracking-wide transition-colors ${
                   sel ? "bg-accent text-white" : "bg-bg-elev text-muted hover:text-text"
                 } ${i > 0 ? "border-l border-border" : ""}`}
               >
