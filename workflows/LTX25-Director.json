@@ -1,96 +1,39 @@
 {
-  "37": {
-    "inputs": {
-      "filename_prefix": "video/LTX_Director",
-      "format": "auto",
-      "format.codec": "auto",
-      "codec": "auto",
-      "video": [
-        "148:2",
-        0
-      ]
-    },
-    "class_type": "SaveVideo",
-    "_meta": {
-      "title": "Salva Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.19.3"
-    }
-  },
-  "134": {
-    "inputs": {},
-    "class_type": "PixaromaMonitor",
-    "_meta": {
-      "title": "Monitor Pixaroma"
-    }
-  },
-  "135": {
-    "inputs": {},
-    "class_type": "PixaromaRunTimer",
-    "_meta": {
-      "title": "Run Timer Pixaroma"
-    }
-  },
-  "141": {
-    "inputs": {
-      "label_json": "{\"text\":\"LTX 2.5\",\"fontSize\":68,\"fontFamily\":\"Arial\",\"fontColor\":\"#ffffff\",\"textAlign\":\"left\",\"backgroundColor\":\"#ec4899\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma"
-    }
-  },
-  "142": {
-    "inputs": {
-      "label_json": "{\"text\":\"DIRECTOR\",\"fontSize\":41,\"fontFamily\":\"Courier New\",\"fontColor\":\"#ec4899\",\"textAlign\":\"left\",\"backgroundColor\":\"#ffffff\",\"padding\":10,\"borderRadius\":6,\"opacity\":1,\"fontWeight\":\"bold\",\"lineHeight\":1}"
-    },
-    "class_type": "PixaromaLabel",
-    "_meta": {
-      "title": "Label Pixaroma"
-    }
-  },
   "704": {
     "inputs": {},
     "class_type": "PixaromaGroupSwitch",
     "_meta": {
-      "title": "SAVE VIDEO",
+      "title": "OPTIONS",
       "cnr_id": "ComfyUI-Pixaroma",
       "aux_id": "pixaroma/ComfyUI-Pixaroma",
       "ver": "d61f7a2379a0466469749e62f0b8064cf310b1be"
     }
   },
-  "719": {
-    "inputs": {
-      "text": "A cinematic showcase featuring a purple and chrome humanoid robot with a glowing neural-network halo and an \"H\" chest emblem. The robot awakens in a dark futuristic forge, demonstrates its creative powers through holographic interfaces and energy manipulation, then presents ForgeHub directly to the camera before a heroic finale. Sleek sci-fi aesthetic, violet and purple lighting, photorealistic, atmospheric particles, dramatic cinematic shots. | In a dark futuristic forge, the eyes of a sleek purple robot flicker to life with a soft violet glow. It slowly raises its head, surveying its surroundings as shimmering violet holographic particles swirl around its chassis. Dramatic rim lighting traces the contours of its metallic body against the shadowed background. The camera pushes in slowly, drawing the viewer deeper into the moment. Sound: a low electric hum fills the space, punctuated by the occasional crackle of distant sparks. No speech. | The purple robot strides purposefully toward a holographic workbench, its movements fluid and precise. As it approaches, floating UI panels ignite with light, displaying cascading image grids and video timelines. It sweeps one hand across the interface, causing panels to ripple and rearrange. Behind it, a vast purple nebula shimmers in the distance. Medium shot framing captures both the robot and the expanding digital workspace. Sound: the robot speaks in a deep resonant male voice, calm and confident: \"Welcome to ForgeHub — your AI creation studio.\" | Cinematic macro close-up on the robot's hands as they forge a glowing purple orb of pure energy. Molten light and flying sparks swirl within the orb, coalescing into fleeting images and video frames that spin and reform. The dark background dissolves into soft violet bokeh, isolating the radiant creation at the center of frame. Sound: the robot's deep male voice, steady and deliberate: \"Images, videos, voices — all forged in one place.\" | The purple robot faces the camera directly in a friendly talking-head composition, its expression warm and inviting. It gestures naturally with one hand as it speaks, the movement smooth and assured. A clean dark studio background keeps the focus on the robot, with a soft purple rim light separating it from the shadows. Medium close-up framing creates an intimate, personal connection. Sound: the robot speaks in a deep warm male voice, enthusiastic and welcoming: \"Connect your workflows, pick a model, and create. From a single still to a full cinematic scene — ForgeHub handles the forge, you bring the vision.\" | Low-angle epic shot of the purple robot striking a confident, commanding pose. Its chest emblem pulses with brilliant light, and a neural halo around its head ignites fully, radiating outward. Bright light rays burst behind it, filling the frame with dramatic, cinematic grandeur. The camera holds steady, emphasizing the robot's authority and presence. Sound: the robot speaks in a deep powerful male voice, with strong emphasis: \"ForgeHub — forge what's next.\" | The camera slowly zooms out in a sweeping cinematic pullback, revealing multiple robotic arms welding around a glowing ForgeHub logo emblem at the center of the frame. Sparks drift lazily downward as the logo takes shape, while intricate purple circuitry glows and pulses throughout the background. The screen gently fades to darkness as the emblem reaches full brilliance. Sound: atmospheric music rises and swells, carrying a sense of wonder and completion. No speech.",
-      "source": [
-        "724",
-        8
-      ]
-    },
-    "class_type": "PixaromaShowText",
-    "_meta": {
-      "title": "Qwen Prompt"
-    }
-  },
   "724": {
     "inputs": {
       "start_second": 0,
-      "end_second": 48,
-      "duration_seconds": 48,
+      "end_second": 20,
+      "duration_seconds": 20,
       "start_frame": 0,
-      "end_frame": 1200,
-      "duration_frames": 1200,
-      "timeline_data": "{\"mainTrackEnabled\":true,\"audioTrackEnabled\":true,\"motionTrackEnabled\":true,\"propHeight\":90,\"globalPropHeight\":299,\"showFilenames\":false,\"overrideAudio\":false,\"inpaint_audio\":true,\"global_prompt\":\"A cinematic showcase featuring a purple and chrome humanoid robot with a glowing neural-network halo and an \\\"H\\\" chest emblem. The robot awakens in a dark futuristic forge, demonstrates its creative powers through holographic interfaces and energy manipulation, then presents ForgeHub directly to the camera before a heroic finale. Sleek sci-fi aesthetic, violet and purple lighting, photorealistic, atmospheric particles, dramatic cinematic shots.\",\"retake_global_prompt\":\"\",\"retakeMode\":false,\"retakeStart\":24,\"retakeLength\":48,\"retakePrompt\":\"\",\"retakeStrength\":1,\"retakeVideo\":null,\"normalStartFrame\":0,\"normalDurationFrames\":1200,\"segments\":[{\"id\":\"1794009047306uhj32\",\"start\":0,\"length\":150,\"prompt\":\"The purple robot's eyes flicker on in a dark futuristic forge, it slowly raises its head, violet holographic particles swirl around, dramatic rim lighting, slow push-in camera. Ambient: low electric hum, sparks crackling. No speech.\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-11-06_001%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-11-06_001%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1794009092224mawd4\",\"start\":150,\"length\":200,\"prompt\":\"The robot walks to a holographic workbench, floating UI panels light up showing image grids and video timelines, it sweeps a hand across them, purple nebula background, medium shot. He says in a deep resonant male voice, calm and confident: \\\"Welcome to ForgeHub — your AI creation studio.\\\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-11-06_002%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-11-06_002%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1794009124940ncelz\",\"start\":350,\"length\":200,\"prompt\":\"Close-up on the robot's hands forging a glowing purple orb of energy, molten light and sparks forming images and video frames inside it, dark background, violet bokeh, cinematic macro. He says in a deep male voice, steady and deliberate: \\\"Images, videos, voices — all forged in one place.\\\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-11-06_003%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-11-06_003%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1794009160683icrvb\",\"start\":550,\"length\":300,\"prompt\":\"The robot faces the camera directly, friendly talking head, gesturing naturally with one hand, clean dark studio background, soft purple rim light, medium close-up. He says in a deep warm male voice, enthusiastic and welcoming: \\\"Connect your workflows, pick a model, and create. From a single still to a full cinematic scene — ForgeHub handles the forge, you bring the vision.\\\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-11-06_004%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-11-06_004%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"179400918135268l70\",\"start\":850,\"length\":200,\"prompt\":\"Low-angle shot, the robot strikes a confident pose, chest emblem pulses bright, neural halo fully lit, light rays burst behind, epic cinematic framing. He says in a deep powerful male voice, with emphasis: \\\"ForgeHub — forge what's next.\\\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-11-06_005%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-11-06_005%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1794009211756zzson\",\"start\":1050,\"length\":150,\"prompt\":\"Slow cinematic zoom out revealing robotic arms welding around a glowing ForgeHub logo emblem at center, sparks drifting down, purple circuitry glowing in background, screen gently fades. Atmospheric music rises. No speech.\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/banner.jpeg\",\"imageB64\":\"/api/view?filename=banner.jpeg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false}],\"motionSegments\":[],\"audioSegments\":[]}",
-      "segment_lengths": "150,200,200,300,200,150",
+      "end_frame": 500,
+      "duration_frames": 500,
+      "timeline_data": "{\"mainTrackEnabled\":true,\"audioTrackEnabled\":true,\"motionTrackEnabled\":true,\"propHeight\":90,\"globalPropHeight\":193,\"showFilenames\":false,\"overrideAudio\":false,\"inpaint_audio\":true,\"global_prompt\":\"\",\"retake_global_prompt\":\"\",\"retakeMode\":false,\"retakeStart\":24,\"retakeLength\":48,\"retakePrompt\":\"\",\"retakeStrength\":1,\"retakeVideo\":null,\"normalStartFrame\":0,\"normalDurationFrames\":500,\"segments\":[{\"id\":\"1798321458657mrtc3\",\"start\":0,\"length\":123,\"prompt\":\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-10-23_001%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-10-23_001%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1798321470937p1b0j\",\"start\":123,\"length\":193,\"prompt\":\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-10-23_002%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-10-23_002%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false},{\"id\":\"1798321480112tt43h\",\"start\":316,\"length\":184,\"prompt\":\"\",\"type\":\"image\",\"imageFile\":\"whatdreamscost/Qwen21_2026-10-23_003%.jpg\",\"imageB64\":\"/api/view?filename=Qwen21_2026-10-23_003%25.jpg&type=input&subfolder=whatdreamscost\",\"isEndFrame\":false}],\"motionSegments\":[],\"audioSegments\":[]}",
+      "segment_lengths": "123,193,184",
       "epsilon": 0.001,
-      "guide_strength": "1.00,1.00,1.00,1.00,1.00,1.00",
+      "guide_strength": "1.00,1.00,1.00",
       "use_custom_audio": true,
       "use_custom_motion": true,
       "inpaint_audio": true,
       "frame_rate": 25,
       "display_mode": "seconds",
-      "custom_width": 0,
-      "custom_height": 0,
+      "custom_width": [
+        "732",
+        0
+      ],
+      "custom_height": [
+        "732",
+        1
+      ],
       "resize_method": "maintain aspect ratio",
       "divisible_by": 32,
       "img_compression": 18,
@@ -98,10 +41,10 @@
       "enhance": true,
       "enhancer_model": "Qwen3.5-9B-Heretic-Forge-GGUF :: qwen35-9b-heretic-forge-Q6_K.gguf",
       "enhancer_preset": "LTX › Director",
-      "local_prompts": "The purple robot's eyes flicker on in a dark futuristic forge, it slowly raises its head, violet holographic particles swirl around, dramatic rim lighting, slow push-in camera. Ambient: low electric hum, sparks crackling. No speech. | The robot walks to a holographic workbench, floating UI panels light up showing image grids and video timelines, it sweeps a hand across them, purple nebula background, medium shot. He says in a deep resonant male voice, calm and confident: \"Welcome to ForgeHub — your AI creation studio.\" | Close-up on the robot's hands forging a glowing purple orb of energy, molten light and sparks forming images and video frames inside it, dark background, violet bokeh, cinematic macro. He says in a deep male voice, steady and deliberate: \"Images, videos, voices — all forged in one place.\" | The robot faces the camera directly, friendly talking head, gesturing naturally with one hand, clean dark studio background, soft purple rim light, medium close-up. He says in a deep warm male voice, enthusiastic and welcoming: \"Connect your workflows, pick a model, and create. From a single still to a full cinematic scene — ForgeHub handles the forge, you bring the vision.\" | Low-angle shot, the robot strikes a confident pose, chest emblem pulses bright, neural halo fully lit, light rays burst behind, epic cinematic framing. He says in a deep powerful male voice, with emphasis: \"ForgeHub — forge what's next.\" | Slow cinematic zoom out revealing robotic arms welding around a glowing ForgeHub logo emblem at center, sparks drifting down, purple circuitry glowing in background, screen gently fades. Atmospheric music rises. No speech.",
+      "local_prompts": " |  | ",
       "timeline_ui": "",
       "model": [
-        "139:137",
+        "736",
         0
       ],
       "clip": [
@@ -120,22 +63,124 @@
       "ver": "2.0.0"
     }
   },
-  "139:137": {
+  "726": {
     "inputs": {
-      "blocks": "",
-      "video_scale": 1,
-      "audio_scale": 1,
-      "audio_to_video_scale": 1,
-      "video_to_audio_scale": 1,
-      "triton_kernels": true,
-      "model": [
-        "139:709",
+      "fps": [
+        "724",
+        6
+      ],
+      "video_frames": [
+        "728",
+        0
+      ],
+      "audio": [
+        "148:24",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"LTX25\",\"pattern\":\"LTX25_D_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "25FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "727": {
+    "inputs": {
+      "fps": 50,
+      "video_frames": [
+        "728",
+        0
+      ],
+      "audio": [
+        "148:24",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"LTX25\",\"pattern\":\"LTX25_D_50FPS_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "50FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "728": {
+    "inputs": {
+      "mode": "Upscale + RIFE",
+      "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "detail": 1,
+      "seed": 697655205051084,
+      "rife_model": "rife_v4.26.safetensors",
+      "multiplier": 2,
+      "multiplier_list": "",
+      "images": [
+        "148:1",
         0
       ]
     },
-    "class_type": "LTX2AttentionTunerPatch",
+    "class_type": "ForgeEnhance",
     "_meta": {
-      "title": "LTX2 Attention Tuner Patch"
+      "title": "Forge Enhance",
+      "cnr_id": "ComfyUI-ForgePack",
+      "ver": "3e716f1869a75c3035b0d460a581e79a28eebfba"
+    }
+  },
+  "731": {
+    "inputs": {
+      "source": [
+        "724",
+        8
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "QWEN FORGE PROMPT",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "732": {
+    "inputs": {
+      "model": "LTX",
+      "aspect_ratio": "9:16",
+      "resolution": "Native — 736×1312",
+      "divisible_by": 16,
+      "upscale": false,
+      "upscale_method": "lanczos",
+      "small_image_mode": "none",
+      "pad_color": "#000000",
+      "use_image_aspect": false
+    },
+    "class_type": "ComfyUI-PerfectVideoResolution",
+    "_meta": {
+      "title": "Perfect Video Resolution",
+      "cnr_id": "ComfyUI-PerfectVideoResolution",
+      "ver": "d34efbdaacebf4e716b0550ce6fdf70ce3cacc38"
+    }
+  },
+  "736": {
+    "inputs": {
+      "source_fps": 25,
+      "preview_fps": 24,
+      "max_resolution": 768,
+      "jpeg_quality": 90,
+      "every_n_steps": 1,
+      "max_preview_overhead": 25,
+      "suppress_default_preview": true,
+      "ltx_preview_ui": "",
+      "model": [
+        "139:730",
+        0
+      ]
+    },
+    "class_type": "LTXPreviewOverride",
+    "_meta": {
+      "title": "LTX Live Preview",
+      "cnr_id": "ltx-director-enhanced",
+      "ver": "de8b2bfd0f4c6f840549d951604fa81a146f4a76"
     }
   },
   "139:35": {
@@ -150,19 +195,6 @@
       "ver": "0.22.3"
     }
   },
-  "139:6": {
-    "inputs": {
-      "vae_name": "taeltx2_3.safetensors",
-      "device": "main_device",
-      "weight_dtype": "bf16"
-    },
-    "class_type": "VAELoaderKJ",
-    "_meta": {
-      "title": "Tiny VAELoader KJ",
-      "cnr_id": "comfyui-kjnodes",
-      "ver": "1.2.5"
-    }
-  },
   "139:136": {
     "inputs": {
       "clip_name": "gemma4-12b-uncensored-heretic-ltx2.5-comfy-int8-convrot.safetensors",
@@ -171,7 +203,9 @@
     },
     "class_type": "CLIPLoader",
     "_meta": {
-      "title": "Carica CLIP"
+      "title": "Carica CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
     }
   },
   "139:8": {
@@ -199,7 +233,7 @@
   "139:709": {
     "inputs": {
       "lora_name": "LTX_10Eros-v15_LoRA_fro99-avgrank103.safetensors",
-      "strength_model": 0,
+      "strength_model": 1,
       "model": [
         "139:35",
         0
@@ -207,7 +241,24 @@
     },
     "class_type": "LoraLoaderModelOnly",
     "_meta": {
-      "title": "Carica LoRA"
+      "title": "Carica LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "139:730": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "139:709",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
     }
   },
   "146:27": {
@@ -685,43 +736,13 @@
       "vae": [
         "139:36",
         0
-      ],
-      "tile_size": 4096,
-      "overlap": 64,
-      "temporal_size": 64,
-      "temporal_overlap": 8
+      ]
     },
-    "class_type": "VAEDecodeTiled",
+    "class_type": "VAEDecode",
     "_meta": {
       "title": "Decodifica VAE",
       "cnr_id": "comfy-core",
       "ver": "0.9.1"
-    }
-  },
-  "148:2": {
-    "inputs": {
-      "fps": [
-        "724",
-        6
-      ],
-      "bit_depth": 10,
-      "color_space": "sRGB",
-      "chroma_subsampling": "auto",
-      "codec": "auto",
-      "images": [
-        "148:1",
-        0
-      ],
-      "audio": [
-        "148:24",
-        0
-      ]
-    },
-    "class_type": "CreateVideo",
-    "_meta": {
-      "title": "Crea Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.19.3"
     }
   }
 }

@@ -77,6 +77,20 @@
       ]
     },
     {
+      "key": "post_processing",
+      "label": "Mode",
+      "type": "select",
+      "target": "job",
+      "default": "Upscale + RIFE - upscale_rife",
+      "options": [
+        "Passthrough - passthrough",
+        "Upscale x2 - upscale",
+        "RIFE 50fps - rife",
+        "Upscale + RIFE - upscale_rife"
+      ],
+      "segmented": true
+    },
+    {
       "key": "image_size",
       "label": "Resolution",
       "type": "select",
@@ -94,7 +108,7 @@
       "label": "FPS",
       "type": "select",
       "target": "job",
-      "default": "24",
+      "default": "25",
       "options": [
         "24",
         "25"
