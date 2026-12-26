@@ -2,7 +2,7 @@
 
 ## 0.6.2
 
-- New Pony recipe: PimpMyPony HiRes + Detailer on Forge nodes (ForgeSampler + ForgeHiRes + SAM3 ForgeDetailer) — hires fix and detailer toggles now physically rewire the graph on the worker. Requires endpoint image runpod-qwen21 v1.1.16+.
+- New Pony recipe: PimpMyPony HiRes + Detailer on Forge nodes (ForgeSampler + ForgeHiRes + SAM3 ForgeDetailer) — hires fix and detailer toggles now physically rewire the graph on the worker. Requires endpoint image runpod-qwen21 v1.2.0+.
 - Post-processing: the mode selector moved into its own "Post-processing" card (after LoRA, before Parameters); segmented bars with 4+ options shrink and wrap instead of clipping.
 
 All notable changes to ForgeHub are documented here.
