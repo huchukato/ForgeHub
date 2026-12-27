@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- **Modal is a third compute provider** — the toolbar chip now switches `RunPod | Modal | Cloud`; paste your self-hosted Modal worker URL (and optional FORGE_TOKEN) in Settings → Modal and recipes route there per-workflow. Worker images: `huchukato/comfyui-modal-serverless` (mmh3/ltx25/qwen21)
+- **LTX-2.5 workflows fixed** — FL2VA and I2VA-T2VA subgraphs no longer hit the frontend autogrow-serialization bug (`'float' object is not iterable` on `ComfyMathExpression`); GUI + API exports resynced
+
 ## 0.6.2
 
 - New Pony recipe: PimpMyPony HiRes + Detailer on Forge nodes (ForgeSampler + ForgeHiRes + SAM3 ForgeDetailer) — hires fix and detailer toggles now physically rewire the graph on the worker. Requires endpoint image runpod-qwen21 v1.2.0+.
