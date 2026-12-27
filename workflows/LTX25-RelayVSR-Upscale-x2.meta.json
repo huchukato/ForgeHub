@@ -1,6 +1,6 @@
 {
-  "id": "relayvsr-x2-ltx",
-  "name": "RelayVSR x2 (LTX)",
+  "id": "ltx25-relayvsr-upscale-x2",
+  "name": "LTX25 RelayVSR Upscale x2",
   "category": "Utility",
   "description": "Video x2 upscale — RelayVSR 1-step diffusion + Flash VAE (works on any input clip)",
   "handler": "ltx",
