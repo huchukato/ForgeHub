@@ -125,5 +125,6 @@
     }
   ],
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-ltx-25",
-  "loras": true
+  "loras": true,
+  "modal_endpoint": "ltx25"
 }

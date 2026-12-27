@@ -1,10 +1,9 @@
-import { Check, Cloud, Download, Expand, ExternalLink, Eye, EyeOff, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
+import { Check, Download, Expand, ExternalLink, Eye, EyeOff, Images, MessageSquare, Music, Play, Repeat, Scissors, Settings, Square, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ForgeHubClient, ForgehubBridge, HubUpdate, OutputFile, UpdateInfo, Workflow } from "./api";
 import { withReferral } from "./utils/hubUrl";
 import type { EditorProjectLoadResponse, EditorProjectSummary } from "./api";
 import ChatDrawer from "./components/ChatDrawer";
-import CloudWorkflowsModal from "./components/CloudWorkflowsModal";
 import OnboardingWizard from "./components/OnboardingWizard";
 import OutputsGallery, { GALLERY_PAGE_SIZES, GalleryPaginationMode } from "./components/OutputsGallery";
 import OutputLightbox from "./components/OutputLightbox";
@@ -40,6 +39,12 @@ const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
 const RELEASE_NOTES: string[] = [
   "CharSheet: the reference photo is cut out (RMBG) before the orbit — cleaner unseen sides",
+];
+
+const PROVIDERS = [
+  { id: "runpod", label: "RunPod", icon: "/providers/runpod.svg" },
+  { id: "modal", label: "Modal", icon: "/providers/modal.svg" },
+  { id: "comfy_cloud", label: "Cloud", icon: "/providers/cloud.svg" },
 ];
 
 export default function App() {
@@ -84,12 +89,12 @@ export default function App() {
 
   const [jobs, setJobs] = useState<Record<string, { state: string; startedAt: number; progress?: { pct: number; stage?: string; preview?: { seq: number; media_type?: string; mime_type?: string; b64?: string | null; url?: string | null } | null } | null; cost?: number | null }>>({});
   const pollers = useRef<Record<string, number>>({});
-  const batchRef = useRef<{ remaining: number; maxInFlight: number; params: Record<string, unknown>; images: string[]; video?: string } | null>(null);
+  const batchRef = useRef<{ queue: { params: Record<string, unknown>; images: string[]; video?: string }[]; maxInFlight: number } | null>(null);
   const inFlightRef = useRef(0);
   const [batchCount, setBatchCount] = useState(1);
   const [batchOpen, setBatchOpen] = useState(false);
   const [hubUpdates, setHubUpdates] = useState<Record<string, HubUpdate>>({});
-  const [cloudImportOpen, setCloudImportOpen] = useState(false);
+  const [batchQueue, setBatchQueue] = useState({ q: 0, f: 0 });
   const [updatingEndpoint, setUpdatingEndpoint] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("workflows");
   const appModeRef = useRef(appMode);
@@ -167,12 +172,20 @@ export default function App() {
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [heroDims, setHeroDims] = useState<{ w: number; h: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [preferProvider, setPreferProvider] = useState(() => localStorage.getItem("forgehub.provider") || "runpod");
   const [onboarding, setOnboarding] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [outputsHidden, setOutputsHidden] = useState<boolean>(() => {
     try {
       return localStorage.getItem("forgehub.outputsHidden") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [mediaHidden, setMediaHidden] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("forgehub.mediaHidden") === "1";
     } catch {
       return false;
     }
@@ -188,8 +201,18 @@ export default function App() {
         /* ignore */
       }
       if (next) {
-        setGalleryOpen(false);
         setHeroLightbox(null);
+      }
+      return next;
+    });
+  };
+  const toggleMediaHidden = () => {
+    setMediaHidden((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("forgehub.mediaHidden", next ? "1" : "0");
+      } catch {
+        /* ignore */
       }
       return next;
     });
@@ -743,18 +766,18 @@ export default function App() {
   const maybeSubmitNext = () => {
     const b = batchRef.current;
     if (!b || !workflow) return;
-    while (b.remaining > 0 && inFlightRef.current < b.maxInFlight) {
-      b.remaining -= 1;
-      void submitBatchJob(b);
+    while (b.queue.length > 0 && inFlightRef.current < b.maxInFlight) {
+      void submitBatchJob(b.queue.shift()!);
     }
-    if (b.remaining <= 0 && inFlightRef.current === 0) batchRef.current = null;
+    setBatchQueue({ q: b.queue.length, f: inFlightRef.current });
+    if (!b.queue.length && inFlightRef.current === 0) batchRef.current = null;
   };
 
-  const submitBatchJob = async (b: NonNullable<typeof batchRef.current>) => {
+  const submitBatchJob = async (item: { params: Record<string, unknown>; images: string[]; video?: string }) => {
     if (!workflow) return;
     inFlightRef.current += 1;
     try {
-      const res = await client.executeWorkflow(workflow.id, b.params, b.images, b.video);
+      const res = await client.executeWorkflow(workflow.id, item.params, item.images, item.video, preferProvider);
       startPolling(res.prompt_id, () => { inFlightRef.current = Math.max(0, inFlightRef.current - 1); maybeSubmitNext(); });
     } catch (e) {
       inFlightRef.current = Math.max(0, inFlightRef.current - 1);
@@ -871,24 +894,13 @@ const execute = async () => {
       const count = Math.min(500, Math.max(1, Math.floor(batchCount)));
       if (count > 1) {
         if (count > 10 && !window.confirm(format(t.batchConfirm, count))) return;
-        if (batchRef.current) {
-          // Batch già attivo: aggiungi i job a coda (con i parametri correnti)
-          // invece di sostituire il batch e perdere i job rimanenti.
-          batchRef.current.remaining += count;
-          batchRef.current.params = params;
-          batchRef.current.images = images;
-          batchRef.current.video = video;
-        } else {
-          batchRef.current = {
-            remaining: count,
-            maxInFlight: 8,
-            params, images, video,
-          };
-        }
+        if (!batchRef.current) batchRef.current = { queue: [], maxInFlight: 8 };
+        for (let i = 0; i < count; i++) batchRef.current.queue.push({ params, images, video });
+        setBatchQueue({ q: batchRef.current.queue.length, f: inFlightRef.current });
         maybeSubmitNext();
         return;
       }
-      const res = await client.executeWorkflow(workflow.id, params, images, video);
+      const res = await client.executeWorkflow(workflow.id, params, images, video, preferProvider);
       startPolling(res.prompt_id);
     } catch (e) {
       setError(String(e));
@@ -990,19 +1002,32 @@ const execute = async () => {
         editorCount={editorSources.length}
         onOpenExternal={(url) => bridge?.openExternal?.(url)}
         hubUpdates={hubUpdates}
-        onImportCloud={() => setCloudImportOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
         <header className="relative z-50 flex items-center justify-between border-b border-border bg-panel/70 px-6 py-3.5 backdrop-blur-md">
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex shrink-0 items-center rounded-lg border border-border bg-bg/60 p-0.5">
+              {PROVIDERS.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => { setPreferProvider(p.id); localStorage.setItem("forgehub.provider", p.id); }}
+                  title={t.providerSwitch}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${preferProvider === p.id ? "bg-accent/25 text-accent" : "text-muted hover:text-text"}`}
+                >
+                  <img src={p.icon} alt="" className="mr-1.5 inline-block h-3.5 w-3.5 align-[-2px]" />{p.label}
+                </button>
+              ))}
+            </div>
+            <div className="min-w-0">
             <div className="truncate text-[15px] font-bold tracking-tight">
               {appMode === "wildcards" ? t.wildcardsManager : workflow ? workflow.name : "Select a workflow"}
             </div>
             {appMode === "workflows" && workflow?.description && (
               <div className="mt-0.5 truncate text-[12px] text-muted">{workflow.description}</div>
             )}
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {appMode === "workflows" && ([
@@ -1025,19 +1050,6 @@ const execute = async () => {
                 {b.icon}
               </button>
             ))}
-            <button
-              onClick={() => setCloudImportOpen(true)}
-              title="Comfy Cloud"
-              aria-label="Comfy Cloud"
-              aria-pressed={cloudImportOpen}
-              className={`relative shrink-0 rounded-lg border p-2.5 transition-all duration-150 ${
-                cloudImportOpen
-                  ? "border-accent/60 bg-accent/10 text-accent shadow-[0_0_14px_rgb(124_92_255/0.18)]"
-                  : "border-border bg-panel text-muted hover:border-border-strong hover:bg-panel-hover hover:text-text"
-              }`}
-            >
-              <Cloud size={17} />
-            </button>
             <button
               onClick={() => setSettingsOpen(true)}
               title={t.settings}
@@ -1081,6 +1093,9 @@ const execute = async () => {
                           className="mt-1 w-full rounded-lg border border-border bg-bg-elev px-2.5 py-1.5 text-[12px] tabular-nums text-text outline-none focus:border-accent/70"
                         />
                         <p className="mt-2.5 text-[10px] leading-relaxed text-faint">{format(t.batchHint, batchCount)}</p>
+                        {(batchQueue.q > 0 || batchQueue.f > 0) && (
+                          <p className="mt-1.5 text-[10px] font-medium text-accent">{format(t.batchQueue, batchQueue.q, batchQueue.f)}</p>
+                        )}
                       </div>
                     </>
                   )}
@@ -1428,8 +1443,8 @@ const execute = async () => {
         paginationMode={galleryMode}
         pageSize={galleryPageSize}
         refreshToken={outputsRefreshToken}
-        mediaHidden={outputsHidden}
-        onToggleMediaHidden={toggleOutputsHidden}
+        mediaHidden={mediaHidden}
+        onToggleMediaHidden={toggleMediaHidden}
         canReference={!!(imageParam || audioParam || videoParam)}
         referenceKinds={{ image: !!imageParam, audio: !!audioParam, video: !!videoParam }}
         onUseAsInput={useAsInput}
@@ -1538,18 +1553,6 @@ const execute = async () => {
           }}
         />
       )}
-
-      <CloudWorkflowsModal
-        client={client}
-        open={cloudImportOpen}
-        onClose={() => setCloudImportOpen(false)}
-        onImported={async () => {
-          try {
-            const list = await client.listWorkflows();
-            setWorkflows(list);
-          } catch { /* keep the old list */ }
-        }}
-      />
 
       <SettingsDialog
         client={client}

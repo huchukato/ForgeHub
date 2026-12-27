@@ -28,6 +28,7 @@ class WorkflowMeta(BaseModel):
     remote_file: str = ""
     endpoint_id: str = ""  # optional RunPod endpoint override (multi-image setups)
     endpoint_name: str = ""  # name pattern resolved to a live endpoint id at submit time
+    modal_endpoint: str = ""  # named Modal worker (Settings → modal_workers) that can serve this workflow
     requires_endpoint: bool = False  # set when meta declares endpoint_id (even empty): hidden until configured
     public_endpoint: bool = False  # RunPod Public Endpoint (no ComfyUI graph; output is output.result)
     provider: str = "runpod"  # "runpod" | "comfy_cloud" — execution backend for this workflow
@@ -81,6 +82,7 @@ class ExecuteRequest(BaseModel):
     video: str | None = None
     extra_data: dict[str, Any] = Field(default_factory=dict)
     client_id: str | None = None
+    prefer_provider: str = ""  # "modal" — toolbar backend switch; meta provider stays authoritative
 
 
 class ExecuteResponse(BaseModel):

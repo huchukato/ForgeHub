@@ -287,6 +287,8 @@ async def get_settings():
         "comfy_cloud_api_key_set": bool(SETTINGS.comfy_cloud_api_key),
         "comfy_cloud_base_url": SETTINGS.comfy_cloud_base_url,
         "comfy_cloud_remote_cleanup": SETTINGS.comfy_cloud_remote_cleanup,
+        "modal_workers": SETTINGS.modal_workers,
+        "modal_token_set": bool(SETTINGS.modal_token),
     }
 
 
@@ -1054,6 +1056,10 @@ async def execute(request: ExecuteRequest) -> ExecuteResponse:
         job_input["prune_unfed_loaders"] = True
 
     provider = meta.provider if meta.provider in ("runpod", "comfy_cloud") else "runpod"
+    if provider == "runpod" and request.prefer_provider == "modal" and meta.modal_endpoint:
+        modal_url = SETTINGS.modal_workers.get(meta.modal_endpoint)
+        if modal_url:
+            job_input["endpoint_id"] = modal_url
     if provider == "comfy_cloud" and not SETTINGS.comfy_cloud_api_key:
         raise HTTPException(
             status_code=400,

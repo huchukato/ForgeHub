@@ -7,6 +7,8 @@ import { LANGUAGES, Language, format, useLang, useT } from "../i18n";
 
 const FORGE_WORKER_MODEL = "qwen35-9b-heretic-forge-Q6_K.gguf";
 
+const MODAL_FAMILIES = ["mmh3", "ltx25", "qwen21"];
+
 const LLM_SERVICES = [
   { id: "forge-worker", label: "Forge Worker · Heretic Forge Qwen (our VL model)", url: "worker://forge", runpodKey: true },
   { id: "openrouter", label: "OpenRouter", url: "https://openrouter.ai/api/v1" },
@@ -71,6 +73,9 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
   const [cloudCleanup, setCloudCleanup] = useState("off");
   const [cloudTesting, setCloudTesting] = useState(false);
   const [cloudTestMsg, setCloudTestMsg] = useState("");
+  const [modalWorkers, setModalWorkers] = useState<Record<string, string>>({});
+  const [modalToken, setModalToken] = useState("");
+  const [modalTokenSet, setModalTokenSet] = useState(false);
   const bridge = (window as { forgehub?: ForgehubBridge }).forgehub;
   const [upd, setUpd] = useState<UpdateInfo | null>(null);
   const [updChecking, setUpdChecking] = useState(false);
@@ -145,6 +150,9 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
       setCloudCleanup(s.comfy_cloud_remote_cleanup || "off");
       setCloudKey("");
       setCloudTestMsg("");
+      setModalWorkers(s.modal_workers || {});
+      setModalTokenSet(!!s.modal_token_set);
+      setModalToken("");
       if (s.runpod_api_key_set && !s.runpod_endpoint_id) detect("");
       if (s.chat_llm_url && (s.chat_llm_key_set || !serviceNeedsKey(svc?.id ?? "custom"))) {
         fetchModels(s.chat_llm_url, s.chat_llm_key_set || !serviceNeedsKey(svc?.id ?? "custom"));
@@ -438,6 +446,40 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
 
         <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
           <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
+            <Zap size={11} />
+          </span>
+          Modal
+        </div>
+        <div className="mb-3 text-[11px] text-muted">
+          {t.modalHint}{" "}
+          <a href="https://github.com/huchukato/comfyui-modal-serverless" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            comfyui-modal-serverless
+          </a>
+        </div>
+        {MODAL_FAMILIES.map((family) => (
+          <div key={family}>
+            <Label>{family} · {t.modalWorkerUrl}</Label>
+            <TextInput
+              value={modalWorkers[family] || ""}
+              onChange={(e) => setModalWorkers((m) => ({ ...m, [family]: e.target.value.trim() }))}
+              placeholder="https://you--comfyui-modal-worker-api.us-east.modal.run"
+              className="mb-3 font-mono"
+            />
+          </div>
+        ))}
+        <Label>
+          {t.modalToken} {modalTokenSet && <span className="normal-case text-accent">{t.apiKeySet}</span>}
+        </Label>
+        <TextInput
+          type="password"
+          value={modalToken}
+          onChange={(e) => setModalToken(e.target.value.trim())}
+          placeholder="••••••••"
+          className="mb-3 font-mono"
+        />
+
+        <div className="mb-3 mt-5 flex items-center gap-2 border-b border-border pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/40 bg-accent/15 text-accent">
             <HardDrive size={11} />
           </span>
           Civitai
@@ -595,6 +637,8 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
                   comfy_cloud_api_key: cloudKey || undefined,
                   comfy_cloud_base_url: cloudBaseUrl || undefined,
                   comfy_cloud_remote_cleanup: cloudCleanup,
+                  modal_workers: Object.fromEntries(Object.entries(modalWorkers).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v)),
+                  modal_token: modalToken || undefined,
                 });
                 setKeySet(s.runpod_api_key_set);
                 setLlmKeySet(s.chat_llm_key_set);
@@ -603,6 +647,8 @@ export default function SettingsDialog({ client, open, onClose, onSaved, gallery
                 setS3IdSet(s.runpod_s3_access_id_set);
                 setS3SecretSet(s.runpod_s3_access_secret_set);
                 setCloudKeySet(s.comfy_cloud_api_key_set);
+                setModalWorkers(s.modal_workers || {});
+                setModalTokenSet(!!s.modal_token_set);
                 setApiKey("");
                 setLlmKey("");
                 setS3AccessId("");

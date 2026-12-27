@@ -291,6 +291,8 @@ export interface ForgeHubSettings {
   comfy_cloud_api_key_set: boolean;
   comfy_cloud_base_url: string;
   comfy_cloud_remote_cleanup: string;
+  modal_workers?: Record<string, string>;
+  modal_token_set?: boolean;
 }
 
 export interface CloudBalance {
@@ -385,6 +387,8 @@ export class ForgeHubClient {
       runpod_s3_access_id?: string;
       runpod_s3_access_secret?: string;
       comfy_cloud_api_key?: string;
+      modal_workers?: Record<string, string>;
+      modal_token?: string;
     }
   ): Promise<ForgeHubSettings> {
     return this.request<ForgeHubSettings>("/settings", {
@@ -712,7 +716,8 @@ export class ForgeHubClient {
     workflowId: string,
     parameters: Record<string, unknown> = {},
     images: string[] = [],
-    video?: string
+    video?: string,
+    preferProvider = ""
   ): Promise<ExecuteResult> {
     return this.request<ExecuteResult>("/execute", {
       method: "POST",
@@ -721,6 +726,7 @@ export class ForgeHubClient {
         parameters,
         images,
         video: video ?? null,
+        prefer_provider: preferProvider,
       }),
     });
   }

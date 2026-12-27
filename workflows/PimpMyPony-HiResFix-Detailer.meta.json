@@ -192,5 +192,6 @@
       ],
       "segmented": true
     }
-  ]
+  ],
+  "modal_endpoint": "qwen21"
 }

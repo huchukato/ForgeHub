@@ -45,6 +45,10 @@ class Settings:
         # account after a job finishes (outputs = only when outputs came back
         # inline; all = always, e.g. when outputs land in the media library).
         self.comfy_cloud_remote_cleanup = os.getenv("COMFY_CLOUD_REMOTE_CLEANUP", "off")
+        # Modal serverless workers — user-deployed apps exposing the RunPod-shaped
+        # API. name → base URL (e.g. {"mmh3": "https://x--worker.modal.run"}).
+        self.modal_workers: dict[str, str] = {}
+        self.modal_token = os.getenv("MODAL_WORKER_TOKEN", "")
         # Local storage for serverless outputs and uploads (base64 payloads
         # have no ComfyUI filesystem behind them).
         self.storage_dir = Path(os.getenv("FORGEHUB_STORAGE_DIR", "data/storage"))
@@ -106,6 +110,8 @@ _SETTINGS_KEYS = (
     "runpod_s3_datacenter",
     "comfy_cloud_api_key",
     "comfy_cloud_base_url",
+    "modal_workers",
+    "modal_token",
 )
 
 _CLEANUP_MODES = ("off", "outputs", "all")
@@ -124,6 +130,9 @@ def apply_overrides(data: dict):
         SETTINGS.comfy_cloud_remote_cleanup = cleanup
     if SETTINGS.comfy_cloud_base_url:
         SETTINGS.comfy_cloud_base_url = SETTINGS.comfy_cloud_base_url.rstrip("/")
+    if isinstance(SETTINGS.modal_workers, dict):
+        SETTINGS.modal_workers = {str(k).strip(): str(v).rstrip("/")
+                                  for k, v in SETTINGS.modal_workers.items() if v}
 
 
 def load_overrides():
@@ -144,7 +153,7 @@ def save_overrides(data: dict):
         except Exception:
             pass
     current.update({k: v for k, v in data.items()
-                    if (k in _SETTINGS_KEYS and v) or k == "comfy_cloud_remote_cleanup"})
+                    if (k in _SETTINGS_KEYS and v) or k in ("comfy_cloud_remote_cleanup", "modal_workers")})
     SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
     SETTINGS_FILE.write_text(json.dumps(current, indent=2))
     apply_overrides(current)

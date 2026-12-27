@@ -44,6 +44,7 @@ export interface Translations {
   batchConfirm: string;
   batchTitle: string;
   batchHint: string;
+  batchQueue: string;
   promptAssistBtn: string;
   hubUpdateAvailable: string;
   hubUpdateBtn: string;
@@ -414,6 +415,10 @@ export interface Translations {
   cloudTesting: string;
   cloudTestOk: string;
   cloudTestFail: string;
+  providerSwitch: string;
+  modalHint: string;
+  modalWorkerUrl: string;
+  modalToken: string;
   cloudImportTitle: string;
   cloudImportBtn: string;
   cloudImportDone: string;
@@ -674,6 +679,7 @@ export const translations: Record<Language, Translations> = {
     batchConfirm: "Submit {0} jobs?",
     batchTitle: "Batch execution",
     batchHint: "Submits {0} copies of this job — each with freshly expanded wildcards. Jobs queue on the endpoint and run as workers become free.",
+    batchQueue: "Queued {0} · running {1}",
     promptAssistBtn: "Assist",
     hubUpdateAvailable: "Worker update available: {0} → {1}",
     hubUpdateBtn: "Update endpoint",
@@ -964,6 +970,10 @@ export const translations: Record<Language, Translations> = {
     cloudTesting: "Testing…",
     cloudTestOk: "Connected — {0}",
     cloudTestFail: "Connection failed",
+    providerSwitch: "Execution backend — workflows run here when they support it",
+    modalHint: "Run workflows on your own Modal serverless workers. Deploy one per family, then paste each worker's .modal.run URL here.",
+    modalWorkerUrl: "worker URL",
+    modalToken: "Auth token (optional — FORGE_TOKEN on the worker)",
     cloudImportTitle: "Import from Comfy Cloud",
     cloudImportBtn: "Import",
     cloudImportDone: "Imported",
@@ -1219,6 +1229,7 @@ export const translations: Record<Language, Translations> = {
     batchConfirm: "Inviare {0} job?",
     batchTitle: "Esecuzione batch",
     batchHint: "Invia {0} copie di questo job — ognuna con wildcard ri-espanse. I job finiscono in coda sull'endpoint e girano appena un worker si libera.",
+    batchQueue: "In coda {0} · in corso {1}",
     promptAssistBtn: "Assisti",
     hubUpdateAvailable: "Aggiornamento worker disponibile: {0} → {1}",
     hubUpdateBtn: "Aggiorna endpoint",
@@ -1509,6 +1520,10 @@ export const translations: Record<Language, Translations> = {
     cloudTesting: "Test…",
     cloudTestOk: "Connesso — {0}",
     cloudTestFail: "Connessione fallita",
+    providerSwitch: "Backend di esecuzione — i workflow girano qui quando lo supportano",
+    modalHint: "Esegui i workflow sui tuoi worker serverless su Modal. Deploya un worker per famiglia e incolla qui il suo URL .modal.run.",
+    modalWorkerUrl: "URL worker",
+    modalToken: "Token auth (opzionale — FORGE_TOKEN sul worker)",
     cloudImportTitle: "Importa da Comfy Cloud",
     cloudImportBtn: "Importa",
     cloudImportDone: "Importato",
@@ -1764,6 +1779,7 @@ export const translations: Record<Language, Translations> = {
     batchConfirm: "¿Enviar {0} trabajos?",
     batchTitle: "Ejecución por lotes",
     batchHint: "Envía {0} copias de este trabajo — cada una con wildcards recién expandidos. Los trabajos quedan en cola en el endpoint y se ejecutan cuando hay un worker libre.",
+    batchQueue: "En cola {0} · en curso {1}",
     promptAssistBtn: "Asistir",
     hubUpdateAvailable: "Actualización del worker disponible: {0} → {1}",
     hubUpdateBtn: "Actualizar endpoint",
@@ -2054,6 +2070,10 @@ export const translations: Record<Language, Translations> = {
     cloudTesting: "Probando…",
     cloudTestOk: "Conectado — {0}",
     cloudTestFail: "Conexión fallida",
+    providerSwitch: "Backend de ejecución — los workflows corren aquí cuando lo soportan",
+    modalHint: "Ejecuta workflows en tus propios workers serverless en Modal. Despliega uno por familia y pega aquí su URL .modal.run.",
+    modalWorkerUrl: "URL del worker",
+    modalToken: "Token de auth (opcional — FORGE_TOKEN en el worker)",
     cloudImportTitle: "Importar de Comfy Cloud",
     cloudImportBtn: "Importar",
     cloudImportDone: "Importado",

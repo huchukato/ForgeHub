@@ -2,7 +2,7 @@
   "id": "mmh3-charsheet",
   "name": "MiniMax H3 CharSheet Turnaround",
   "category": "MiniMax H3",
-  "description": "Reference picture \u2192 stitched 6-view character sheet + orbit video (one H3 REF2VA run, serverless INT8)",
+  "description": "Reference picture → stitched 6-view character sheet + orbit video (one H3 REF2VA run, serverless INT8)",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-CharSheet.json",
   "endpoint_id": "",
@@ -110,5 +110,6 @@
       "target": "job",
       "default": -1
     }
-  ]
+  ],
+  "modal_endpoint": "mmh3"
 }

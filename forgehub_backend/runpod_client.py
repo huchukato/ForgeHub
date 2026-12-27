@@ -154,8 +154,10 @@ class RunPodClient:
         endpoint_id: str | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
+        attach_s3: bool = True,
     ):
         self.api_key = api_key or SETTINGS.runpod_api_key
+        self.attach_s3 = attach_s3
         if base_url:
             self.base_url = base_url.rstrip("/")
         else:
@@ -190,7 +192,7 @@ class RunPodClient:
     async def run(self, job_input: dict[str, Any]) -> str:
         """Queue a job; returns the RunPod job id."""
         body: dict[str, Any] = {"input": job_input}
-        if SETTINGS.runpod_s3_endpoint and SETTINGS.runpod_s3_bucket:
+        if self.attach_s3 and SETTINGS.runpod_s3_endpoint and SETTINGS.runpod_s3_bucket:
             s3 = {
                 "accessId": SETTINGS.runpod_s3_access_id,
                 "accessSecret": SETTINGS.runpod_s3_access_secret,

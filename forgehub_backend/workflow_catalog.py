@@ -94,11 +94,20 @@ def _extract_parameters(workflow: dict[str, Any]) -> list[dict[str, Any]]:
         inputs = node.get("inputs", {})
         for key, value in inputs.items():
             if isinstance(value, (str, int, float, bool)) and not isinstance(value, list):
+                if isinstance(value, bool):
+                    ptype = "bool"
+                elif isinstance(value, int):
+                    ptype = "int"
+                elif isinstance(value, float):
+                    ptype = "float"
+                else:
+                    ptype = "text"
                 parameters.append({
-                    "node_id": node_id,
-                    "widget": key,
-                    "type": type(value).__name__,
-                    "value": value,
+                    "key": f"{node_id}:{key}",
+                    "label": f"{node_id} · {key}",
+                    "type": ptype,
+                    "target": "node",
+                    "default": value,
                 })
     return parameters[:50]
 
@@ -163,6 +172,7 @@ def load_meta(path: Path, workflow: dict[str, Any] | None = None, base_dir: Path
         parameters=parameters,
         outputs=outputs,
         format="api" if is_api else "ui",
+        remote_file=path.name,
     )
 
 

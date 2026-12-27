@@ -1,5 +1,5 @@
 import { ChevronRight, Film, History, ImagePlus, Music, Smartphone, Sparkles, Tv, X } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ForgeHubClient, OutputMetaEntry, WorkflowParam } from "../api";
 import LoraPanel, { type LoraPick } from "./LoraPanel";
 import CheckpointPanel from "./CheckpointPanel";
@@ -230,7 +230,8 @@ interface Props {
   onDirectorJob?: (id: string, active: boolean) => void;
 }
 
-export default function RecipeForm({ client, parameters, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled, onDirectorJob }: Props) {
+export default function RecipeForm({ client, parameters: rawParams, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled, onDirectorJob }: Props) {
+  const parameters = useMemo(() => rawParams.filter((p) => p && typeof p.key === "string"), [rawParams]);
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [historyOpen, setHistoryOpen] = useState(false);

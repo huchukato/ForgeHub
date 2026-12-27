@@ -33,5 +33,6 @@
     }
   ],
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
-  "order": 10000
+  "order": 10000,
+  "modal_endpoint": "mmh3"
 }

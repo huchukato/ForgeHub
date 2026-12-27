@@ -157,5 +157,6 @@
   "endpoint_name": "MiniMax H3",
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
   "loras": true,
-  "diffusion_models": true
+  "diffusion_models": true,
+  "modal_endpoint": "mmh3"
 }

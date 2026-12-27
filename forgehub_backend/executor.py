@@ -485,6 +485,14 @@ class RunPodServerlessBackend:
     def _client_for(self, endpoint_id: str | None) -> RunPodClient:
         if not endpoint_id or endpoint_id == SETTINGS.runpod_endpoint_id:
             return self.client
+        if endpoint_id.startswith("http"):
+            client = self._clients.get(endpoint_id)
+            if client is None:
+                client = self._clients[endpoint_id] = RunPodClient(
+                    base_url=endpoint_id,
+                    api_key=SETTINGS.modal_token or "none",
+                    attach_s3=False)
+            return client
         client = self._clients.get(endpoint_id)
         if client is None:
             client = self._clients[endpoint_id] = RunPodClient(endpoint_id=endpoint_id)
