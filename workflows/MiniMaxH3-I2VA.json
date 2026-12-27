@@ -86,10 +86,6 @@
       "model": [
         "105:254",
         0
-      ],
-      "vae": [
-        "105:11",
-        0
       ]
     },
     "class_type": "NGH3Preview",
