@@ -874,5 +874,17 @@
       "cnr_id": "comfy-core",
       "ver": "0.50.0"
     }
+  },
+  "901": {
+    "inputs": {
+      "source": [
+        "713",
+        0
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "QWEN FORGE PROMPT"
+    }
   }
 }
