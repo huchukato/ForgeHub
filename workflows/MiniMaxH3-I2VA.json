@@ -1,8 +1,8 @@
 {
   "256": {
     "inputs": {
-      "image": "011.jpg",
-      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"011.jpg\"}"
+      "image": "PMP/PMP_DET_2026-12-27_012.jpg [output]",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"PMP/PMP_DET_2026-12-27_012.jpg [output]\"}"
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
@@ -14,8 +14,8 @@
   },
   "270": {
     "inputs": {
-      "SeedState": "{\"runSeed\":5878156279352116}",
-      "seed": 5878156279352116
+      "SeedState": "{\"runSeed\":4744039996057120}",
+      "seed": 4744039996057120
     },
     "class_type": "PixaromaSeed",
     "_meta": {
@@ -35,11 +35,7 @@
       "upscale_method": "lanczos",
       "small_image_mode": "none",
       "pad_color": "#000000",
-      "use_image_aspect": false,
-      "image1": [
-        "256",
-        0
-      ]
+      "use_image_aspect": false
     },
     "class_type": "ComfyUI-PerfectVideoResolution",
     "_meta": {
@@ -54,17 +50,17 @@
       "preset_prompt": "MiniMax › NSFW I2VA",
       "camera_tag": "None",
       "style_tag": "None",
-      "prompt": "__mmh3/nsfw/act/solo__",
+      "prompt": "__pmp/rndm/lctns-nsfw__, __mmh3/nsfw/act/solo__",
       "max_tokens": 8192,
       "keep_model_loaded": false,
-      "seed": 3586476183,
+      "seed": 3039739656,
       "keep_last_prompt": false,
       "passthrough": false,
       "frame_count": 16,
-      "duration": "10s",
+      "duration": "5s",
       "image": [
-        "274",
-        3
+        "256",
+        0
       ]
     },
     "class_type": "QwenVL_Unified",
@@ -86,6 +82,10 @@
       "model": [
         "105:254",
         0
+      ],
+      "vae": [
+        "105:11",
+        0
       ]
     },
     "class_type": "NGH3Preview",
@@ -101,7 +101,7 @@
       "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
       "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
       "detail": 1,
-      "seed": 388310717018276,
+      "seed": 286725887994175,
       "rife_model": "rife_v4.26.safetensors",
       "multiplier": 2,
       "multiplier_list": "",
@@ -113,6 +113,7 @@
     "class_type": "ForgeEnhance",
     "_meta": {
       "title": "Forge Enhance",
+      "cnr_id": "ComfyUI-ForgePack",
       "aux_id": "huchukato/ComfyUI-ForgePack",
       "ver": "7b91ed6273e1810e71cce263afcdeb57b93260d6"
     }
@@ -167,6 +168,20 @@
       "cnr_id": "ComfyUI-Pixaroma",
       "aux_id": "pixaroma/ComfyUI-Pixaroma",
       "ver": "7a1cf573034fe14e29c1200d884531231a003e2e"
+    }
+  },
+  "295": {
+    "inputs": {
+      "source": [
+        "276",
+        0
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "QWEN FORGE PROMPT",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
     }
   },
   "105:10": {
@@ -252,35 +267,6 @@
       "ver": "0.30.1"
     }
   },
-  "105:107": {
-    "inputs": {
-      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
-      "values.a": [
-        "105:111",
-        0
-      ]
-    },
-    "class_type": "ComfyMathExpression",
-    "_meta": {
-      "title": "Espressione Matematica",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "105:111": {
-    "inputs": {
-      "value": [
-        "276",
-        1
-      ]
-    },
-    "class_type": "PrimitiveFloat",
-    "_meta": {
-      "title": "Float (duration)",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
   "105:16": {
     "inputs": {
       "model": [
@@ -328,7 +314,7 @@
         1
       ],
       "length": [
-        "105:107",
+        "105:292",
         1
       ],
       "clip": [
@@ -340,8 +326,8 @@
         0
       ],
       "first_frame": [
-        "274",
-        3
+        "256",
+        0
       ]
     },
     "class_type": "MiniMaxH3ImageToVideo",
@@ -463,16 +449,33 @@
       "ver": "0.38.1"
     }
   },
-  "901": {
+  "105:291": {
     "inputs": {
-      "source": [
+      "value": [
         "276",
+        1
+      ]
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (duration)",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
+    }
+  },
+  "105:292": {
+    "inputs": {
+      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+      "values.a": [
+        "105:291",
         0
       ]
     },
-    "class_type": "PixaromaShowText",
+    "class_type": "ComfyMathExpression",
     "_meta": {
-      "title": "QWEN FORGE PROMPT"
+      "title": "Espressione Matematica",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   }
 }

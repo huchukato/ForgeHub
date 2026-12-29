@@ -11,8 +11,8 @@
   },
   "261": {
     "inputs": {
-      "image": "S02_EP11_New_Features-Twins_Novaksus_656_2_v01.jpg",
-      "LoadImageMiniState": "{\"allow_upscale\":false,\"orig_name\":\"S02_EP11_New_Features-Twins_Novaksus_656_2_v01.jpg\"}"
+      "image": "PMP/PMP_DET_2026-12-27_015.jpg [output]",
+      "LoadImageMiniState": "{\"allow_upscale\":false,\"orig_name\":\"PMP/PMP_DET_2026-12-27_015.jpg [output]\"}"
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
@@ -24,8 +24,8 @@
   },
   "263": {
     "inputs": {
-      "image": "S02_EP11_New_Features-Twins_Novaksus_656_1_v01.jpg",
-      "LoadImageMiniState": "{\"allow_upscale\":false,\"orig_name\":\"S02_EP11_New_Features-Twins_Novaksus_656_1_v01.jpg\"}"
+      "image": "PMP/PMP_DET_2026-12-27_015.jpg [output]",
+      "LoadImageMiniState": "{\"allow_upscale\":false,\"orig_name\":\"PMP/PMP_DET_2026-12-27_015.jpg [output]\"}"
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
@@ -37,8 +37,8 @@
   },
   "274": {
     "inputs": {
-      "SeedState": "{\"runSeed\":8956937313869199}",
-      "seed": 8956937313869199
+      "SeedState": "{\"runSeed\":8531908180399022}",
+      "seed": 8531908180399022
     },
     "class_type": "PixaromaSeed",
     "_meta": {
@@ -96,21 +96,21 @@
       "preset_prompt": "MiniMax › NSFW FL2VA",
       "camera_tag": "None",
       "style_tag": "None",
-      "prompt": "",
+      "prompt": "__mmh3/nsfw/act/breastplay__",
       "max_tokens": 8192,
       "keep_model_loaded": false,
-      "seed": 855742483,
+      "seed": 3997486967,
       "keep_last_prompt": false,
       "passthrough": false,
       "frame_count": 16,
       "duration": "10s",
       "image": [
-        "301",
-        3
+        "261",
+        0
       ],
       "image2": [
-        "301",
-        4
+        "263",
+        0
       ]
     },
     "class_type": "QwenVL_Unified",
@@ -132,6 +132,10 @@
       "model": [
         "105:254",
         0
+      ],
+      "vae": [
+        "105:11",
+        0
       ]
     },
     "class_type": "NGH3Preview",
@@ -144,22 +148,14 @@
   "301": {
     "inputs": {
       "model": "MiniMax H3",
-      "aspect_ratio": "16:9",
-      "resolution": "Native — 1344×768",
+      "aspect_ratio": "9:16",
+      "resolution": "Native — 768×1344",
       "divisible_by": 16,
       "upscale": false,
       "upscale_method": "lanczos",
       "small_image_mode": "none",
       "pad_color": "#000000",
-      "use_image_aspect": false,
-      "image1": [
-        "261",
-        0
-      ],
-      "image2": [
-        "263",
-        0
-      ]
+      "use_image_aspect": false
     },
     "class_type": "ComfyUI-PerfectVideoResolution",
     "_meta": {
@@ -174,7 +170,7 @@
       "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
       "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
       "detail": 1,
-      "seed": 263727250740412,
+      "seed": 669124554602839,
       "rife_model": "rife_v4.26.safetensors",
       "multiplier": 2,
       "multiplier_list": "",
@@ -186,8 +182,23 @@
     "class_type": "ForgeEnhance",
     "_meta": {
       "title": "Forge Enhance",
+      "cnr_id": "ComfyUI-ForgePack",
       "aux_id": "huchukato/ComfyUI-ForgePack",
       "ver": "7b91ed6273e1810e71cce263afcdeb57b93260d6"
+    }
+  },
+  "307": {
+    "inputs": {
+      "source": [
+        "297",
+        0
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "QWEN FORGE PROMPT",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
     }
   },
   "105:11": {
@@ -272,7 +283,7 @@
         1
       ],
       "length": [
-        "105:107",
+        "105:305",
         1
       ],
       "clip": [
@@ -284,46 +295,17 @@
         0
       ],
       "first_frame": [
-        "301",
-        3
+        "261",
+        0
       ],
       "last_frame": [
-        "301",
-        4
+        "263",
+        0
       ]
     },
     "class_type": "MiniMaxH3ImageToVideo",
     "_meta": {
       "title": "MiniMax H3 Immagine in Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "105:111": {
-    "inputs": {
-      "value": [
-        "297",
-        1
-      ]
-    },
-    "class_type": "PrimitiveFloat",
-    "_meta": {
-      "title": "Float (duration)",
-      "cnr_id": "comfy-core",
-      "ver": "0.30.1"
-    }
-  },
-  "105:107": {
-    "inputs": {
-      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
-      "values.a": [
-        "105:111",
-        0
-      ]
-    },
-    "class_type": "ComfyMathExpression",
-    "_meta": {
-      "title": "Espressione Matematica",
       "cnr_id": "comfy-core",
       "ver": "0.30.1"
     }
@@ -488,16 +470,33 @@
       "ver": "0.38.1"
     }
   },
-  "901": {
+  "105:304": {
     "inputs": {
-      "source": [
+      "value": [
         "297",
+        1
+      ]
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (duration)",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
+    }
+  },
+  "105:305": {
+    "inputs": {
+      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+      "values.a": [
+        "105:304",
         0
       ]
     },
-    "class_type": "PixaromaShowText",
+    "class_type": "ComfyMathExpression",
     "_meta": {
-      "title": "QWEN FORGE PROMPT"
+      "title": "Espressione Matematica",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.1"
     }
   }
 }
