@@ -3,7 +3,7 @@
     "inputs": {
       "model": "LTX",
       "aspect_ratio": "9:16",
-      "resolution": "Native — 736×1312",
+      "resolution": "Native — 768×1344",
       "divisible_by": 16,
       "upscale": false,
       "upscale_method": "lanczos",
