@@ -196,7 +196,7 @@
     },
     "class_type": "PixaromaShowText",
     "_meta": {
-      "title": "QWEN FORGE PROMPT",
+      "title": "Qwen Forge Prompt",
       "cnr_id": "ComfyUI-Pixaroma",
       "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
     }
