@@ -1014,9 +1014,9 @@ const execute = async () => {
                   key={p.id}
                   onClick={() => { setPreferProvider(p.id); localStorage.setItem("forgehub.provider", p.id); }}
                   title={`${p.label} — ${t.providerSwitch}`}
-                  className={`rounded-md px-2 py-1.5 transition ${preferProvider === p.id ? "bg-accent/25 text-accent" : "text-muted hover:text-text"}`}
+                  className={`rounded-md px-2.5 py-1.5 transition ${preferProvider === p.id ? "bg-accent/25 text-accent" : "text-muted hover:text-text"}`}
                 >
-                  <svg viewBox="0 0 246 246" fill="currentColor" className="h-3.5 w-3.5"><path d={p.path} /></svg>
+                  <svg viewBox="0 0 246 246" fill="currentColor" className="h-[17px] w-[17px]"><path d={p.path} /></svg>
                 </button>
               ))}
             </div>

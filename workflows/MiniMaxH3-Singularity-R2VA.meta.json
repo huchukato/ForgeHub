@@ -2,7 +2,7 @@
   "id": "mmh3-singularity-r2va",
   "name": "MiniMax H3 Singularity R2VA",
   "category": "MiniMax H3",
-  "description": "Reference → video with audio (Singularity fusion, serverless INT8)",
+  "description": "Reference \u2192 video with audio (Singularity fusion, serverless INT8)",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Singularity-R2VA.json",
   "endpoint_id": "",
@@ -55,28 +55,6 @@
       "label": "Reference video (optional)",
       "type": "video",
       "target": "job"
-    },
-    {
-      "key": "lora",
-      "label": "Style LoRA",
-      "type": "select",
-      "target": "job",
-      "default": "none",
-      "options": [
-        "none",
-        "char_swap",
-        "cinematic"
-      ]
-    },
-    {
-      "key": "lora_strength",
-      "label": "LoRA strength",
-      "type": "float",
-      "target": "job",
-      "default": 1.0,
-      "min": 0,
-      "max": 2,
-      "step": 0.1
     },
     {
       "key": "seconds",
@@ -136,10 +114,10 @@
       "label": "Enhancer preset",
       "type": "select",
       "target": "job",
-      "default": "MiniMax › NSFW R2VA",
+      "default": "MiniMax \u203a NSFW R2VA",
       "options": [
-        "MiniMax › NSFW R2VA",
-        "MiniMax › SFW R2VA"
+        "MiniMax \u203a NSFW R2VA",
+        "MiniMax \u203a SFW R2VA"
       ],
       "parent": "enhance"
     },
