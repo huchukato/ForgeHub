@@ -10,7 +10,7 @@ import { Translations, useT } from "../i18n";
 
 const SEC_TITLES: Record<string, keyof Translations> = {
   "Prompt": "secPrompt",
-  "Enhancer (QwenVL)": "secEnhancer",
+  "Enhancer (Qwen Forge)": "secEnhancer",
   "Generation": "secGeneration",
   "Post-processing": "secPost",
   "Parameters": "secParameters",
@@ -192,7 +192,7 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
 // Param keys grouped into sections — everything else falls to "Parameters".
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
   { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
-  { title: "Enhancer (QwenVL)", keys: ["enhance", "vl_preset", "camera_tag"] },
+  { title: "Enhancer (Qwen Forge)", keys: ["enhance", "vl_preset", "camera_tag"] },
   { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler", "live_preview"] },
   { title: "Post-processing", keys: ["post_processing", "upscale", "upscale_model", "upscale_target", "rife"] },
 ];
@@ -625,7 +625,7 @@ export default function RecipeForm({ client, parameters: rawParams, values, setV
     params: parameters.filter((p) =>
       s.keys.includes(p.key) ||
       (s.title === "Prompt" && p.key.endsWith(":mode")) ||
-      (s.title === "Enhancer (QwenVL)" && p.key.endsWith(":style_tag")) ||
+      (s.title === "Enhancer (Qwen Forge)" && p.key.endsWith(":style_tag")) ||
       (s.title === "Generation" && [":steps", ":sampler_name", ":scheduler", ":cfg", "cfg", ":denoise"].some((w) => p.key.endsWith(w))))
       .sort((a, b) => Number(a.key === "live_preview") - Number(b.key === "live_preview")),
   })).filter((s) => s.params.length > 0);

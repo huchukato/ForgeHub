@@ -1,3 +1,8 @@
+## 0.6.5
+
+- Enhancer renamed to "Qwen Forge" everywhere — section title, badge, trace copy, and all recipe labels/presets (EN/IT/ES)
+- MMH3 API workflows re-exported (FL2VA/I2VA/T2VA/Singularity-R2VA): ShowText "QWEN FORGE PROMPT" on the enhancer output, frame-math intact
+
 ## 0.6.4
 
 - Provider switch icons now match the header size (17px)

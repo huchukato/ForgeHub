@@ -2,7 +2,7 @@
   "id": "mmh3-director-ng-r2va",
   "name": "MiniMax H3 Director Next Gen",
   "category": "MiniMax H3",
-  "description": "Reference + timeline → long multi-scene video in continuity (NG Director, AI shot planning via QwenVL)",
+  "description": "Reference + timeline → long multi-scene video in continuity (NG Director, AI shot planning via Qwen Forge)",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Director-NG-R2VA.json",
   "endpoint_id": "",

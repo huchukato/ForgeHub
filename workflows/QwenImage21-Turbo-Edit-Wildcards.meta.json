@@ -38,14 +38,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": false
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "QWEN › Edit",

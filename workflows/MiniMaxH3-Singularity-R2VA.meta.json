@@ -58,7 +58,7 @@
     },
     {
       "key": "seconds",
-      "label": "Duration / QwenVL preset",
+      "label": "Duration / Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "5",
@@ -104,14 +104,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": true
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "MiniMax \u203a NSFW R2VA",

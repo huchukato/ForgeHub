@@ -2,7 +2,7 @@
   "id": "mmh3-image-edit",
   "name": "MiniMax H3 Image Edit",
   "category": "MiniMax H3 Image",
-  "description": "Image edit stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer QwenVL reference-aware",
+  "description": "Image edit stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer Qwen Forge reference-aware",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Image-Edit.json",
   "endpoint_id": "",
@@ -47,14 +47,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": true
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "MiniMax › H3-Image Edit",

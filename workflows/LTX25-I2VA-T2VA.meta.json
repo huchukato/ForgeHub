@@ -2,7 +2,7 @@
   "id": "ltx-i2va-t2va",
   "name": "LTX 2.5 I2VA / T2VA",
   "category": "LTX 2.5",
-  "description": "Text or image → video + audio (LTX 2.5 22B distilled, 2-stage: base → 2x latent upscale → refine). With an image attached it runs I2V; without, T2V — both through the QwenVL enhancer",
+  "description": "Text or image → video + audio (LTX 2.5 22B distilled, 2-stage: base → 2x latent upscale → refine). With an image attached it runs I2V; without, T2V — both through the Qwen Forge enhancer",
   "handler": "ltx",
   "remote_file": "LTX25-I2VA-T2VA.json",
   "endpoint_id": "",
@@ -50,7 +50,7 @@
     },
     {
       "key": "seconds",
-      "label": "Duration / QwenVL preset",
+      "label": "Duration / Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "5",
@@ -84,14 +84,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": true
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset (I2V/T2V)",
+      "label": "Qwen Forge preset (I2V/T2V)",
       "type": "select",
       "target": "job",
       "default": "LTX › NSFW I2V",

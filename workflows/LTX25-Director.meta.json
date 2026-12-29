@@ -2,7 +2,7 @@
   "id": "ltx25-director",
   "name": "LTX 2.5 Director",
   "category": "LTX 2.5",
-  "description": "Multi-scene long video: stills as keyframes + one prompt per segment, assembled and enhanced by QwenVL in one pass (LTX 2.5 22B distilled, native audio)",
+  "description": "Multi-scene long video: stills as keyframes + one prompt per segment, assembled and enhanced by Qwen Forge in one pass (LTX 2.5 22B distilled, native audio)",
   "handler": "ltx",
   "remote_file": "LTX25-Director.json",
   "endpoint_id": "",
@@ -55,7 +55,7 @@
     },
     {
       "key": "enhance",
-      "label": "QwenVL enhance",
+      "label": "Qwen Forge enhance",
       "type": "select",
       "target": "job",
       "default": "on",
@@ -66,7 +66,7 @@
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "LTX › Director",

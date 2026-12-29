@@ -2,7 +2,7 @@
   "id": "qwen21-t2i-turbo",
   "name": "Qwen Image 2.1 Turbo Text to Image",
   "category": "Qwen Image 2.1",
-  "description": "Text→image with Pony wildcards + QwenVL enhancer (Qwen Image 2.1 Turbo 8-step, serverless)",
+  "description": "Text→image with Pony wildcards + Qwen Forge enhancer (Qwen Image 2.1 Turbo 8-step, serverless)",
   "handler": "qwen21",
   "remote_file": "QwenImage21-Turbo-T2I-Wildcards.json",
   "endpoint_id": "",
@@ -30,14 +30,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": true
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "QWEN › Txt2img",

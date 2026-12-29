@@ -26,14 +26,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL (off when using wildcards)",
+      "label": "Enhancer Qwen Forge (off when using wildcards)",
       "type": "bool",
       "target": "job",
       "default": false
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "KREA › Edit",

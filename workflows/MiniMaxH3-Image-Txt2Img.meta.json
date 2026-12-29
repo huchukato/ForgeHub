@@ -2,7 +2,7 @@
   "id": "mmh3-image-t2i",
   "name": "MiniMax H3 Image T2I",
   "category": "MiniMax H3 Image",
-  "description": "Text→image stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer QwenVL",
+  "description": "Text→image stills (MiniMax H3 Image INT8, 6 step, CFG 1, serverless) con enhancer Qwen Forge",
   "handler": "mmh3",
   "remote_file": "MiniMaxH3-Image-Txt2Img.json",
   "endpoint_id": "",
@@ -40,14 +40,14 @@
     },
     {
       "key": "enhance",
-      "label": "Enhancer QwenVL",
+      "label": "Enhancer Qwen Forge",
       "type": "bool",
       "target": "job",
       "default": true
     },
     {
       "key": "vl_preset",
-      "label": "Enhancer preset",
+      "label": "Qwen Forge preset",
       "type": "select",
       "target": "job",
       "default": "MiniMax › H3-Image T2I",
