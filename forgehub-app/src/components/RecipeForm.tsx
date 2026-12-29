@@ -191,8 +191,8 @@ function SizePicker({ value, onChange, options, maxPixels }: { value: string; on
 
 // Param keys grouped into sections — everything else falls to "Parameters".
 const SECTIONS: Array<{ title: string; keys: string[] }> = [
-  { title: "Prompt", keys: ["prompt", "style", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
-  { title: "Enhancer (Qwen Forge)", keys: ["enhance", "vl_preset", "camera_tag"] },
+  { title: "Prompt", keys: ["prompt", "style", "camera_tag", "images", "video", "global_prompt", "subject_description", "82:base_model", "7:description", "9:idea", "9:shots"] },
+  { title: "Enhancer (Qwen Forge)", keys: ["enhance", "vl_preset"] },
   { title: "Generation", keys: ["seconds", "config", "seed", "9:project_seconds", "steps", "sampler_name", "scheduler", "live_preview"] },
   { title: "Post-processing", keys: ["post_processing", "upscale", "upscale_model", "upscale_target", "rife"] },
 ];
