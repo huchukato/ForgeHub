@@ -1,3 +1,9 @@
+## 0.6.4
+
+- Provider switch icons now match the header size (17px)
+- Workflow fixes: I2VA-T2VA outputs no longer inherit the FL2VA filename pattern; stray `%` dropped from Krea2/Qwen21 counter patterns
+- Singularity R2VA: dead Style LoRA parameter removed (the LoRA stack covers injection)
+
 # Changelog
 
 ## 0.6.3
