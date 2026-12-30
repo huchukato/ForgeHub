@@ -234,14 +234,22 @@ export default function OutputsGallery({
     setBatchDownloading(true);
     try {
       if (!asZip) {
-        for (const o of targets) {
-          const a = document.createElement("a");
-          a.href = o.url;
-          a.download = o.filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          await new Promise((r) => setTimeout(r, 300));
+        if (bridge?.downloadFiles) {
+          const res = await bridge.downloadFiles(
+            targets.map((o) => ({ name: o.filename, path: o.path, url: o.url })),
+          );
+          if (!res) throw new Error("download failed");
+          if (!res.ok && !res.canceled) throw new Error(res.error || "download failed");
+        } else {
+          for (const o of targets) {
+            const a = document.createElement("a");
+            a.href = o.url;
+            a.download = o.filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            await new Promise((r) => setTimeout(r, 300));
+          }
         }
       } else {
         const res = await bridge?.zipBuild?.(

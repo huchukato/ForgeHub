@@ -1,3 +1,7 @@
+## 0.6.6
+
+- Multi-file download in Outputs fixed — the plain download button no longer stops after the first file; it now asks for a folder once and saves every selected output natively
+
 ## 0.6.5
 
 - Enhancer renamed to "Qwen Forge" everywhere — section title, badge, trace copy, and all recipe labels/presets (EN/IT/ES)

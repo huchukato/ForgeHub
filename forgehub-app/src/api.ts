@@ -75,6 +75,8 @@ export interface ForgehubBridge {
   pickBook?: () => Promise<string>;
   zipBuild?: (name: string, files: Array<{ name: string; path?: string; url?: string }>) =>
     Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }>;
+  downloadFiles?: (files: Array<{ name: string; path?: string; url?: string }>) =>
+    Promise<{ ok: boolean; path?: string; count?: number; canceled?: boolean; error?: string }>;
 }
 
 export interface ChatChoice {

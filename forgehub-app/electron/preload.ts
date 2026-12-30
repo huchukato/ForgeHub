@@ -23,4 +23,6 @@ contextBridge.exposeInMainWorld("forgehub", {
   pickBook: () => ipcRenderer.invoke("pick-book"),
   zipBuild: (name: string, files: Array<{ name: string; path?: string; url?: string }>) =>
     ipcRenderer.invoke("zip:build", { name, files }),
+  downloadFiles: (files: Array<{ name: string; path?: string; url?: string }>) =>
+    ipcRenderer.invoke("files:download", { files }),
 });

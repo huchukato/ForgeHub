@@ -344,6 +344,38 @@ ipcMain.handle("zip:build", async (_e, args?: { name?: string; files?: Array<{ n
   }
 });
 
+ipcMain.handle("files:download", async (_e, args?: { files?: Array<{ name: string; path?: string; url?: string }> }) => {
+  const files = args?.files ?? [];
+  if (!files.length) return { ok: false, error: "no files selected" };
+  try {
+    const res = await dialog.showOpenDialog({
+      properties: ["openDirectory", "createDirectory"],
+      title: "Download outputs to…",
+    });
+    if (res.canceled || !res.filePaths[0]) return { ok: false, canceled: true };
+    const dir = res.filePaths[0];
+    const used = new Set<string>();
+    let saved = 0;
+    for (const f of files) {
+      let data: Buffer | undefined;
+      if (f.path && fs.existsSync(f.path)) data = fs.readFileSync(f.path);
+      else if (f.url) data = Buffer.from(await (await net.fetch(f.url, { redirect: "follow" })).arrayBuffer());
+      if (!data?.length) throw new Error(`file not found: ${f.name}`);
+      let name = f.name;
+      if (used.has(name)) {
+        const dot = name.lastIndexOf(".");
+        name = dot > 0 ? `${name.slice(0, dot)}-${used.size}${name.slice(dot)}` : `${name}-${used.size}`;
+      }
+      used.add(name);
+      fs.writeFileSync(path.join(dir, name), data);
+      saved++;
+    }
+    return { ok: true, path: dir, count: saved };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+});
+
 app.whenReady().then(createWindow);
 
 function killBackend() {
