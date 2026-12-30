@@ -108,7 +108,7 @@
   },
   "728": {
     "inputs": {
-      "mode": "Upscale + RIFE",
+      "mode": "Passthrough",
       "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
       "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
       "detail": 1,
@@ -146,7 +146,7 @@
     "inputs": {
       "model": "LTX",
       "aspect_ratio": "9:16",
-      "resolution": "Native — 736×1312",
+      "resolution": "Native — 768×1344",
       "divisible_by": 16,
       "upscale": false,
       "upscale_method": "lanczos",
@@ -230,11 +230,27 @@
       "ver": "0.22.2"
     }
   },
+  "139:709": {
+    "inputs": {
+      "lora_name": "LTX_10Eros-v15_LoRA_fro99-avgrank103.safetensors",
+      "strength_model": 1,
+      "model": [
+        "139:35",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Carica LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
   "139:730": {
     "inputs": {
       "attention": "comfy kitchen attention",
       "model": [
-        "139:35",
+        "139:709",
         0
       ]
     },

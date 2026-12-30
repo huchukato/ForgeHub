@@ -149,17 +149,6 @@
       "segmented": true
     },
     {
-      "key": "latent_upscaler",
-      "label": "Latent upscaler (stage 2)",
-      "type": "select",
-      "target": "job",
-      "default": "spatial",
-      "options": [
-        "spatial",
-        "temporal"
-      ]
-    },
-    {
       "key": "live_preview",
       "label": "Live preview",
       "type": "bool",
