@@ -38,7 +38,8 @@ import pkg from "../package.json";
 const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
 const RELEASE_NOTES: string[] = [
-  "CharSheet: the reference photo is cut out (RMBG) before the orbit — cleaner unseen sides",
+  "Outputs: multi-file download now saves every selected output via one folder picker",
+  "LTX-2.5 API workflows resynced with the exported node set",
 ];
 
 const PROVIDERS = [

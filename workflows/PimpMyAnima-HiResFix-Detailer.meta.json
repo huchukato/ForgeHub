@@ -1,0 +1,197 @@
+{
+  "id": "pimpmyanima-hiresfix-detailer",
+  "name": "PimpMyAnima HiRes + Detailer",
+  "category": "Pony",
+  "description": "Anima Base T2I with wildcards — ForgeSampler + ForgeHiRes + SAM3 ForgeDetailer, toggleable (serverless)",
+  "handler": "pony",
+  "remote_file": "PimpMyAnima-HiResFix-Detailer.json",
+  "endpoint_id": "",
+  "outputs": [
+    "image"
+  ],
+  "bypass_groups": {
+    "hires": [
+      "206"
+    ],
+    "facedet": [
+      "207"
+    ]
+  },
+  "endpoint_name": "Qwen Image 2.1",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-qwen21",
+  "loras": true,
+  "checkpoints": false,
+  "diffusion_models": true,
+  "parameters": [
+    {
+      "key": "image_size",
+      "label": "Image size",
+      "type": "select",
+      "target": "job",
+      "default": "1056x1584 (2:3)",
+      "options": [
+        "1328x1328 (1:1)",
+        "1664x928 (16:9)",
+        "928x1664 (9:16)",
+        "1584x1056 (3:2)",
+        "1056x1584 (2:3)",
+        "1472x1140 (4:3)",
+        "1140x1472 (3:4)"
+      ]
+    },
+    {
+      "key": "prompt",
+      "label": "Prompt (wildcard __name__ o tag Anima)",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "pmp/"
+    },
+    {
+      "key": "210:base_model",
+      "label": "Wildcard preset",
+      "type": "select",
+      "target": "node",
+      "default": "Anima",
+      "options": [
+        "None",
+        "Anima",
+        "Pony",
+        "Illustrious"
+      ]
+    },
+    {
+      "key": "220:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 30
+    },
+    {
+      "key": "220:cfg",
+      "label": "CFG",
+      "type": "float",
+      "target": "node",
+      "default": 4
+    },
+    {
+      "key": "220:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "er_sde",
+      "options": [
+        "er_sde",
+        "euler",
+        "euler_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "res_multistep"
+      ]
+    },
+    {
+      "key": "220:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "simple",
+      "options": [
+        "simple",
+        "beta",
+        "karras",
+        "normal",
+        "exponential",
+        "sgm_uniform"
+      ]
+    },
+    {
+      "key": "enable_hires",
+      "label": "Hires fix (1.5x + refine)",
+      "type": "select",
+      "target": "job",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    {
+      "key": "enable_facedet",
+      "label": "Face detailer (SAM3)",
+      "type": "select",
+      "target": "job",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    {
+      "key": "206:upscale_model",
+      "label": "Upscaler (hires)",
+      "type": "select",
+      "parent": "enable_hires",
+      "target": "node",
+      "default": "4xUltrasharp_4xUltrasharpV10.pth",
+      "options": [
+        "4xUltrasharp_4xUltrasharpV10.pth",
+        "4x-AnimeSharp.pth",
+        "RealESRGAN_x4plus.pth"
+      ]
+    },
+    {
+      "key": "206:denoise",
+      "label": "Hires refine denoise",
+      "type": "float",
+      "parent": "enable_hires",
+      "target": "node",
+      "default": 0.4,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "key": "207:denoise",
+      "label": "Detailer denoise",
+      "type": "float",
+      "parent": "enable_facedet",
+      "target": "node",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "key": "207:target",
+      "label": "Detailer target",
+      "type": "select",
+      "parent": "enable_facedet",
+      "target": "node",
+      "default": "face",
+      "options": [
+        "face",
+        "eyes",
+        "hands"
+      ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
+      "key": "148:SaveImageState.format",
+      "label": "Output format",
+      "type": "select",
+      "target": "node",
+      "default": "jpg",
+      "options": [
+        "jpg",
+        "png"
+      ],
+      "segmented": true
+    }
+  ],
+  "modal_endpoint": "qwen21"
+}
