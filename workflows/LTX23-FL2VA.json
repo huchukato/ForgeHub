@@ -27,8 +27,8 @@
   },
   "705": {
     "inputs": {
-      "SeedState": "{\"runSeed\":4553311036721207}",
-      "seed": 4553311036721207
+      "SeedState": "{\"runSeed\":8359656984926342}",
+      "seed": 8359656984926342
     },
     "class_type": "PixaromaSeed",
     "_meta": {
@@ -87,7 +87,7 @@
       "suppress_default_preview": true,
       "ltx_preview_ui": "",
       "model": [
-        "740:742",
+        "740:736",
         0
       ]
     },
@@ -105,7 +105,7 @@
       "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
       "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
       "detail": 1,
-      "seed": 293224539403833,
+      "seed": 105324105642194,
       "rife_model": "rife_v4.26.safetensors",
       "multiplier": 2,
       "multiplier_list": "",
@@ -173,7 +173,7 @@
       "prompt": "cum on face",
       "max_tokens": 8192,
       "keep_model_loaded": false,
-      "seed": 1974843919,
+      "seed": 3743842135,
       "keep_last_prompt": false,
       "passthrough": false,
       "frame_count": 16,
@@ -193,6 +193,20 @@
       "cnr_id": "ComfyUI-QwenVL-Mod",
       "aux_id": "huchukato/ComfyUI-QwenVL-Mod",
       "ver": "ba86d649a0714eaa747938d4ef51d0a5a10182a0"
+    }
+  },
+  "746": {
+    "inputs": {
+      "source": [
+        "718",
+        0
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "Qwen Forge Prompt",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
     }
   },
   "740:210": {
@@ -421,7 +435,7 @@
         0
       ],
       "sampler": [
-        "740:735",
+        "740:745",
         0
       ],
       "sigmas": [
@@ -460,18 +474,6 @@
       "title": "LTXVConditioning",
       "cnr_id": "comfy-core",
       "ver": "0.3.56"
-    }
-  },
-  "740:735": {
-    "inputs": {
-      "eta": 0,
-      "s_noise": 1
-    },
-    "class_type": "SamplerEulerAncestral",
-    "_meta": {
-      "title": "SamplerEulerAncestral",
-      "cnr_id": "comfy-core",
-      "ver": "0.14.1"
     }
   },
   "740:235": {
@@ -514,7 +516,7 @@
   },
   "740:217": {
     "inputs": {
-      "text": "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, poor lighting, flickering, motion blur, distorted proportions, deformed facial features, missing facial features, extra limbs, disfigured hands, artifacts around text, incorrect perspective, distracting reflections, color banding, mismatched lip sync, distorted voice, robotic voice, echo, background noise, off-sync audio, repetitive speech, jittery movement, unnatural transitions, inconsistent framing, tilted camera, AI artifacts",
+      "text": "pc game, console game, video game, cartoon, childish, ugly",
       "clip": [
         "740:744",
         0
@@ -641,7 +643,7 @@
   },
   "740:736": {
     "inputs": {
-      "unet_name": "10Eros_v1.4_DMD_int8_convrot.safetensors",
+      "unet_name": "10Eros_v1.5_INT8_DMD_TFO.safetensors",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
@@ -774,21 +776,6 @@
       "ver": "0.49.3"
     }
   },
-  "740:742": {
-    "inputs": {
-      "attention": "comfy kitchen attention",
-      "model": [
-        "740:736",
-        0
-      ]
-    },
-    "class_type": "ModelAttentionBackend",
-    "_meta": {
-      "title": "Backend di attenzione del modello",
-      "cnr_id": "comfy-core",
-      "ver": "0.50.0"
-    }
-  },
   "740:744": {
     "inputs": {
       "clip_name1": "gemma-3-12b-it-ablit-norms-biproj-fp8mixed.safetensors",
@@ -799,6 +786,17 @@
     "class_type": "DualCLIPLoader",
     "_meta": {
       "title": "Carica CLIP (Duale)",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "740:745": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
       "cnr_id": "comfy-core",
       "ver": "0.50.0"
     }

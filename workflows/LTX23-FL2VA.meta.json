@@ -2,7 +2,7 @@
     "id": "ltx23-fl2va",
     "name": "LTX 2.3 FL2VA",
     "category": "LTX 2.3",
-    "description": "First/last frame → video with audio (LTX 2.3 10Eros v1.4 DMD merged int8) — the same still in both slots closes an A→A loop",
+    "description": "First/last frame → video with audio (LTX 2.3 10Eros v1.5 DMD merged int8 TFO) — the same still in both slots closes an A→A loop",
     "handler": "ltx",
     "remote_file": "LTX23-FL2VA.json",
     "endpoint_id": "",

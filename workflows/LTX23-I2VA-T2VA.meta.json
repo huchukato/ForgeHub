@@ -2,7 +2,7 @@
     "id": "ltx23-i2va-t2va",
     "name": "LTX 2.3 I2VA / T2VA",
     "category": "LTX 2.3",
-    "description": "Text or image → video + audio (LTX 2.3 10Eros v1.4 DMD merged int8, 2-stage: base → 2x latent upscale → refine). With an image attached it runs I2V; without, T2V — both through the Qwen Forge enhancer",
+    "description": "Text or image → video + audio (LTX 2.3 10Eros v1.5 DMD merged int8 TFO, 2-stage: base → 2x latent upscale → refine). With an image attached it runs I2V; without, T2V — both through the Qwen Forge enhancer",
     "handler": "ltx",
     "remote_file": "LTX23-I2VA-T2VA.json",
     "endpoint_id": "",

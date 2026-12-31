@@ -25,8 +25,8 @@
   },
   "711": {
     "inputs": {
-      "SeedState": "{\"runSeed\":3499351926468056}",
-      "seed": 3499351926468056
+      "SeedState": "{\"runSeed\":4497988449626674}",
+      "seed": 4497988449626674
     },
     "class_type": "PixaromaSeed",
     "_meta": {
@@ -75,7 +75,7 @@
       "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
       "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
       "detail": 1,
-      "seed": 30439575170346,
+      "seed": 345629342919730,
       "rife_model": "rife_v4.26.safetensors",
       "multiplier": 2,
       "multiplier_list": "",
@@ -115,8 +115,8 @@
   },
   "718": {
     "inputs": {
-      "image": "ANIMA_DET_2026-12-31_002.jpg",
-      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"ANIMA_DET_2026-12-31_002.jpg\"}"
+      "image": "PMP_DET_2026-12-31_002_1.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"PMP_DET_2026-12-31_002_1.jpg\"}"
     },
     "class_type": "PixaromaLoadImageMini",
     "_meta": {
@@ -132,14 +132,14 @@
       "preset_prompt": "LTX › NSFW I2V",
       "camera_tag": "None",
       "style_tag": "None",
-      "prompt": "__ltx/nsfw/act/breastplay__",
+      "prompt": "__ltx/nsfw/act/deepthroat__",
       "max_tokens": 8192,
       "keep_model_loaded": false,
-      "seed": 54941322,
+      "seed": 3107741767,
       "keep_last_prompt": false,
       "passthrough": false,
       "frame_count": 16,
-      "duration": "10s",
+      "duration": "5s",
       "image": [
         "710",
         3
@@ -171,6 +171,20 @@
       "title": "24FPS",
       "cnr_id": "ComfyUI-Pixaroma",
       "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "731": {
+    "inputs": {
+      "source": [
+        "727",
+        0
+      ]
+    },
+    "class_type": "PixaromaShowText",
+    "_meta": {
+      "title": "Qwen Forge Prompt",
+      "cnr_id": "ComfyUI-Pixaroma",
       "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
     }
   },
@@ -252,7 +266,7 @@
   },
   "721:373": {
     "inputs": {
-      "text": "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, poor lighting, flickering, motion blur, distorted proportions, deformed facial features, missing facial features, extra limbs, disfigured hands, artifacts around text, incorrect perspective, distracting reflections, color banding, mismatched lip sync, distorted voice, robotic voice, echo, background noise, off-sync audio, repetitive speech, jittery movement, unnatural transitions, inconsistent framing, tilted camera, AI artifacts",
+      "text": "pc game, console game, video game, cartoon, childish, ugly",
       "clip": [
         "721:729",
         0
@@ -281,7 +295,7 @@
   },
   "721:352": {
     "inputs": {
-      "sampler_name": "euler_ancestral"
+      "sampler_name": "euler"
     },
     "class_type": "KSamplerSelect",
     "_meta": {
@@ -707,7 +721,7 @@
   },
   "721:341": {
     "inputs": {
-      "sampler_name": "euler_ancestral"
+      "sampler_name": "euler"
     },
     "class_type": "KSamplerSelect",
     "_meta": {
@@ -802,7 +816,7 @@
   },
   "721:384": {
     "inputs": {
-      "unet_name": "10Eros_v1.4_DMD_int8_convrot.safetensors",
+      "unet_name": "10Eros_v1.5_INT8_DMD_TFO.safetensors",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
