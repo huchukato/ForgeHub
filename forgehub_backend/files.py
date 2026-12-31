@@ -11,6 +11,8 @@ import shutil
 import struct
 import subprocess
 import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -216,14 +218,29 @@ def save_output_url(filename: str, url: str, headers: dict | None = None) -> Pat
     """Download an output URL (S3 offload, cloud assets) and store it."""
     host = urllib.parse.urlparse(url).netloc
     s3_host = urllib.parse.urlparse(SETTINGS.runpod_s3_endpoint or "https://x").netloc
-    if s3_host and host == s3_host and SETTINGS.runpod_s3_access_id:
-        region = SETTINGS.runpod_s3_region or SETTINGS.runpod_s3_datacenter.lower() or "us-east-1"
-        data = _sigv4_get(url, SETTINGS.runpod_s3_access_id, SETTINGS.runpod_s3_access_secret, region)
-        return _store_output(filename, data)
+    use_sigv4 = s3_host and host == s3_host and SETTINGS.runpod_s3_access_id
     req_headers = {"User-Agent": "forgehub", **(headers or {})}
-    req = urllib.request.Request(url, headers=req_headers)
-    with urllib.request.urlopen(req, timeout=600) as resp:
-        return _store_output(filename, resp.read())
+
+    def _fetch() -> bytes:
+        if use_sigv4:
+            region = SETTINGS.runpod_s3_region or SETTINGS.runpod_s3_datacenter.lower() or "us-east-1"
+            return _sigv4_get(url, SETTINGS.runpod_s3_access_id, SETTINGS.runpod_s3_access_secret, region)
+        req = urllib.request.Request(url, headers=req_headers)
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            return resp.read()
+
+    last_exc = None
+    for attempt in range(3):
+        try:
+            return _store_output(filename, _fetch())
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500:
+                raise
+            last_exc = exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+        time.sleep(2 * (attempt + 1))
+    raise last_exc
 
 
 # --- Generation metadata embedded in output files -----------------------------

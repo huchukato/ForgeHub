@@ -476,6 +476,7 @@ class RunPodServerlessBackend:
         self._job_gpu_rate: dict[str, float] = {}
         self._endpoint_rates: dict[str, float] = {}
         self._job_meta: dict[str, dict[str, Any]] = {}
+        self._done: dict[str, ExecutionStatus] = {}
         self._job_provider: dict[str, str] = {}
         self._comfy_clients: dict[str, ComfyCloudClient] = {}
         self._job_assets: dict[str, list[str]] = {}
@@ -668,14 +669,16 @@ class RunPodServerlessBackend:
             )
         if state == "CANCELLED":
             await self._cleanup_cloud_assets(job_id, SETTINGS.comfy_cloud_remote_cleanup, False)
-            return ExecutionStatus(prompt_id=job_id, status="cancelled")
+            self._done[job_id] = ExecutionStatus(prompt_id=job_id, status="cancelled")
+            return self._done[job_id]
         if state != "COMPLETED":
             await self._cleanup_cloud_assets(job_id, SETTINGS.comfy_cloud_remote_cleanup, False)
-            return ExecutionStatus(
+            self._done[job_id] = ExecutionStatus(
                 prompt_id=job_id,
                 status="error",
                 error=result.get("error") or f"Comfy Cloud job {state.lower()}",
             )
+            return self._done[job_id]
         job_out = result.get("output") or {}
         texts: dict[str, str] = {}
         raw_texts = [(k, str(v).strip()) for k, v in (job_out.get("texts") or {}).items() if str(v).strip()]
@@ -748,10 +751,13 @@ class RunPodServerlessBackend:
         task = self._sse_tasks.pop(job_id, None)
         if task and not task.done():
             task.cancel()
-        return ExecutionStatus(
+        self._done[job_id] = ExecutionStatus(
                 prompt_id=job_id, status="success", outputs=outputs, texts=texts)
+        return self._done[job_id]
 
     async def status(self, job_id: str) -> ExecutionStatus:
+        if job_id in self._done:
+            return self._done[job_id]
         if self._job_provider.get(job_id) == "comfy_cloud":
             return await self._cloud_status(job_id)
         if job_id not in self._job_gpu_rate:
@@ -773,13 +779,15 @@ class RunPodServerlessBackend:
                 progress=out if isinstance(out, dict) and "pct" in out else None,
             )
         if state == "CANCELLED":
-            return ExecutionStatus(prompt_id=job_id, status="cancelled")
+            self._done[job_id] = ExecutionStatus(prompt_id=job_id, status="cancelled")
+            return self._done[job_id]
         if state != "COMPLETED":
-            return ExecutionStatus(
+            self._done[job_id] = ExecutionStatus(
                 prompt_id=job_id,
                 status="error",
                 error=result.get("error") or f"RunPod job {state.lower()}",
             )
+            return self._done[job_id]
         job_out = result.get("output") or {}
         if not job_out.get("outputs"):
             # Public Endpoint output shapes: output.result is an image/video URL
@@ -874,8 +882,9 @@ class RunPodServerlessBackend:
                     and not any(expanded.strip() in t or t in expanded.strip() for t in texts.values()):
                 texts["Expanded prompt"] = expanded
                 break
-        return ExecutionStatus(
+        self._done[job_id] = ExecutionStatus(
                 prompt_id=job_id, status="success", outputs=outputs, texts=texts, cost_usd=cost)
+        return self._done[job_id]
 
     async def cancel(self, job_id: str) -> None:
         if self._job_provider.get(job_id) == "comfy_cloud":

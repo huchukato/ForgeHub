@@ -1,3 +1,9 @@
+## 0.6.8
+
+- LTX 2.5 recipes: the 10Eros v15 LoRA is no longer baked into the workflow — it now comes pre-selected in the LORA panel (lora_default), so strength is editable or the LoRA can be unchecked per job
+- Output duplication fix: a completed job could re-download its outputs on a later status poll, stacking identical _1/_2 copies in the library — terminal job results are now cached
+- Output download retries: transient S3/Cloudflare failures (5xx, timeouts) retry up to 3 times before failing the job
+
 ## 0.6.7
 
 - New "LTX 2.3" category: LTX23-I2VA-T2VA and LTX23-FL2VA recipes (10Eros v1.4 DMD stack) — they run on the LTX 2.5 endpoint, which carries the 2.3 model set since worker v1.2.5

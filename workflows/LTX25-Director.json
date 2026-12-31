@@ -230,27 +230,11 @@
       "ver": "0.22.2"
     }
   },
-  "139:709": {
-    "inputs": {
-      "lora_name": "LTX_10Eros-v15_LoRA_fro99-avgrank103.safetensors",
-      "strength_model": 1,
-      "model": [
-        "139:35",
-        0
-      ]
-    },
-    "class_type": "LoraLoaderModelOnly",
-    "_meta": {
-      "title": "Carica LoRA",
-      "cnr_id": "comfy-core",
-      "ver": "0.50.0"
-    }
-  },
   "139:730": {
     "inputs": {
       "attention": "comfy kitchen attention",
       "model": [
-        "139:709",
+        "139:35",
         0
       ]
     },

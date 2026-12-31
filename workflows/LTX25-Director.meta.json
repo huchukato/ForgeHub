@@ -124,5 +124,11 @@
   ],
   "hub_url": "https://console.runpod.io/hub/huchukato/runpod-ltx-25",
   "loras": true,
-  "modal_endpoint": "ltx25"
+  "modal_endpoint": "ltx25",
+  "lora_default": [
+    {
+      "name": "LTX_10Eros-v15_LoRA_fro99-avgrank103.safetensors",
+      "weight": 1.0
+    }
+  ]
 }
