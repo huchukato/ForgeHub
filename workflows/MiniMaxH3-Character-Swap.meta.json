@@ -1,0 +1,160 @@
+{
+  "id": "mmh3-character-swap",
+  "name": "MiniMax H3 Character Swap",
+  "category": "MiniMax H3",
+  "description": "Video → character swap via SAM3 mask + relay windows (h3-relay, serverless INT8)",
+  "handler": "mmh3",
+  "remote_file": "MiniMaxH3-Character-Swap.json",
+  "endpoint_id": "",
+  "outputs": [
+    "video",
+    "audio"
+  ],
+  "endpoint_name": "MiniMax H3",
+  "hub_url": "https://console.runpod.io/hub/huchukato/runpod-minimax-h3",
+  "loras": true,
+  "diffusion_models": true,
+  "modal_endpoint": "mmh3",
+  "parameters": [
+    {
+      "key": "prompt",
+      "label": "Prompt",
+      "type": "text",
+      "target": "job",
+      "wildcard_prefix": "mmh3/",
+      "default": "Replace the selected person in <Video 1> with the character in <Picture 1>. Keep the reference character's face, hair and clothing exactly as shown. Follow the source performance's pose, gaze, expression and movement exactly. Preserve the scene and the other people in the background."
+    },
+    {
+      "key": "subject:text",
+      "label": "SAM3 subject description (who to replace)",
+      "type": "text",
+      "target": "node",
+      "default": "the person"
+    },
+    {
+      "key": "images",
+      "label": "Character reference image",
+      "type": "images",
+      "target": "job",
+      "max": 1
+    },
+    {
+      "key": "video",
+      "label": "Source video (performance to keep)",
+      "type": "video",
+      "target": "job"
+    },
+    {
+      "key": "prepare:resolution",
+      "label": "Resolution tier",
+      "type": "select",
+      "target": "node",
+      "default": "768",
+      "options": [
+        "480",
+        "768"
+      ]
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    },
+    {
+      "key": "config",
+      "label": "Model preset",
+      "type": "select",
+      "target": "job",
+      "default": "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+      "options": [
+        "[PRISM DMAD FL2VA R2VA] - prism_dmad_fl2va_r2va",
+        "[TriPRISM DMAD FL2VA R2VA] - triprism_dmad_fl2va_r2va"
+      ]
+    },
+    {
+      "key": "select:selection",
+      "label": "Mask selection",
+      "type": "select",
+      "target": "node",
+      "default": "largest",
+      "options": [
+        "largest",
+        "index"
+      ]
+    },
+    {
+      "key": "select:index",
+      "label": "Mask index (when selection = index)",
+      "type": "int",
+      "target": "node",
+      "default": 0,
+      "parent": "select:selection"
+    },
+    {
+      "key": "expand_mask:expansion_px",
+      "label": "Mask expansion (px)",
+      "type": "int",
+      "target": "node",
+      "default": 64
+    },
+    {
+      "key": "adapter:strength_model",
+      "label": "Swap LoRA strength",
+      "type": "float",
+      "target": "node",
+      "default": 1.0
+    },
+    {
+      "key": "schedule:steps",
+      "label": "Steps",
+      "type": "int",
+      "target": "node",
+      "default": 8
+    },
+    {
+      "key": "sampler:sampler_name",
+      "label": "Sampler",
+      "type": "select",
+      "target": "node",
+      "default": "euler",
+      "options": [
+        "euler",
+        "euler_ancestral",
+        "lcm",
+        "res_multistep",
+        "res_multistep_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "dpmpp_sde",
+        "uni_pc",
+        "uni_pc_bh2"
+      ]
+    },
+    {
+      "key": "schedule:scheduler",
+      "label": "Scheduler",
+      "type": "select",
+      "target": "node",
+      "default": "beta57",
+      "options": [
+        "simple",
+        "normal",
+        "karras",
+        "exponential",
+        "sgm_uniform",
+        "beta",
+        "beta57",
+        "ddim_uniform"
+      ]
+    },
+    {
+      "key": "live_preview",
+      "label": "Live preview",
+      "type": "bool",
+      "target": "job",
+      "default": false
+    }
+  ]
+}

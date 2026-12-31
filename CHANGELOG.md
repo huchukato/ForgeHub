@@ -1,3 +1,7 @@
+## 0.6.9
+
+- New MiniMax H3 recipe: **Character Swap** — source video + 1 character ref → swaps the SAM3-masked person via h3-relay windows (keeps the scene, other people and the original soundtrack). Params: SAM3 subject description, resolution tier, mask selection/expansion, swap LoRA strength (requires worker v1.4.4)
+
 ## 0.6.8
 
 - LTX 2.5 recipes: the 10Eros v15 LoRA is no longer baked into the workflow — it now comes pre-selected in the LORA panel (lora_default), so strength is editable or the LoRA can be unchecked per job
