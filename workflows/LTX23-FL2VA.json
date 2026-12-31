@@ -1,0 +1,806 @@
+{
+  "229": {
+    "inputs": {
+      "image": "S02_EP11_New_Features-Twins_Novaksus_655_v01.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"S02_EP11_New_Features-Twins_Novaksus_655_v01.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "First Frame",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "d61f7a2379a0466469749e62f0b8064cf310b1be"
+    }
+  },
+  "230": {
+    "inputs": {
+      "image": "S02_EP11_New_Features-Twins_Novaksus_656_1_v01.jpg",
+      "LoadImageMiniState": "{\"version\":1,\"mode\":\"off\",\"max_mp\":1,\"longest_side\":1024,\"scale_factor\":1,\"fit_w\":1024,\"fit_h\":1024,\"cover_w\":1024,\"cover_h\":1024,\"ratio_preset\":\"1:1\",\"ratio_w\":1,\"ratio_h\":1,\"ratio_action\":\"crop\",\"pad_color\":\"#808080\",\"pad_top\":0,\"pad_bottom\":0,\"pad_left\":0,\"pad_right\":0,\"crop_anchor\":\"center\",\"crop_scale\":true,\"snap\":0,\"resample\":\"auto\",\"allow_upscale\":true,\"orig_name\":\"S02_EP11_New_Features-Twins_Novaksus_656_1_v01.jpg\"}"
+    },
+    "class_type": "PixaromaLoadImageMini",
+    "_meta": {
+      "title": "Last Frame",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "d61f7a2379a0466469749e62f0b8064cf310b1be"
+    }
+  },
+  "705": {
+    "inputs": {
+      "SeedState": "{\"runSeed\":4553311036721207}",
+      "seed": 4553311036721207
+    },
+    "class_type": "PixaromaSeed",
+    "_meta": {
+      "title": "Seed Pixaroma",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f3fa7e890c8df93524fb665653dba0a5c744cf3f"
+    }
+  },
+  "712": {
+    "inputs": {
+      "model": "LTX",
+      "aspect_ratio": "16:9",
+      "resolution": "Native — 1344×768",
+      "divisible_by": 16,
+      "upscale": false,
+      "upscale_method": "lanczos",
+      "small_image_mode": "none",
+      "pad_color": "#000000",
+      "use_image_aspect": false,
+      "image1": [
+        "229",
+        0
+      ],
+      "image2": [
+        "230",
+        0
+      ]
+    },
+    "class_type": "ComfyUI-PerfectVideoResolution",
+    "_meta": {
+      "title": "Perfect Video Resolution",
+      "cnr_id": "ComfyUI-PerfectVideoResolution",
+      "aux_id": "huchukato/ComfyUI-PerfectVideoResolution",
+      "ver": "d34efbdaacebf4e716b0550ce6fdf70ce3cacc38"
+    }
+  },
+  "713": {
+    "inputs": {},
+    "class_type": "PixaromaGroupSwitch",
+    "_meta": {
+      "title": "OPTIONS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "d61f7a2379a0466469749e62f0b8064cf310b1be"
+    }
+  },
+  "714": {
+    "inputs": {
+      "source_fps": 25,
+      "preview_fps": 24,
+      "max_resolution": 768,
+      "jpeg_quality": 90,
+      "every_n_steps": 1,
+      "max_preview_overhead": 25,
+      "suppress_default_preview": true,
+      "ltx_preview_ui": "",
+      "model": [
+        "740:742",
+        0
+      ]
+    },
+    "class_type": "LTXPreviewOverride",
+    "_meta": {
+      "title": "LTX Live Preview",
+      "cnr_id": "ltx-director-enhanced",
+      "aux_id": "huchukato/ComfyUI-LTX-Director-Enhanced",
+      "ver": "de8b2bfd0f4c6f840549d951604fa81a146f4a76"
+    }
+  },
+  "715": {
+    "inputs": {
+      "mode": "Passthrough",
+      "upscale_model": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "upscale_vae": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "detail": 1,
+      "seed": 293224539403833,
+      "rife_model": "rife_v4.26.safetensors",
+      "multiplier": 2,
+      "multiplier_list": "",
+      "images": [
+        "740:219",
+        0
+      ]
+    },
+    "class_type": "ForgeEnhance",
+    "_meta": {
+      "title": "Forge Enhance",
+      "cnr_id": "ComfyUI-ForgePack",
+      "aux_id": "huchukato/ComfyUI-ForgePack",
+      "ver": "3e716f1869a75c3035b0d460a581e79a28eebfba"
+    }
+  },
+  "716": {
+    "inputs": {
+      "fps": 24,
+      "video_frames": [
+        "715",
+        0
+      ],
+      "audio": [
+        "740:220",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"LTX23\",\"pattern\":\"LTX23_FL2VA_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "24FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "717": {
+    "inputs": {
+      "fps": 48,
+      "video_frames": [
+        "715",
+        0
+      ],
+      "audio": [
+        "740:220",
+        0
+      ],
+      "SaveVideoState": "{\"version\":1,\"folder\":\"LTX23\",\"pattern\":\"LTX23_FL2VA_48FPS_%date:yyyy-MM-dd%_%counter%\",\"format\":\"mp4\",\"quality\":75,\"rateMode\":\"quality\",\"bitrateMbps\":20,\"encoder\":\"cpu\",\"bitDepth\":10,\"trimToAudio\":false,\"audioFadeMs\":0,\"embedWorkflow\":true,\"civitaiMeta\":true,\"saveOnRun\":true,\"dateStyle\":\"yyyy-MM-dd\",\"counterDigits\":3,\"folded\":true,\"hideBarWhenFolded\":false,\"showOpen\":true,\"showDownload\":true,\"showFolder\":true,\"showMp4\":true,\"showMp4Hq\":true}"
+    },
+    "class_type": "PixaromaSaveVideo",
+    "_meta": {
+      "title": "48FPS",
+      "cnr_id": "ComfyUI-Pixaroma",
+      "aux_id": "pixaroma/ComfyUI-Pixaroma",
+      "ver": "f1de92aa856cd050afcae1d8f5693a0c6248134c"
+    }
+  },
+  "718": {
+    "inputs": {
+      "model_name": "GGUF: qwen35-9b-heretic-forge-Q6_K.gguf",
+      "preset_prompt": "LTX › NSFW FL2VA",
+      "camera_tag": "None",
+      "style_tag": "None",
+      "prompt": "cum on face",
+      "max_tokens": 8192,
+      "keep_model_loaded": false,
+      "seed": 1974843919,
+      "keep_last_prompt": false,
+      "passthrough": false,
+      "frame_count": 16,
+      "duration": "10s",
+      "image": [
+        "712",
+        3
+      ],
+      "image2": [
+        "712",
+        4
+      ]
+    },
+    "class_type": "QwenVL_Unified",
+    "_meta": {
+      "title": "⚒️ Qwen Forge",
+      "cnr_id": "ComfyUI-QwenVL-Mod",
+      "aux_id": "huchukato/ComfyUI-QwenVL-Mod",
+      "ver": "ba86d649a0714eaa747938d4ef51d0a5a10182a0"
+    }
+  },
+  "740:210": {
+    "inputs": {
+      "video_latent": [
+        "740:204",
+        2
+      ],
+      "audio_latent": [
+        "740:197",
+        0
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Concatena AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:219": {
+    "inputs": {
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 16,
+      "samples": [
+        "740:200",
+        2
+      ],
+      "vae": [
+        "740:737",
+        0
+      ]
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "Decodifica VAE (a blocchi)",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:220": {
+    "inputs": {
+      "samples": [
+        "740:221",
+        1
+      ],
+      "audio_vae": [
+        "740:738",
+        0
+      ]
+    },
+    "class_type": "LTXVAudioVAEDecode",
+    "_meta": {
+      "title": "LTXV Audio VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:221": {
+    "inputs": {
+      "av_latent": [
+        "740:211",
+        1
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Separa AV Latente",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "740:206": {
+    "inputs": {
+      "frame_idx": 0,
+      "strength": 0.7,
+      "positive": [
+        "740:202",
+        0
+      ],
+      "negative": [
+        "740:202",
+        1
+      ],
+      "vae": [
+        "740:737",
+        0
+      ],
+      "latent": [
+        "740:201",
+        0
+      ],
+      "image": [
+        "740:199",
+        0
+      ]
+    },
+    "class_type": "LTXVAddGuide",
+    "_meta": {
+      "title": "LTXVAddGuide",
+      "cnr_id": "comfy-core",
+      "ver": "0.12.3"
+    }
+  },
+  "740:239": {
+    "inputs": {
+      "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "ManualSigmas",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:204": {
+    "inputs": {
+      "frame_idx": -1,
+      "strength": 0.7,
+      "positive": [
+        "740:206",
+        0
+      ],
+      "negative": [
+        "740:206",
+        1
+      ],
+      "vae": [
+        "740:737",
+        0
+      ],
+      "latent": [
+        "740:206",
+        2
+      ],
+      "image": [
+        "740:195",
+        0
+      ]
+    },
+    "class_type": "LTXVAddGuide",
+    "_meta": {
+      "title": "LTXVAddGuide",
+      "cnr_id": "comfy-core",
+      "ver": "0.12.3"
+    }
+  },
+  "740:197": {
+    "inputs": {
+      "frames_number": [
+        "740:226",
+        1
+      ],
+      "frame_rate": [
+        "740:205",
+        0
+      ],
+      "batch_size": 1,
+      "audio_vae": [
+        "740:738",
+        0
+      ]
+    },
+    "class_type": "LTXVEmptyLatentAudio",
+    "_meta": {
+      "title": "Audio latent LTXV vuoto",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.68"
+    }
+  },
+  "740:200": {
+    "inputs": {
+      "positive": [
+        "740:204",
+        0
+      ],
+      "negative": [
+        "740:204",
+        1
+      ],
+      "latent": [
+        "740:221",
+        0
+      ]
+    },
+    "class_type": "LTXVCropGuides",
+    "_meta": {
+      "title": "LTXVCropGuides",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "740:201": {
+    "inputs": {
+      "width": [
+        "740:203",
+        0
+      ],
+      "height": [
+        "740:203",
+        1
+      ],
+      "length": [
+        "740:226",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLTXVLatentVideo",
+    "_meta": {
+      "title": "Video latent LTXV vuoto",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.60"
+    }
+  },
+  "740:211": {
+    "inputs": {
+      "noise": [
+        "740:196",
+        0
+      ],
+      "guider": [
+        "740:235",
+        0
+      ],
+      "sampler": [
+        "740:735",
+        0
+      ],
+      "sigmas": [
+        "740:239",
+        0
+      ],
+      "latent_image": [
+        "740:210",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:202": {
+    "inputs": {
+      "frame_rate": [
+        "740:212",
+        0
+      ],
+      "positive": [
+        "740:222",
+        0
+      ],
+      "negative": [
+        "740:217",
+        0
+      ]
+    },
+    "class_type": "LTXVConditioning",
+    "_meta": {
+      "title": "LTXVConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "740:735": {
+    "inputs": {
+      "eta": 0,
+      "s_noise": 1
+    },
+    "class_type": "SamplerEulerAncestral",
+    "_meta": {
+      "title": "SamplerEulerAncestral",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:235": {
+    "inputs": {
+      "video_cfg": 1,
+      "audio_cfg": 1,
+      "model": [
+        "714",
+        0
+      ],
+      "positive": [
+        "740:204",
+        0
+      ],
+      "negative": [
+        "740:204",
+        1
+      ]
+    },
+    "class_type": "LTXVDualCFGGuider",
+    "_meta": {
+      "title": "LTXV Dual CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.28.0"
+    }
+  },
+  "740:196": {
+    "inputs": {
+      "noise_seed": [
+        "705",
+        0
+      ]
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:217": {
+    "inputs": {
+      "text": "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, poor lighting, flickering, motion blur, distorted proportions, deformed facial features, missing facial features, extra limbs, disfigured hands, artifacts around text, incorrect perspective, distracting reflections, color banding, mismatched lip sync, distorted voice, robotic voice, echo, background noise, off-sync audio, repetitive speech, jittery movement, unnatural transitions, inconsistent framing, tilted camera, AI artifacts",
+      "clip": [
+        "740:744",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "740:222": {
+    "inputs": {
+      "text": [
+        "740:252",
+        0
+      ],
+      "clip": [
+        "740:744",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "740:203": {
+    "inputs": {
+      "image": [
+        "740:213",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Ottieni Dimensione Immagine",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:195": {
+    "inputs": {
+      "img_compression": 18,
+      "image": [
+        "740:214",
+        0
+      ]
+    },
+    "class_type": "LTXVPreprocess",
+    "_meta": {
+      "title": "LTXV Preprocess",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:199": {
+    "inputs": {
+      "img_compression": 18,
+      "image": [
+        "740:213",
+        0
+      ]
+    },
+    "class_type": "LTXVPreprocess",
+    "_meta": {
+      "title": "LTXV Preprocess",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:213": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "740:215",
+        0
+      ],
+      "resize_type.height": [
+        "740:216",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "nearest-exact",
+      "input": [
+        "712",
+        3
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Ridimensiona Immagine/Maschera",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:214": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "740:215",
+        0
+      ],
+      "resize_type.height": [
+        "740:216",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "nearest-exact",
+      "input": [
+        "712",
+        4
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Ridimensiona Immagine/Maschera",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "740:736": {
+    "inputs": {
+      "unet_name": "10Eros_v1.4_DMD_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Carica modello di diffusione",
+      "cnr_id": "comfy-core",
+      "ver": "0.29.0"
+    }
+  },
+  "740:737": {
+    "inputs": {
+      "vae_name": "LTX23_video_vae_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.29.0"
+    }
+  },
+  "740:738": {
+    "inputs": {
+      "vae_name": "LTX23_audio_vae_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Carica VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.29.0"
+    }
+  },
+  "740:215": {
+    "inputs": {
+      "value": [
+        "712",
+        0
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Width",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:216": {
+    "inputs": {
+      "value": [
+        "712",
+        1
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "height",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:212": {
+    "inputs": {
+      "expression": "a",
+      "values.a": [
+        "740:205",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Espressione Matematica",
+      "cnr_id": "comfy-core",
+      "ver": "0.17.0"
+    }
+  },
+  "740:226": {
+    "inputs": {
+      "expression": "a * b + 1",
+      "values.a": [
+        "740:741",
+        0
+      ],
+      "values.b": [
+        "740:205",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Espressione Matematica",
+      "cnr_id": "comfy-core",
+      "ver": "0.18.1"
+    }
+  },
+  "740:205": {
+    "inputs": {
+      "value": 24
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Frame Rate(int)",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "740:252": {
+    "inputs": {
+      "value": [
+        "718",
+        0
+      ]
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.30.0"
+    }
+  },
+  "740:741": {
+    "inputs": {
+      "value": [
+        "718",
+        1
+      ]
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Duration",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.3"
+    }
+  },
+  "740:742": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "740:736",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "740:744": {
+    "inputs": {
+      "clip_name1": "gemma-3-12b-it-ablit-norms-biproj-fp8mixed.safetensors",
+      "clip_name2": "ltx-2.3_text_projection_bf16.safetensors",
+      "type": "ltxv",
+      "device": "default"
+    },
+    "class_type": "DualCLIPLoader",
+    "_meta": {
+      "title": "Carica CLIP (Duale)",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  }
+}

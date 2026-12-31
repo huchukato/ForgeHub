@@ -31,6 +31,7 @@ export interface Workflow {
   added_in?: string;
   hub_url?: string;
   loras?: boolean;
+  lora_default?: { name: string; weight: number }[];
   checkpoints?: boolean;
   diffusion_models?: boolean;
   hide_outputs?: boolean;

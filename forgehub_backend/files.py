@@ -413,6 +413,7 @@ def _read_comfy_prompt(path: Path) -> dict | None:
 _PRESET_POSITIVE = {
     "Pony": "score_9, score_8_up, score_7_up",
     "Illustrious": "masterwork, masterpiece, best quality, detailed, high detail, very aesthetic",
+    "Anima": "masterpiece, best quality, score_7",
 }
 
 

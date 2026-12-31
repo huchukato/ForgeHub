@@ -1,3 +1,10 @@
+## 0.6.7
+
+- New "LTX 2.3" category: LTX23-I2VA-T2VA and LTX23-FL2VA recipes (10Eros v1.4 DMD stack) — they run on the LTX 2.5 endpoint, which carries the 2.3 model set since worker v1.2.5
+- Recipes can declare `lora_default`: LoRAs now come pre-selected in the panel; PimpMyAnima ships with pimpmyanima_v2 checked
+- TagForge positive preset for Anima base model
+- Modal provider icon refreshed
+
 ## 0.6.6
 
 - Multi-file download in Outputs fixed — the plain download button no longer stops after the first file; it now asks for a folder once and saves every selected output natively

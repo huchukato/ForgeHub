@@ -39,6 +39,7 @@ class WorkflowMeta(BaseModel):
     order: int | None = None  # sort weight inside the sidebar group (lower first)
     bypass_groups: dict[str, list[str]] = Field(default_factory=dict)  # group name → node ids removed when enable_<name>="off"
     loras: bool = False  # workflow supports the LoRA panel (worker exposes lora_* ops)
+    lora_default: list[dict[str, Any]] = Field(default_factory=list)  # LoRA picks pre-selected in the panel: [{"name": ..., "weight": 1.0}]
     checkpoints: bool = False  # workflow supports the checkpoint picker (worker exposes ckpt_* ops)
     diffusion_models: bool = False  # workflow supports the diffusion-model picker (worker exposes dm_* ops)
     hide_outputs: bool = False  # recipe UI owns the canvas — outputs sidebar hidden (media still land in Library)
