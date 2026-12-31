@@ -87,7 +87,7 @@
       "suppress_default_preview": true,
       "ltx_preview_ui": "",
       "model": [
-        "740:736",
+        "740:735",
         0
       ]
     },
@@ -797,6 +797,21 @@
     "class_type": "KSamplerSelect",
     "_meta": {
       "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "740:735": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "740:736",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
       "cnr_id": "comfy-core",
       "ver": "0.50.0"
     }

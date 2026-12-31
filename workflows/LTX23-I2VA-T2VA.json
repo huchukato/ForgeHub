@@ -57,7 +57,7 @@
       "suppress_default_preview": true,
       "ltx_preview_ui": "",
       "model": [
-        "721:384",
+        "721:720",
         0
       ]
     },
@@ -861,6 +861,21 @@
     "class_type": "DualCLIPLoader",
     "_meta": {
       "title": "Carica CLIP (Duale)",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
+    }
+  },
+  "721:720": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "721:384",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Backend di attenzione del modello",
       "cnr_id": "comfy-core",
       "ver": "0.50.0"
     }
