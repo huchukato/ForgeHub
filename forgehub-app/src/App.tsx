@@ -38,6 +38,7 @@ import pkg from "../package.json";
 const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
 const RELEASE_NOTES: string[] = [
+  "Large video uploads fixed — files over 10MiB now stage to the volume in chunks (worker v1.4.5)",
   "MiniMax H3: new Character Swap recipe — ref image + source video → masked person swap, original audio kept",
   "LTX 2.3: new I2VA/T2VA + FL2VA recipes on the LTX 2.5 endpoint",
   "PimpMyAnima now pre-selects its LoRA; recipes can declare default LoRA picks",

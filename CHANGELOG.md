@@ -1,3 +1,7 @@
+## 0.6.10
+
+- Large media uploads fixed: jobs over RunPod's 10MiB body cap (e.g. source videos for Character Swap) now stage the file to the endpoint's shared volume in chunks (`media_put`) and reference it as `vol:` — no more "exceeded max body size" failures. Auto-cleanup after the job (requires worker v1.4.5)
+
 ## 0.6.9
 
 - New MiniMax H3 recipe: **Character Swap** — source video + 1 character ref → swaps the SAM3-masked person via h3-relay windows (keeps the scene, other people and the original soundtrack). Params: SAM3 subject description, resolution tier, mask selection/expansion, swap LoRA strength (requires worker v1.4.4)
