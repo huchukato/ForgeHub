@@ -667,10 +667,14 @@ class RunPodServerlessBackend:
             # config presets rewrite sampler/steps by class_type).
             if graph_params:
                 payload["params"] = {**(payload.get("params") or {}), **graph_params}
-        for media_key in ("images", "image", "video", "audio"):
+        for media_key in ("images", "image", "video", "audio", "last_image",
+                          "reference_images", "reference_videos", "reference_audio"):
             if payload.get(media_key):
                 v = payload[media_key]
                 payload[media_key] = [_as_b64(x) for x in v] if isinstance(v, list) else _as_b64(v)
+        for ref_key in ("reference_images", "reference_videos", "reference_audio"):
+            if ref_key in payload and not isinstance(payload[ref_key], list):
+                payload[ref_key] = [payload[ref_key]]
         client = self._client_for(endpoint_id)
         uploads: list[str] = []
         if not public_endpoint:

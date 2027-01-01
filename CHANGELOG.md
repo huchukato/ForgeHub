@@ -1,3 +1,8 @@
+## 0.6.12
+
+- RunPod Cloud: new **Seedance 2.5** recipes — *I2V* (start frame + optional last frame → 4-30s, up to 4K, native audio) and *T2V* (prompt + optional image/video/audio references → 4-30s, up to 4K)
+- Executor: media params now cover `last_image` and `reference_*` keys — uploads go base64, URLs pass through, scalar `reference_*` are wrapped as arrays per the API contract
+
 ## 0.6.11
 
 - Random seeds are now drawn client-side and sent to the worker: switching the seed toggle Random→Fixed shows the actual seed used (reproducible re-rolls), the real seed lands in output metadata, and batch jobs each get a distinct seed
@@ -40,6 +45,11 @@
 - Singularity R2VA: dead Style LoRA parameter removed (the LoRA stack covers injection)
 
 # Changelog
+
+## 0.6.12
+
+- RunPod Cloud: new **Seedance 2.5** recipes — *I2V* (start frame + optional last frame → 4-30s, up to 4K, native audio) and *T2V* (prompt + optional image/video/audio references → 4-30s, up to 4K)
+- Executor: media params now cover `last_image` and `reference_*` keys — uploads go base64, URLs pass through, scalar `reference_*` are wrapped as arrays per the API contract
 
 ## 0.6.3
 

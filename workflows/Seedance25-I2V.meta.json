@@ -1,0 +1,87 @@
+{
+  "id": "seedance25-i2v",
+  "name": "Seedance 2.5 I2V",
+  "category": "RunPod Cloud",
+  "description": "Animate a start image (+ optional last frame) into a 4-30s video up to 4K with native audio (RunPod Public Endpoint, $0.18-1.80/sec)",
+  "endpoint_id": "16jsvx5ncmm24x",
+  "public_endpoint": true,
+  "outputs": [
+    "video"
+  ],
+  "parameters": [
+    {
+      "key": "prompt",
+      "label": "Prompt (motion + action + sounds)",
+      "type": "text",
+      "target": "job"
+    },
+    {
+      "key": "image",
+      "label": "Start frame",
+      "type": "images",
+      "target": "job",
+      "max": 1
+    },
+    {
+      "key": "last_image",
+      "label": "Last frame image URL (optional)",
+      "type": "text",
+      "target": "job"
+    },
+    {
+      "key": "duration",
+      "label": "Duration (sec, 4-30)",
+      "type": "int",
+      "target": "job",
+      "default": 5,
+      "min": 4,
+      "max": 30
+    },
+    {
+      "key": "resolution",
+      "label": "Resolution",
+      "type": "select",
+      "target": "job",
+      "default": "720p",
+      "options": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "segmented": true
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Aspect ratio",
+      "type": "select",
+      "target": "job",
+      "default": "16:9",
+      "options": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "segmented": true
+    },
+    {
+      "key": "generate_audio",
+      "label": "Native audio",
+      "type": "bool",
+      "target": "job",
+      "default": true
+    },
+    {
+      "key": "seed",
+      "label": "Seed (-1 = random)",
+      "type": "int",
+      "target": "job",
+      "default": -1
+    }
+  ],
+  "price_hint": "480p $0.18 · 720p $0.36 · 1080p $0.90 · 4K $1.80 per second",
+  "order": 32
+}
