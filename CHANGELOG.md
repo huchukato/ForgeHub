@@ -1,3 +1,7 @@
+## 0.6.13
+
+- PimpMyAnima recipe: default LoRA pick updated to `pimpmyanimaPMPReforged_v2` @ 0.8 — the meta still pointed at the old `pimpmyanima_v2` filename, so the panel selected a file that no longer exists on the volume and the job failed
+
 ## 0.6.12
 
 - RunPod Cloud: new **Seedance 2.5** recipes — *I2V* (start frame + optional last frame → 4-30s, up to 4K, native audio) and *T2V* (prompt + optional image/video/audio references → 4-30s, up to 4K)

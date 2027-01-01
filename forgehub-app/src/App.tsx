@@ -38,6 +38,7 @@ import pkg from "../package.json";
 const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
 const RELEASE_NOTES: string[] = [
+  "PimpMyAnima: default LoRA fixed to PMPReforged_v2 @ 0.8 — the stale pick made jobs fail",
   "Seedance 2.5 on RunPod Cloud: I2V + T2V recipes — up to 4K, native audio, image/video/audio references",
   "Seed fix: Random→Fixed now shows the real seed — reproducible re-rolls, real seed in metadata, distinct seeds per batch job",
   "Lightbox bar: file info and actions split into two clean rows",

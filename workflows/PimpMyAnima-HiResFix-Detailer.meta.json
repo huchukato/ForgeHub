@@ -22,8 +22,8 @@
   "loras": true,
   "lora_default": [
     {
-      "name": "pimpmyanima_v2.safetensors",
-      "weight": 1.0
+      "name": "pimpmyanimaPMPReforged_v2.safetensors",
+      "weight": 0.8
     }
   ],
   "checkpoints": false,
