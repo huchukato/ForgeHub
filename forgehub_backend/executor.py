@@ -134,6 +134,50 @@ def _as_b64(value: str) -> str:
         return value
 
 
+_RUNPOD_BODY_LIMIT = 9 * 1024 * 1024  # /run rejects bodies over 10MiB
+_MEDIA_CHUNK = 6 * 1024 * 1024        # raw bytes per media_put chunk
+
+
+async def _upload_media_chunks(client: RunPodClient, name: str, raw: bytes) -> None:
+    """Ship one file to the endpoint's shared volume as offset-written chunks."""
+    jids = []
+    for off in range(0, len(raw), _MEDIA_CHUNK):
+        piece = base64.b64encode(raw[off:off + _MEDIA_CHUNK]).decode()
+        jids.append(await client.run({"op": "media_put", "name": name, "offset": off, "data": piece}))
+    for jid in jids:
+        st = await client.wait_for_completion(jid, timeout=600, poll_interval=2)
+        if st.get("status") != "COMPLETED":
+            raise RuntimeError(f"media upload chunk failed ({st.get('status')}): {st.get('error') or 'no result'}")
+
+
+async def _offload_large_media(client: RunPodClient, payload: dict[str, Any]) -> list[str]:
+    """When the job body would exceed RunPod's 10MiB cap, move big base64 media
+    onto the endpoint's shared volume and reference them as vol:<name>."""
+    if len(json.dumps(payload).encode()) <= _RUNPOD_BODY_LIMIT:
+        return []
+    names: list[str] = []
+    for key in ("images", "image", "video", "audio"):
+        val = payload.get(key)
+        items = val if isinstance(val, list) else ([val] if val else [])
+        out: list[str] = []
+        for i, item in enumerate(items):
+            if not isinstance(item, str) or item.startswith(("http://", "https://", "vol:")) or len(item) < _MEDIA_CHUNK:
+                out.append(item)
+                continue
+            try:
+                raw = base64.b64decode(item, validate=True)
+            except Exception:
+                out.append(item)
+                continue
+            ext = {"video": ".mp4", "audio": ".wav"}.get(key, ".png")
+            name = f"fh-{uuid.uuid4().hex[:10]}-{key}-{i}{ext}"
+            await _upload_media_chunks(client, name, raw)
+            names.append(name)
+            out.append(f"vol:{name}")
+        payload[key] = out if isinstance(val, list) else (out[0] if out else val)
+    return names
+
+
 def _resolve_media_bytes(value: str, default_name: str) -> tuple[bytes, str, str]:
     """Resolve a data URI, stored upload filename, or raw base64 string into (bytes, filename, mime)."""
     if value.startswith("data:"):
@@ -480,6 +524,7 @@ class RunPodServerlessBackend:
         self._job_provider: dict[str, str] = {}
         self._comfy_clients: dict[str, ComfyCloudClient] = {}
         self._job_assets: dict[str, list[str]] = {}
+        self._job_uploads: dict[str, list[str]] = {}
         self._sse_tasks: dict[str, asyncio.Task] = {}
         self._sse_progress: dict[str, dict[str, Any]] = {}
 
@@ -626,8 +671,16 @@ class RunPodServerlessBackend:
             if payload.get(media_key):
                 v = payload[media_key]
                 payload[media_key] = [_as_b64(x) for x in v] if isinstance(v, list) else _as_b64(v)
-        job_id = await self._client_for(endpoint_id).run(payload)
+        client = self._client_for(endpoint_id)
+        uploads: list[str] = []
+        if not public_endpoint:
+            # Over the 10MiB body cap the media travel to the volume first
+            # (media_put chunks), then the job references them as vol:<name>.
+            uploads = await _offload_large_media(client, payload)
+        job_id = await client.run(payload)
         self._job_endpoints[job_id] = endpoint_id
+        if uploads:
+            self._job_uploads[job_id] = uploads
         if job_meta:
             self._job_meta[job_id] = job_meta
         return job_id
@@ -651,6 +704,20 @@ class RunPodServerlessBackend:
     def _cost(self, job_id: str, elapsed_ms: int) -> float | None:
         rate = self._job_gpu_rate.get(job_id)
         return round(elapsed_ms / 3_600_000 * rate, 4) if rate else None
+
+    def _schedule_upload_cleanup(self, job_id: str) -> None:
+        names = self._job_uploads.pop(job_id, None)
+        if names:
+            asyncio.create_task(self._delete_uploads(job_id, names))
+
+    async def _delete_uploads(self, job_id: str, names: list[str]) -> None:
+        client = self._client_for(self._job_endpoints.get(job_id))
+        for name in names:
+            try:
+                jid = await client.run({"op": "media_delete", "name": name})
+                await client.wait_for_completion(jid, timeout=60, poll_interval=2)
+            except Exception:
+                pass  # best effort — the volume TTL sweeps strays anyway
 
     async def _cloud_status(self, job_id: str) -> ExecutionStatus:
         cc = self._comfy_client_for(self._job_endpoints.get(job_id))
@@ -766,6 +833,8 @@ class RunPodServerlessBackend:
                 self._job_gpu_rate[job_id] = rate
         result = await self._client_for(self._job_endpoints.get(job_id)).status(job_id)
         state = result.get("status", "")
+        if state not in ("IN_QUEUE", "IN_PROGRESS"):
+            self._schedule_upload_cleanup(job_id)
         if state in ("IN_QUEUE", "IN_PROGRESS"):
             # delayTime goes negative on warm workers (a job that skips the queue), and would eat the execution time.
             elapsed = max(int(result.get("delayTime") or 0), 0) + int(result.get("executionTime") or 0)
