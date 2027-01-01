@@ -228,9 +228,10 @@ interface Props {
   ckptEnabled?: boolean;
   dmEnabled?: boolean;
   onDirectorJob?: (id: string, active: boolean) => void;
+  lastSeed?: number | null;
 }
 
-export default function RecipeForm({ client, parameters: rawParams, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled, onDirectorJob }: Props) {
+export default function RecipeForm({ client, parameters: rawParams, values, setValue, imageSlots, setImageSlots, onError, jobTexts = {}, pins, onPinChange, onOpenPromptAssist, workflowId, lorasEnabled, ckptEnabled, dmEnabled, onDirectorJob, lastSeed = null }: Props) {
   const parameters = useMemo(() => rawParams.filter((p) => p && typeof p.key === "string"), [rawParams]);
   const t = useT();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -467,7 +468,7 @@ export default function RecipeForm({ client, parameters: rawParams, values, setV
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setValue(p.key, mode === "fixed" ? (fixed ? v : 0) : -1)}
+                  onClick={() => setValue(p.key, mode === "fixed" ? (fixed ? v : (lastSeed ?? 0)) : -1)}
                   className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-all duration-150 ${
                     fixed === (mode === "fixed")
                       ? "border-accent/60 bg-accent/10 text-accent"

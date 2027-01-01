@@ -1,3 +1,8 @@
+## 0.6.11
+
+- Random seeds are now drawn client-side and sent to the worker: switching the seed toggle Random→Fixed shows the actual seed used (reproducible re-rolls), the real seed lands in output metadata, and batch jobs each get a distinct seed
+- Lightbox bar reworked into two clean rows — file info (name/resolution/cost) on top, actions below — instead of one wrapping strip
+
 ## 0.6.10
 
 - Large media uploads fixed: jobs over RunPod's 10MiB body cap (e.g. source videos for Character Swap) now stage the file to the endpoint's shared volume in chunks (`media_put`) and reference it as `vol:` — no more "exceeded max body size" failures. Auto-cleanup after the job (requires worker v1.4.5)

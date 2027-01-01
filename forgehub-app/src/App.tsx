@@ -38,6 +38,8 @@ import pkg from "../package.json";
 const APP_VERSION = pkg.version;
 // Highlights shown in the "what's new" banner — edit per release.
 const RELEASE_NOTES: string[] = [
+  "Seed fix: Random→Fixed now shows the real seed — reproducible re-rolls, real seed in metadata, distinct seeds per batch job",
+  "Lightbox bar: file info and actions split into two clean rows",
   "Large video uploads fixed — files over 10MiB now stage to the volume in chunks (worker v1.4.5)",
   "MiniMax H3: new Character Swap recipe — ref image + source video → masked person swap, original audio kept",
   "LTX 2.3: new I2VA/T2VA + FL2VA recipes on the LTX 2.5 endpoint",
@@ -74,6 +76,7 @@ export default function App() {
   const [error, setError] = useState("");
 
   const [values, setValues] = useState<Record<string, unknown>>({});
+  const [lastSeed, setLastSeed] = useState<number | null>(null);
   const [imageSlots, setImageSlots] = useState<Record<string, string[]>>({});
   // Wildcard pins: key (no __) → pinned option rows. At execute the token is
   // resolved client-side to a random pick among pins instead of any option.
@@ -777,11 +780,20 @@ export default function App() {
     if (!b.queue.length && inFlightRef.current === 0) batchRef.current = null;
   };
 
+  const resolveRandomSeed = (params: Record<string, unknown>) => {
+    if (typeof params.seed === "number" && params.seed < 0) {
+      const s = Math.floor(Math.random() * 2 ** 32);
+      setLastSeed(s);
+      return { ...params, seed: s };
+    }
+    return params;
+  };
+
   const submitBatchJob = async (item: { params: Record<string, unknown>; images: string[]; video?: string }) => {
     if (!workflow) return;
     inFlightRef.current += 1;
     try {
-      const res = await client.executeWorkflow(workflow.id, item.params, item.images, item.video, preferProvider);
+      const res = await client.executeWorkflow(workflow.id, resolveRandomSeed(item.params), item.images, item.video, preferProvider);
       startPolling(res.prompt_id, () => { inFlightRef.current = Math.max(0, inFlightRef.current - 1); maybeSubmitNext(); });
     } catch (e) {
       inFlightRef.current = Math.max(0, inFlightRef.current - 1);
@@ -904,7 +916,7 @@ const execute = async () => {
         maybeSubmitNext();
         return;
       }
-      const res = await client.executeWorkflow(workflow.id, params, images, video, preferProvider);
+      const res = await client.executeWorkflow(workflow.id, resolveRandomSeed(params), images, video, preferProvider);
       startPolling(res.prompt_id);
     } catch (e) {
       setError(String(e));
@@ -1428,6 +1440,7 @@ const execute = async () => {
                   ckptEnabled={!!workflow.checkpoints}
                   dmEnabled={!!workflow.diffusion_models}
                   onDirectorJob={setDirectorJob}
+                  lastSeed={lastSeed}
                 />
               )}
               {appMode === "workflows" && !workflow && !error && (

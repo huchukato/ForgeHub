@@ -315,17 +315,20 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
             />
           </div>
         )}
-        <div className="mx-auto mt-3 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-panel/90 px-3 py-2 text-[12px] text-muted shadow-[var(--shadow-pop)] backdrop-blur-md">
-          {lbIdx >= 0 && outputs.length > 1 && (
-            <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 text-[10px] tabular-nums text-faint">{lbIdx + 1}/{outputs.length}</span>
-          )}
-          <span className="max-w-64 truncate font-mono text-[11px]">{output.filename}</span>
-          {dims && (
-            <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">{dims.w}×{dims.h}</span>
-          )}
-          {cost != null && (
-            <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">~${cost.toFixed(3)}</span>
-          )}
+        <div className="mx-auto mt-3 flex w-fit max-w-full flex-col overflow-hidden rounded-xl border border-border bg-panel/90 text-[12px] text-muted shadow-[var(--shadow-pop)] backdrop-blur-md">
+          <div className="flex items-center justify-center gap-2 border-b border-border px-3 py-1.5">
+            {lbIdx >= 0 && outputs.length > 1 && (
+              <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 text-[10px] tabular-nums text-faint">{lbIdx + 1}/{outputs.length}</span>
+            )}
+            <span className="max-w-72 truncate font-mono text-[11px]">{output.filename}</span>
+            {dims && (
+              <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">{dims.w}×{dims.h}</span>
+            )}
+            {cost != null && (
+              <span className="rounded-md border border-border bg-bg-elev px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">~${cost.toFixed(3)}</span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3 py-2">
           {canReference && isVideo(output.filename) && (
             <>
               <button
@@ -425,6 +428,7 @@ export default function OutputLightbox({ output, outputs, onClose, onNavigate, c
               {t.delete}
             </button>
           )}
+          </div>
         </div>
         {shareAnchor && <ShareMenu output={output} anchor={shareAnchor} onClose={() => setShareAnchor(null)} />}
       </div>
