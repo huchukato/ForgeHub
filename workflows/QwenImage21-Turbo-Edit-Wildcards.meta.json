@@ -109,8 +109,19 @@
       ]
     },
     {
+      "key": "515:546:lora_name",
+      "label": "LoRA",
+      "type": "select",
+      "target": "node",
+      "default": "elusarcas-qwen2-1-detailer-v1.safetensors",
+      "options": [
+        "elusarcas-qwen2-1-detailer-v1.safetensors",
+        "bfs_head_v1.1_qwen_2.1.safetensors"
+      ]
+    },
+    {
       "key": "515:546:strength_model",
-      "label": "Detailer LoRA strength (0 = off)",
+      "label": "LoRA strength (detailer 0.7 / BFS 1.0, 0 = off)",
       "type": "float",
       "target": "node",
       "default": 0.7,
